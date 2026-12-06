@@ -1,0 +1,46 @@
+---
+import Header from "./Header.astro";
+import Footer from "./Footer.astro";
+import { projects } from "../decks/catalog";
+import records from "../data/publications.json";
+import { siteConfig } from "../config";
+import "../styles/global.css";
+interface Props { project: (typeof projects)[number] }
+const {project:p} = Astro.props;
+const {Content} = p;
+const repo = siteConfig.projects?.find(item=>item.slug===p.slug)?.repo;
+const papers = (p.publications ?? []).map(id=>{
+  const record=records.find(r=>r.arxiv===id);
+  return {title:record?.title ?? "arXiv:"+id,url:"https://arxiv.org/abs/"+id,status:record?.venue || "Preprint"};
+});
+const work=[...papers,...(p.upcoming ?? [])];
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="icon" href="/favicon.svg"/><title>{p.title} · Nishkal Rao</title></head>
+<body><Header/><main class="site-width reader"><article>
+<header class="project-title"><h1>{p.title}</h1>
+{p.collaborators?.length && <p class="byline"><em>With {p.collaborators.join(", ")}</em></p>}
+{p.summary && <p class="abstract">{p.summary}</p>}
+{(p.notes || repo) && <nav aria-label="Project resources">{p.notes && <a href={p.notes}>Notes</a>}{repo && <a href={repo}>GitHub</a>}</nav>}
+</header>
+{p.showBody && <Content/>}
+{(p.completed || p.next) && <section><h2>Progress</h2>{p.completed && <p><strong>Completed</strong> · {p.completed}</p>}{p.next && <p><strong>Next</strong> · {p.next}</p>}</section>}
+{work.length>0 && <section><h2>Relevant Work</h2><ul>{work.map(w=><li>{w.url ? <a href={w.url}>{w.title}</a> : w.title} <small>{w.status}</small></li>)}</ul></section>}
+</article></main><Footer/></body></html>
+<style>
+.reader {padding:clamp(2rem,6vw,4.8rem) 0 4rem}
+article {margin:auto;max-width:47rem}
+h1 {font:400 clamp(2.65rem,6vw,4.5rem)/1.02 var(--heading-font);letter-spacing:-.025em;text-wrap:balance}
+.byline {margin:.7rem 0;color:rgb(var(--muted-text-color));font-size:1.12rem}
+.abstract {font:1.32rem/1.45 var(--body-font);margin:1.1rem 0 0;max-width:57ch}
+nav {display:flex;gap:1.2rem;margin-top:.9rem}
+.project-title {padding-bottom:1.55rem;border-bottom:1px solid var(--rule)}
+article :global(section) {margin-top:2.1rem}
+article :global(h2) {margin:0 0 .65rem;font:400 clamp(1.65rem,3.6vw,2.45rem)/1.14 var(--heading-font)}
+article :global(.section-body),article > section {font:1.15rem/1.55 var(--body-font)}
+article :global(figure) {margin:1.4rem 0}
+article :global(figure img) {max-width:100%;height:auto;max-height:32rem;margin:auto;object-fit:contain}
+article :global(figcaption),small {display:block;font-size:.93rem;color:rgb(var(--muted-text-color))}
+article :global(.diagram-dark),:global(html.dark) article :global(.diagram-light){display:none}
+:global(html.dark) article :global(.diagram-dark){display:block}
+article :global(a) {color:var(--accent-color);text-decoration:underline;text-underline-offset:.18em}
+</style>
