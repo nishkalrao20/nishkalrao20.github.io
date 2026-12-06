@@ -1,0 +1,30 @@
+name: Review arXiv updates
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch current bibliography
+        run: python3 scripts/sync-publications.py
+      - name: Prepare a single-file change for approval
+        id: changes
+        run: |
+          git diff --exit-code --quiet -- src/data/publications.json && exit 0
+          git diff -- src/data/publications.json > "$RUNNER_TEMP/publications.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "A bibliography change is ready for review." >> "$GITHUB_STEP_SUMMARY"
+      - name: Save proposed publication update
+        if: steps.changes.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: arxiv-publication-update
+          path: ${{ runner.temp }}/publications.patch
