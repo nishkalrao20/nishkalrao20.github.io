@@ -8,21 +8,7 @@ export interface Project {
   demo?: string;
   skills?: string[];
   category?: string;
-}
-
-export interface Publication {
-  title: string;
-  authors?: string;
-  venue?: string;
-  year?: string | number;
-  category?: 'Published' | 'Preprint' | string;
-  doi?: string;
-  prd?: string;
-  arxiv?: string;
-  pdf?: string;
-  bibtex?: string;
-  note?: string;
-  id?: string;
+  imageCredit?: string;
 }
 
 export interface Education {
@@ -51,12 +37,10 @@ export interface SiteConfig {
   description?: string;
   accentColor?: string;
   social?: Record<string, string>;
-  aboutMe?: string;
   skills?: string[];
   projects?: Project[];
   education?: Education[];
   news?: NewsItem[];
-  publications?: Publication[];
 }
 
 export const siteConfig: SiteConfig = {
@@ -64,10 +48,9 @@ export const siteConfig: SiteConfig = {
   title: "Graduate Researcher, Johns Hopkins University",
   description: "Personal website - Research, Projects, and Resources",
   social: {
-    email: "nishkal.rao@students.iiserpune.ac.in",
+    email: "nrao17@jh.edu",
     github: "https://github.com/nishkalrao20",
     instagram: "https://instagram.com/nishkalrao",
-    blog: "https://nishkal20.wixsite.com/dream",
     googleScholar: "https://scholar.google.com/citations?user=mHprqWAAAAAJ&hl=en",
     orcid: "https://orcid.org/0009-0006-4551-7312",
     arxiv: "https://arxiv.org/search/gr-qc?searchtype=author&query=Rao,+N",
@@ -76,8 +59,6 @@ export const siteConfig: SiteConfig = {
     ads: "https://ui.adsabs.harvard.edu/search/q=orcid%3A0009-0006-4551-7312&sort=date+desc",
     researchgate: "https://www.researchgate.net/profile/Nishkal-Rao"
   },
-  aboutMe:
-    "I’m an incoming PhD student at Johns Hopkins University. My research centers on general relativity, gravitational physics, black-hole horizons, ringdown physics, and mathematical aspects of general relativity.",
   skills: [
     "Gravitational Waves",
     "General Relativity",
@@ -85,53 +66,6 @@ export const siteConfig: SiteConfig = {
     "Ringdown Physics",
     "Mathematical Physics",
     "Numerical Methods"
-  ],
-  publications: [
-    {
-      title: "Highly eccentric non-spinning binary black hole mergers: quadrupolar post-merger waveforms",
-      authors: "N. Rao, G. Carullo",
-      year: 2026,
-      category: "Preprint",
-      arxiv: "2604.15431",
-      doi: "10.48550/arXiv.2604.15431",
-      bibtex: `@article{Rao:2026lmz,
-                author = "Rao, Nishkal and Carullo, Gregorio",
-                title = "{Highly eccentric non-spinning binary black hole mergers: quadrupolar post-merger waveforms}",
-                eprint = "2604.15431",
-                archivePrefix = "arXiv",
-                primaryClass = "gr-qc",
-                reportNumber = "LIGO Document Number P2600148",
-                month = "4",
-                year = "2026"
-            }`,
-      pdf: "",
-      note: "We present numerically-informed closed-form expressions for the dominant $(\\ell, m) = (2, 2)$ waveform harmonic of the post-merger emission from mergers of non-spinning binary black holes with comparable masses on highly eccentric orbits. Using 233 non-spinning eccentric simulations from the RIT catalog, we construct time-dependent complex quasinormal mode amplitudes via a Bayesian procedure. We build multivariate polynomial models, represented as functions of the symmetric mass ratio $\\nu$ and two dynamics parameters evaluated at merger: the mass-rescaled effective energy $\\hat{E}_{\\mathrm{eff}}^{\\mathrm{mrg}}$ and angular momentum $j_{\\mathrm{mrg}}$. We further validate the post-merger non-circular waveform model by comparing it against simulations from the SXS catalog. Our models achieve mismatches around $\\sim10^{-3}$, including for near-extreme eccentricities. The model can be directly combined with effective-one-body and phenomenological inspiral waveforms to produce accurate inspiral-merger-ringdown waveforms, essential for parameter estimation of both astrophysical and fundamental physics properties of the signals' sources.",
-      id: "nc-ringdown-2026"
-    },
-    {
-      title: "Comprehensive analysis of time-domain overlapping gravitational wave transients: A Lensing Study",
-      authors: "N. Rao, A. Mishra, A. Ganguly, A. More",
-      venue: "Phys. Rev. D",
-      year: 2025,
-      category: "Published",
-      arxiv: "2510.17787",
-      doi: "10.1103/tflq-2xsd",
-      prd: "10.1103/tflq-2xsd",
-      bibtex: `@article{Rao:2025poe,
-                  author = "Rao, Nishkal and Mishra, Anuj and Ganguly, Apratim and More, Anupreeta",
-                  title = "{Comprehensive analysis of time-domain overlapping gravitational wave transients: A Lensing Study}",
-                  eprint = "2510.17787",
-                  archivePrefix = "arXiv",
-                  primaryClass = "gr-qc",
-                  reportNumber = "LIGO-P2500640",
-                  doi = "10.1103/tflq-2xsd",
-                  month = "10",
-                  year = "2025"
-              }`,
-      pdf: "",
-      note: "Next-generation GW detectors will produce a high rate of temporally overlapping signals from unrelated compact binary coalescences. Such overlaps can bias parameter estimation (PE) and mimic signatures of other physical effects, such as gravitational lensing. In this work, we investigate how overlapping signals can be degenerate with gravitational lensing by focusing on two scenarios: Type-II strong lensing and microlensing by an isolated point-mass lens.",
-      id: "overlapping-lensing-2025"
-    }
   ],
   projects: [
     {
@@ -167,7 +101,7 @@ export const siteConfig: SiteConfig = {
       category: "Gravitational Waves",
       skills: ["Gravitational Wave Analysis", "Ringdowns", "Numerical Relativity"],
       date: "Jan 2025 - present",
-      repo: "https://github.com/GCArullo/bayRing/tree/nc_fits_nishkal",
+      repo: "https://github.com/nishkalrao20/nc_ringdown",
       demo: "nc_ringdown_slides.pdf",
       imageCredit: "Olena Shmahalo, Institute for Advanced Study"
     },
@@ -191,7 +125,7 @@ export const siteConfig: SiteConfig = {
       category: "Gravitational Waves",
       skills: ["Gravitational Wave Analysis", "Ringdowns", "Parameter Estimation"],
       date: "Dec 2024 - present",
-      repo: "http://github.com/nishkalrao20/pycbc/tree/quadtratic_modes",
+      repo: "https://github.com/nishkalrao20/pycbc/tree/quadtratic_modes",
       demo: "",
       imageCredit: "Nils Siemonsen, Phys.org"
     },
