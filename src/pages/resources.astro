@@ -1,0 +1,19 @@
+---
+import Page from "../components/SectionPage.astro";
+const slides = "https://docs.google.com/presentation/d/1kMPdCC6ra5GXy9DKVKDh7YHpP15KCDPAiqthH6EbGB0";
+---
+<Page title="Resources">
+  <section class="roadmap"><header><h2>Roadmap</h2><a href={slides+"/view"}>Open slides ↗</a></header>
+    <iframe title="Roadmap — slides by Nishkal Rao" src={slides+"/embed?start=false&loop=false"} allowfullscreen loading="lazy"></iframe>
+  </section>
+  <section class="guides"><h2>Useful guides</h2>
+    <p>For reading lists and lecture notes, start with <a href="https://the-center-of-gravity.com/resources/">The Center of Gravity</a>. For advice on finding your way in research, see <a href="https://pages.jh.edu/eberti2/posts/for-students/">Emanuele Berti’s notes for students</a>, <a href="http://gmunu.mit.edu/student/">Scott Hughes’s guide for his group</a> and <a href="https://blackholes.tecnico.ulisboa.pt/gritting/essential_skills.html">Vítor Cardoso’s essential skills</a>.</p>
+  </section>
+</Page>
+<style>
+section {border-top:1px solid var(--rule);padding:1.6rem 0}
+h2 {font:400 clamp(1.8rem,4vw,2.55rem)/1.1 var(--heading-font);margin:0 0 .7rem}
+p {font:1.12rem/1.5 var(--body-font);max-width:62ch}section p{margin-bottom:.65rem}
+header {display:flex;align-items:baseline;justify-content:space-between}a {color:var(--accent-color);text-decoration:underline;text-underline-offset:.2em}
+iframe {display:block;width:100%;aspect-ratio:16/10;border:1px solid var(--rule)}
+</style>
