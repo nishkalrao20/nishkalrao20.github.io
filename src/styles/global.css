@@ -2,15 +2,60 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
 
-@import url('https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Benne:wght@400;600&display=swap');
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif/instrument-serif-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif/instrument-serif-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Crimson Text";
+  src: url("/fonts/crimson-text/crimson-text-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Crimson Text";
+  src: url("/fonts/crimson-text/crimson-text-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Crimson Text";
+  src: url("/fonts/crimson-text/crimson-text-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins/poppins-devanagari-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Benne";
+  src: url("/fonts/benne/benne-kannada-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
-  --heading-font: "Playfair Display", serif;
+  --heading-font: "Instrument Serif", serif;
   --body-font: "Crimson Text", serif;
-  --mono-font: "Lato", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  --mono-font: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 }
 
 @font-face {
@@ -22,7 +67,7 @@
 }
 
 :root{
-  --name-font: "Playfair Display", "Crimson Text", serif;
+  --name-font: "Instrument Serif", "Crimson Text", serif;
   --name-deva: "Poppins", serif;
   --name-kannada: "Benne", serif;
   --name-tulu: "Tulu", serif;
@@ -148,3 +193,73 @@ code, pre, kbd {
   .news-nav-prev { left: -20px; }
   .news-nav-next { right: -20px; }
 }
+
+:root { --rule: rgba(var(--text-color), .23); }
+.site-width { width: min(calc(100% - 3rem), 66rem); margin-inline: auto; }
+.mast nav, .mast-links, .signature-links { display: flex; align-items: center; }
+.mast nav { justify-content: space-between; border-bottom: 1px solid var(--rule); min-height: 4.2rem; }
+.mast-links { gap: clamp(1.1rem, 4vw, 2.5rem); }
+.mast a, #appearance { font: 1.05rem var(--body-font); color: rgb(var(--text-color)); }
+.mast a { padding: .75rem 0; text-decoration: none; }
+.mast a[aria-current], .mast a:hover { color: var(--accent-color); text-decoration: underline; text-underline-offset: .4em; }
+#appearance { display: flex; align-items: center; gap: .45rem; min-height: 44px; cursor: pointer; }
+
+.opening { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 3rem; padding-block: clamp(2.75rem, 7vw, 6rem); }
+.signature h1 { font: 400 clamp(3.6rem, 7.7vw, 6.8rem)/1 var(--name-font); margin: 0; letter-spacing: -.043em; }
+.signature h1 em { color: var(--accent-color); }
+.signature-scripts { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem 1rem; margin-top: 1rem; color: rgb(var(--muted-text-color)); font-size: 1.2rem; }
+.signature-scripts [lang=sa] { font-family: var(--name-deva); }
+.signature-scripts [lang=kn] { font-family: var(--name-kannada); }
+.signature-scripts .tulu { font-family: var(--name-tulu); }
+.signature-links { flex-wrap: wrap; gap: .5rem 1.2rem; margin-top: 1.35rem; }
+.home a { color: var(--accent-color); text-underline-offset: .23em; }
+.signature-links a { text-decoration: underline; }
+.intro p { font: 400 clamp(1.3rem, 2.35vw, 1.82rem)/1.38 var(--body-font); max-width: 31ch; text-wrap: pretty; }
+.home #publications { max-width: none; padding: 2rem 0 4rem; border-top: 1px solid var(--rule); }
+.home #publications h2 { font: 400 2.5rem/1.1 var(--heading-font); }
+.home .pub-article { box-shadow: none; border-radius: 0; background: transparent; border-width: 1px 0 0; padding-inline: 0; }
+.home .pub-article:hover { transform: none; }
+:where(a, button, summary):focus-visible { outline: 2px solid var(--accent-color); outline-offset: 4px; }
+@media(max-width: 760px) {
+  .site-width { width: calc(100% - 2.3rem); }
+  .opening { grid-template-columns: 1fr; gap: 1.65rem; }
+  .intro p { max-width: 40ch; }
+}
+
+#appearance { justify-content:center; min-width:44px; }
+#appearance .sun, html.dark #appearance .moon { display:none; }
+html.dark #appearance .sun { display:inline; }
+.opening { position:relative; isolation:isolate; }
+.spacetime { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; fill:none; stroke:var(--accent-color); stroke-width:.08; opacity:.20; mask-image:radial-gradient(ellipse at 53% 55%,black,transparent 71%); }
+.intro em { color:var(--accent-color); }
+.signature-scripts { display:grid; justify-content:start; align-items:center; min-height:1.85em; }
+.signature-scripts span { grid-area:1 / 1; opacity:0; }
+.signature-scripts span:first-child { opacity:1; }
+@keyframes name-switch { 0%,27% {opacity:1;transform:none} 33%,94% {opacity:0;transform:translateY(.12em)} 100% {opacity:1;transform:none} }
+@media(prefers-reduced-motion:no-preference) {
+  .signature-scripts span { animation:name-switch 7.5s both infinite; }
+  .signature-scripts span:nth-child(2) { animation-delay:-5s; }
+  .signature-scripts span:nth-child(3) { animation-delay:-2.5s; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .signature-scripts {display:flex} .signature-scripts span {opacity:1}
+}
+.page-heading {font:400 clamp(2.8rem,6vw,4.6rem)/1.06 var(--heading-font);letter-spacing:-.025em;margin:0 0 2rem}
+
+.mast-links { flex-wrap:wrap; gap:0 clamp(.75rem,2.5vw,1.7rem); }
+.mast nav {gap:.6rem}
+.mast-links a {display:inline-flex;align-items:center;min-height:42px;padding:.2rem 0}
+.site-footer {background:rgb(var(--muted-bg-rgb));border-top:1px solid var(--rule)}
+.footer-columns {display:grid;grid-template-columns:1.15fr 1fr;align-items:start;gap:1.5rem;padding:2.4rem 0}
+.name-line {display:flex;flex-wrap:wrap;align-items:center;column-gap:.65em;row-gap:.35rem;margin-bottom:.9rem;font-family:var(--name-font);font-size:1.25rem}
+.name-line > span + span {padding-inline-start:.65em;border-inline-start:1px solid var(--rule)}
+:is(.name-line,.signature-scripts) [lang=sa] {font: .62em/1.4 var(--name-deva)}
+:is(.name-line,.signature-scripts) [lang=kn] {font: .71em/1.4 var(--name-kannada)}
+:is(.name-line,.signature-scripts) [lang=tcy] {font: .76em/1.4 var(--name-tulu)}
+.footer-site {text-align:right}
+.footer-site nav {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.15rem .8rem;margin:.4rem 0}
+.footer-site small {color:rgb(var(--muted-text-color))}
+.footer-site a:hover {text-decoration:underline}
+@media(max-width:570px){.footer-columns{grid-template-columns:1fr}.footer-site{text-align:left}.footer-site nav{justify-content:flex-start}}
+
+.signature-scripts {font-size:1.55rem;min-height:1.4em}

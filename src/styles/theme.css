@@ -1,6 +1,6 @@
 :root {
-  --accent-color: #1d4ed8;
-  --accent-rgb: 29,78,216;
+  --accent-color: #80452f;
+  --accent-rgb: 128,69,47;
 
   --alpha-strong: 1;
   --alpha-medium: 0.6;
@@ -18,17 +18,17 @@
   --symbols-opacity: 0.60;
   --symbol-text-alpha: 0.40;
 
-  --bg-color: 250,251,253;
+  --bg-color: 255,248,231;
   --bg-alpha: 1;
-  --muted-bg-rgb: 247,249,250;
+  --muted-bg-rgb: 248,240,220;
   --muted-bg-alpha: 1;
-  --card-bg-rgb: 255,255,255;
+  --card-bg-rgb: 255,250,237;
   --card-bg-alpha: 0.98;
   --card-accent-border-alpha: 0.06;
   --card-accent-bg-overlay-alpha: 0.02; 
 
-  --text-color: 15,23,42;
-  --muted-text-color: 90,98,110;
+  --text-color: 41,39,33;
+  --muted-text-color: 101,92,77;
 
   --hero-text: #0f172a;
   --icon-sun-fill: 17 24 39;
@@ -39,8 +39,8 @@
 }
 
 html.dark {
-  --accent-color: #60a5fa;
-  --accent-rgb: 96,165,250;
+  --accent-color: #94cae4;
+  --accent-rgb: 148,202,228;
 
   --hero-accent-rgb: 60,130,200;
   --hero-stop-accent-1-alpha: 0.24;
@@ -53,15 +53,15 @@ html.dark {
   --symbols-opacity: 0.18;
   --symbol-text-alpha: 0.18;
 
-  --bg-color: 7,10,17;
+  --bg-color: 16,30,42;
   --bg-alpha: 1;
-  --muted-bg-rgb: 19,24,31;
+  --muted-bg-rgb: 21,39,53;
   --muted-bg-alpha: 0.92;
-  --card-bg-rgb: 12,16,23;
+  --card-bg-rgb: 27,45,58;
   --card-bg-alpha: 0.98;
 
-  --text-color: 255,255,255;
-  --muted-text-color: 156,163,175;
+  --text-color: 238,232,220;
+  --muted-text-color: 187,181,171;
 
   --hero-text: #ffffff;
   --icon-sun-fill: 255 255 255;
