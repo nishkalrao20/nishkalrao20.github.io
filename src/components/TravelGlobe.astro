@@ -1,62 +1,20 @@
 ---
-const { trips } = Astro.props;
+import type { Trip } from "../blogConfig";
+import coastlines from "../journal/coastline.json";
+import atlasScript from "../journal/atlas.js?raw";
+
+const { trips } = Astro.props as { trips: Trip[] };
+const journeys = trips.map(({ id, routes, globeRoutes, arcColors }) => ({ id, routes: globeRoutes ?? routes, arcColors }));
 ---
-
-<div id="globe-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
-
-<script is:inline define:vars={{ trips }}>
-  window.travelTrips = trips;
-</script>
-
-<script is:inline src="https://unpkg.com/globe.gl"></script>
-<script is:inline>
-  document.addEventListener('DOMContentLoaded', () => {
-    const container = document.getElementById('globe-container');
-    const getIsDark = () => document.documentElement.classList.contains('dark');
-
-    const arcData = window.travelTrips.flatMap(trip => 
-      trip.routes.map(route => ({
-        startLat: route.start.lat,
-        startLng: route.start.lng,
-        endLat: route.end.lat,
-        endLng: route.end.lng,
-        color: trip.arcColors, 
-        label: route.description,
-        tripId: trip.id
-      }))
-    );
-
-    const world = Globe()(container)
-      .arcsData(arcData)
-      .arcColor('color')
-      .arcDashLength(0.4)
-      .arcDashGap(0.2)
-      .arcDashAnimateTime(1500)
-      .arcAltitudeAutoScale(0.3)
-      .pointOfView({ lat: 30, lng: 40, altitude: 2.2 })
-      .onArcClick(arc => window.location.href = `/blog/trip/${arc.tripId}`)
-      .onArcHover(arc => container.style.cursor = arc ? 'pointer' : 'grab');
-
-    const applyThemeToGlobe = (isDark) => {
-      const imgUrl = isDark 
-        ? 'https://unpkg.com/three-globe/example/img/earth-dark.jpg' 
-        : 'https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg'; 
-      
-      const bgColor = isDark ? 'rgba(7, 10, 17, 1)' : 'rgba(250, 251, 253, 1)'; 
-
-      world.globeImageUrl(imgUrl);
-      world.backgroundColor(bgColor);
-    };
-
-    applyThemeToGlobe(getIsDark());
-
-    window.addEventListener('theme-toggle', () => {
-      applyThemeToGlobe(getIsDark());
-    });
-
-    window.addEventListener('resize', () => {
-      world.width(container.clientWidth);
-      world.height(container.clientHeight);
-    });
-  });
-</script>
+<section class="atlas" aria-label="Journey atlas" data-atlas={JSON.stringify({coastlines, journeys})}>
+  <div class="map" hidden>
+    <canvas tabindex="0" aria-label="Blue and red aeroplanes follow the journeys from Bangalore. Drag or use the arrow keys to rotate."></canvas>
+  </div>
+</section>
+<script is:inline set:html={atlasScript}></script>
+<style>
+  .atlas {margin:.5rem 0 1.5rem}
+  .map {position:relative}
+  canvas {display:block;width:100%;height:min(92vw,78svh,51rem);touch-action:pan-y;cursor:grab}
+  canvas:active {cursor:grabbing}
+</style>

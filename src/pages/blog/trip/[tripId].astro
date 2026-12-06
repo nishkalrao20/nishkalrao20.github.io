@@ -90,7 +90,7 @@ tripPosts.sort((a, b) => new Date(b.frontmatter.pubDate).getTime() - new Date(a.
           </div>
         ) : (
           <div class="text-center py-20 text-muted italic" style="font-family: var(--body-font);">
-            Content for this expedition is currently being drafted.
+            {trip.routes.map(route => route.description).join(" · ")}. I’m still writing the stories from this trip.
           </div>
         )}
       </section>

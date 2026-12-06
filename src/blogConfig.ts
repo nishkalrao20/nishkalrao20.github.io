@@ -1,3 +1,5 @@
+import { journey } from "./journal/stops";
+
 export interface Coordinate {
   lat: number;
   lng: number;
@@ -14,9 +16,11 @@ export interface Trip {
   id: string;
   title: string;
   date: string;
+  places: string[];
   coverImage: string;
   arcColors: string[];
   routes: TravelRoute[];
+  globeRoutes?: TravelRoute[];
   postSlugs: string[];
 }
 
@@ -34,18 +38,29 @@ export const blogConfig: BlogConfig = {
       id: "germany-2023",
       title: "Germany",
       date: "Summer 2023",
+      places: ["Frankfurt", "Hamburg", "Berlin", "Paris", "Interlaken", "Chamonix", "Zürich", "Salzburg", "Prague", "Texel", "Munich", "Milan", "Florence", "Venice"],
       coverImage: "https://static.wixstatic.com/media/8dfc39_11a26cbfea224282bd208bfd4266161a~mv2.jpg/v1/fit/w_1000,h_1000,al_c,q_80/file.png",
       arcColors: ['#1d4ed8', '#60a5fa'],
+      globeRoutes: journey("Bangalore", "Dubai", "Frankfurt", "Dubai", "Bangalore"),
+      // Each chain follows one documented excursion; gaps between entries are intentional.
       routes: [
-        {
-          start: { lat: 18.5204, lng: 73.8567, label: "Pune" },
-          end: { lat: 50.9271, lng: 11.5892, label: "Jena" },
-          description: "Pune to Jena"
-        },
+        ...journey("Bangalore", "Dubai", "Frankfurt", "Jena"),
+        ...journey("Hannover", "Hamburg", "Hannover"),
+        ...journey("Frankfurt", "Titlis", "Interlaken", "Geneva", "Chamonix"),
+        ...journey("Frankfurt", "Paris", "Frankfurt"),
+        ...journey("Naumburg", "Berlin"),
+        ...journey("Rhine Falls", "Zürich"),
+        ...journey("Frankfurt", "Hallstatt", "Salzburg"),
+        ...journey("Dresden", "Prague"),
+        ...journey("Hannover", "Giethoorn", "Texel"),
+        ...journey("Jena", "Munich", "Garmisch-Partenkirchen"),
+        ...journey("Frankfurt", "Milan", "Pisa", "Florence", "Venice"),
+        ...journey("Jena", "Dubai", "Bangalore"),
       ],
       postSlugs: [
         'getting-there', 
         'flying', 
+        'hannover',
         'abode', 
         'paris', 
         'berlin', 
@@ -62,21 +77,12 @@ export const blogConfig: BlogConfig = {
     {
       id: "china-usa-2025",
       title: "China & USA",
-      date: "2025",
+      date: "Summer 2025",
+      places: ["Beijing", "Singapore", "San Francisco", "Chicago", "Baltimore", "London"],
       coverImage: "https://static.wixstatic.com/media/8dfc39_24bdca2d7f4849fa9e35f2761bbb096a~mv2.jpg/v1/fit/w_1000,h_1000,al_c,q_80/file.png",
       arcColors: ['#dc2626', '#fca5a5'],
-      routes: [
-        {
-          start: { lat: 18.5204, lng: 73.8567, label: "Pune" },
-          end: { lat: 39.9042, lng: 116.4074, label: "Beijing" },
-          description: "Pune to Beijing"
-        },
-        {
-          start: { lat: 39.9042, lng: 116.4074, label: "Beijing" },
-          end: { lat: 37.7749, lng: -122.4194, label: "San Francisco" },
-          description: "Beijing to San Francisco"
-        }
-      ],
+      routes: journey("Bangalore", "Singapore", "Beijing", "Singapore", "San Francisco",
+        "Chicago", "Baltimore", "London", "Bangalore"),
       postSlugs: []
     }
   ]
