@@ -1,22 +1,24 @@
-// Drawing coordinates for a schematic equatorial Kerr funnel, not Boyer–Lindquist radii.
+import { atTime, horizonRadius, photonRadius } from "./plunge.js";
+// The logarithmic display scale separates the near-horizon landmarks.
+// Only the radial coordinate and azimuth encode physical positions.
+const scale = 1.6 / Math.log1p((photonRadius-horizonRadius)/0.42);
+const toDrawing = r => 0.85 + scale*Math.log1p((r-horizonRadius)/0.42);
 const tau = 2 * Math.PI;
 export const horizon = 0.85;
 export const lightRing = 2.45;
 export const outer = 5.25;
-export const ergoEdge = 1.6;
+export const ergoEdge = toDrawing(2);
 export const barrier = [1.82, 3.26];
-const sourceAngle = 0.45;
-const sourceRadius = 3.6;
 export const height = r => 2.5 - 4 / r ** 0.8;
 const surface = (r, a) => [r * Math.cos(a), r * Math.sin(a), height(r)];
 const samples = (n, f) => Array.from({length: n + 1}, (_, i) => f(i / n));
 
-export function project([x, y, z], cos, sin) {
-  return [330 + 47 * (x*cos - y*sin), 203 + 47 * (0.36*(x*sin + y*cos) - Math.sqrt(1 - 0.36**2)*z)];
+export function project([x, y, z]) {
+  return [330 + 47 * x, 203 + 47 * (0.36*y - Math.sqrt(1 - 0.36**2)*z)];
 }
-export function path(points, cos = 1, sin = 0) {
+export function path(points) {
   return points.map((p, i) => {
-    const [x, y] = project(p, cos, sin);
+    const [x, y] = project(p);
     return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
   }).join(' ');
 }
@@ -25,41 +27,26 @@ export function band(inner, outerEdge, side) {
   const edge = (r, reverse) => samples(60, u => surface(r, Math.PI*(side + (reverse ? 1-u : u))));
   return path([...edge(inner, false), ...edge(outerEdge, true)]) + 'Z';
 }
-const curve = (kind, points) => ({kind, points});
-const spokes = Array.from({length:24}, (_, i) => curve('mesh', samples(40, u =>
-  surface(horizon + (outer-horizon)*u, i*tau/24))));
-
-// All wave glyphs are stationary in the scene. Their origins lie on the surface.
-// Transverse oscillations and arrow lengths are illustrative.
-function wave(kind, r0, angle, r1) {
-  const start = surface(r0,angle), end = surface(r1,angle);
-  end[2] += 0.24;
-  return curve(kind, [start,end]);
+export const spokes=Array.from({length:24}, (_, i) => path(samples(48,u =>
+  surface(horizon+(outer-horizon)*u,tau*i/24))));
+export const onFunnel = ({r,phi}) => surface(toDrawing(r),phi);
+export const screenPoint = point => project(onFunnel(point));
+export function trail(points,start,end,count) {
+  return path(samples(count,u=>onFunnel(atTime(points,start+(end-start)*u))));
 }
-const emissions = [
-  [1.94, 3.85, 4.55], [2.15, 1.45, 4.35],
-  [lightRing, 2.63, 5.18], [lightRing, 5.35, 5.4],
-  [2.84, 0.98, 5.03], [3.13, 4.64, 5.82]
-].map(([r,a,end]) => wave('scattered',r,a,end));
-const inspiral = curve('inspiral', samples(140, u =>
-  surface(outer + (sourceRadius-outer)*u, sourceAngle - 1.44*tau*(1-u))));
-const plunge = curve('plunge', samples(64, u =>
-  surface(sourceRadius - (sourceRadius-horizon)*u, sourceAngle + 2.5*u)));
-export const drawing = [...spokes, inspiral, plunge, ...emissions,
-  wave('direct',sourceRadius,sourceAngle,6.35)];
-export const source = surface(sourceRadius,sourceAngle);
-
-// TikZ snake decorations are drawn in the image plane. Keep each wave legible
-// under foreshortening while its two physical anchors rotate with the funnel.
-export function curvePath(line, cos = 1, sin = 0) {
-  if (line.kind !== 'scattered' && line.kind !== 'direct') return path(line.points,cos,sin);
-  const [start,end] = line.points.map(p => project(p,cos,sin));
-  const dx = end[0]-start[0], dy = end[1]-start[1], length = Math.hypot(dx,dy);
-  const amplitude = Math.min(3.25,length/28);
-  return samples(64,u => {
-    const offset = amplitude*Math.sin(8*Math.PI*u)*Math.min(1, 10*u, 10*(1-u));
-    const x = start[0] + u*dx - dy*offset/(length || 1);
-    const y = start[1] + u*dy + dx*offset/(length || 1);
-    return (u ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+// Decorate the interior of each ray in the image plane as in the TikZ figure.
+// Both ends lie on the null geodesic; the tip advances in Kerr-Schild time.
+export function wavePath(points,t) {
+  const launch=points[0].t, exit=points.at(-1).t;
+  if(t<=launch || t>=exit) return '';
+  const start=Math.max(launch,t-4.5);
+  const axis=samples(48,u=>screenPoint(atTime(points,start+(t-start)*u)));
+  const length=axis.reduce((s,p,i)=>s+(i?Math.hypot(p[0]-axis[i-1][0],p[1]-axis[i-1][1]):0),0);
+  return axis.map(([x,y],i)=>{
+    const a=axis[Math.max(0,i-1)], b=axis[Math.min(i+1,48)];
+    const dx=b[0]-a[0],dy=b[1]-a[1],norm=Math.hypot(dx,dy)||1;
+    const u=i/48;
+    const offset=Math.min(2.8,length/18)*Math.sin(6*Math.PI*u)*Math.sin(Math.PI*u);
+    return (i?'L':'M')+(x-dy*offset/norm).toFixed(2)+' '+(y+dx*offset/norm).toFixed(2);
   }).join(' ');
 }
