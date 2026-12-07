@@ -1,0 +1,42 @@
+---
+import PeopleGallery from "../components/PeopleGallery.astro";
+import Page from "../components/SectionPage.astro";
+import { Content as AIStatement, frontmatter as ai } from "../fieldnotes/ai.md";
+---
+<Page title="Studio">
+  <p class="studio-subtitle">A collection of stardust thinking about stardust.</p>
+  <section id="tulu"><h2>The Tulu Font</h2>
+    <div class="type-study">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7o_dOiJ-owmgCHPPcDTGociU6bBJgsoP2xs9lj5TdxH-BkqbwcGvoJqgW&amp;s=10" alt="Tulu script specimen" loading="lazy" />
+      <div><p>My brother Nishchith and I first encountered the Tulu script in palm-leaf manuscripts at our grandmother’s ancestral home. With guidance from Dr. K. P. Rao, we drew and checked the letterforms for a digital typeface.</p>
+      <p>We distributed the font freely and used it to set <em>Sriharistuthi</em>, a book of hymns for readers learning the script.</p></div>
+    </div>
+  </section>
+  <PeopleGallery/>
+  <section id="design">
+    <h2>Design</h2>
+    <section id="photography"><h3>Photography</h3><iframe src="https://www.instagram.com/photo.n.grapher/embed/" title="Photographs by Nishkal Rao on Instagram" loading="lazy"></iframe>
+    </section>
+    {ai.published && <section id="ai-statement"><h3>AI statement</h3><AIStatement/></section>}
+    <section id="colophon"><h3>About this website</h3>
+      <p>The site grew from <a href="https://ryanfitzgerald.github.io/devportfolio/">DevPortfolio</a>. Design references include <a href="https://gwern.net/">Gwern Branwen’s website</a> and <a href="https://jredondoyuste.github.io/">Jaime Redondo-Yuste’s website</a>. GPT-6.2 Astra helped me reorganise the site, revise sections and review the details. Although it played an instrumental role, <em title="Levent Alpge">it was the human that flew, danced and sparkled</em>.</p>
+      <p>Headings are set in Instrument Serif and body text in Crimson Text. The light theme uses <a href="https://www.sciencedaily.com/releases/2002/03/020311080051.htm">Cosmic Latte</a> <code style="--sample:#fff8e7">[#FFF8E7]</code>, an estimate of the average visible colour of the universe from combined galaxy light, with umber links <code style="--sample:#80452f">[#80452F]</code>. The dark theme uses a midnight blue background <code style="--sample:#101e2a">[#101E2A]</code> with sky blue links <code style="--sample:#94cae4">[#94CAE4]</code>.</p>
+      <p>Across the site, the moving points mark the centres of a <a href="https://arxiv.org/abs/astro-ph/0601124">thin sheet of model lenses</a>. Each lens deflects light from a regular background grid, bending its apparent lines.</p>
+    </section>
+  </section>
+</Page>
+<style>
+section {padding:1.65rem 0;border-top:1px solid var(--rule)}
+h2 {font:400 clamp(1.9rem,4vw,2.65rem)/1.12 var(--heading-font);margin:0 0 .6rem}
+p {max-width:55ch;font:1.17rem/1.45 var(--body-font);margin:.5rem 0}
+a {color:var(--accent-color);text-decoration:underline;text-underline-offset:.2em}
+.studio-subtitle {font-style:italic;color:var(--accent-color);margin:-1.4rem 0 2rem}
+#design > section {border:0;padding:1rem 0}
+h3 {font:400 clamp(1.45rem,3vw,1.95rem)/1.15 var(--heading-font);margin:0 0 .5rem}
+.type-study {display:grid;grid-template-columns:minmax(9rem,.75fr) 1.5fr;align-items:center;gap:clamp(1.25rem,4vw,3rem)}
+.type-study img {display:block;width:auto;height:auto;max-width:100%;max-height:16rem;margin-inline:auto}
+iframe {display:block;width:min(100%,38rem);height:32rem;border:0;margin:1rem 0 0}
+code {white-space:nowrap;font-size:.73em}
+code::before {content:"";display:inline-block;width:.76em;height:.76em;margin-right:.3em;border:1px solid var(--rule);border-radius:50%;background:var(--sample)}
+@media(max-width:580px){.type-study{grid-template-columns:1fr;gap:.75rem}.type-study img{margin-left:0}}
+</style>

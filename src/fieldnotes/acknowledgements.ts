@@ -12,6 +12,12 @@ export const acknowledgements = [
     published: true
   },
   {
+    id: "ajji",
+    name: "Ajji",
+    note: "Ajji held my hand as I grew up and taught me the values I carry today. She showed me how far determination and trust in myself could take me. Her sheer willpower and her way of treating every challenge as a blessing are deeply ingrained in me.",
+    published: true
+  },
+  {
     id: "kadri-prabhakar-adiga",
     name: "Dr. Kadri Prabhakar Adiga",
     note: "My Veda guru, who taught me far more than Vedic literature. He mastered all four Vedas and earned a doctorate in Sanskrit, yet what I remember most is his humility. He encouraged me to ask questions and became my first mentor in research. He lived with discipline and consistency, and those habits have stayed with me.",
@@ -26,7 +32,7 @@ export const acknowledgements = [
   {
     id: "lakshmi-udupa",
     name: "Lakshmi Udupa",
-    note: "My high school science teacher, who was the embodiment of calmness with just the right amount of control. She knew her subject so well that I always came away with another question. She also knew just how to tame my tail!",
+    note: "My high school science teacher, who was the embodiment of calmness with just the right amount of control. She had such a beautiful understanding of her subject that you’d run out of questions! She also knew just how to tame my tail!",
     published: true
   },
   {
@@ -49,7 +55,7 @@ export const acknowledgements = [
   },
   {
     id: "padmapriya",
-    name: "Padmapriya S",
+    name: "Padmapriya",
     note: "My best friend and my constant source of inspiration and happiness. Serendipity brought our paths together, and I feel blessed to share the life we’re tracing out together.",
     published: true
   },
