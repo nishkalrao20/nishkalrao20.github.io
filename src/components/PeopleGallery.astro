@@ -6,13 +6,14 @@ import { influences } from "../fieldnotes/influences";
 
   {(["influences","gratitude"] as const).map(group=>{
     const items = (group === "gratitude" ? acknowledgements : influences).filter(person => person.published);
+    const itemLabel = group === "gratitude" ? "acknowledgement" : "portrait";
     return <section id={group==="gratitude"?"acknowledgements":"influences"} class="gallery" tabindex="0" aria-label={group==="gratitude"?"Acknowledgements":"Influences"}>
       <h2>{group==="gratitude"?"Acknowledgements":"Influences"}</h2>
       <p class="subtitle">{group==="gratitude"
         ? "To the people who have shaped who I am. They have moulded the clay into a beautiful sculpture that I am extremely grateful for."
         : "An evolving list of people who have inspired my career in academia and beyond."}</p>
       <div class="stage"><div class="portraits">{items.map(p=><article class="portrait-slide" id={p.id}><Portrait {...p}/></article>)}</div>
-      {items.length>1 && <nav hidden aria-label="Portrait navigation"><button type="button" aria-label="Previous portrait" data-dir="-1">←</button><span class="sr-only" aria-live="polite"></span><button type="button" aria-label="Next portrait" data-dir="1">→</button></nav>}</div>
+      {items.length>1 && <nav hidden aria-label={group === "gratitude" ? "Acknowledgements navigation" : "Portrait navigation"}><button type="button" aria-label={`Previous ${itemLabel}`} data-dir="-1">←</button><span class="sr-only" aria-live="polite"></span><button type="button" aria-label={`Next ${itemLabel}`} data-dir="1">→</button></nav>}</div>
     </section>;
   })}
 
@@ -89,7 +90,7 @@ h2 {font:400 clamp(1.9rem,4vw,2.65rem)/1.12 var(--heading-font);margin:0 0 .6rem
 .stage {--portrait-height:clamp(13.5rem,32vw,18rem);position:relative;max-width:46rem;margin:auto}
 .portraits {padding-inline:clamp(2.7rem,7vw,4.5rem)}
 nav {display:flex;justify-content:space-between;position:absolute;inset-inline:0;top:calc(var(--portrait-height) / 2);transform:translateY(-50%);pointer-events:none}
-.stage:has(.active .text-only) nav {top:50%}
+.stage:has(.active :global(.text-only)) nav {top:50%}
 nav button {pointer-events:auto}
 button {font-size:1.5rem;color:var(--accent-color);min-width:44px;min-height:44px;cursor:pointer}
 .enhanced {display:grid}
