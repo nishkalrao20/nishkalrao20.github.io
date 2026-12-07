@@ -2,8 +2,9 @@
 title: "Getting There"
 description: "Navigating bureaucracy, securing a DAAD scholarship, and exploring Europe's wonders. Join me on this transformative journey!"
 pubDate: "2024-07-22"
-coverImage: "https://static.wixstatic.com/media/8dfc39_8d82977d50c3403a8dabbefb4f9a04fb~mv2.jpg/v1/fit/w_1000,h_1000,al_c,q_80/file.png"
+coverImage: "/journal/germany/img-1042-edited.webp"
 author: "Nishkal Rao"
+categories: ["Personal", "India"]
 ---
 
 How my journey to the majestic Europe began....
@@ -14,10 +15,12 @@ One fine day, after spectacularly long delays, an email finally arrived. I was a
 
 With that settled, I decided to book my flights and managed to snag an Emirates ticket for about half the price of the travel allowance (lucky me!). At that point, we weren’t sure about the monthly stipend or the travel allowance because the official ZAV was not available. I had the official email confirming my selection but no details about the financials. Despite this uncertainty, I booked my tickets and started looking for places to stay. After going through numerous options and emotions, I decided on a place recommended by a senior who interned the previous year. To my delight, it turned out to be wonderful! The owner, Ruprecht, was very kind and friendly, and I admired his charisma deeply. The view from the house was amazing: I had a window to the stars, literally! The house was a blend of modern and antique, showcasing rich German architecture, and it was situated atop a hill, very close to my university. Little did I know that I would never be at home for a whole week, constantly tripping on weekends!
 
+<figure><a class="journal-photo" href="/journal/germany/img-1042-edited.webp"><img src="/journal/germany/img-1042-edited.webp" width="1600" height="900" loading="lazy" alt="Bright sunshine view of the city from an appartment on the hill"></a></figure>
+
 Speaking of trips, I managed to book a few through pm2am to keep my weekends occupied. Nihal anna introduced me to student trips, and I was eager to go. These trips offered rich experiences, allowing me to socialize, interact, and have fun with a diverse group of people. The first trip was planned to an amazing experience in the beautiful and pristine Switzerland, exploring its richness, including Titlis and Interlaken. I then decided to proceed to another weekend in Paris. There were already plans to visit Nihal in Hannover and attend the Hamburg Port festival the weekend I arrived! Although I initially thought Paris was overrated and too much to explore solo (I was wrong!). I also planned trips to Zurich, Berlin & Potsdam, and made travel arrangements from Hannover to Hamburg. I made it clear that I was here to have fun on the weekends while doing justice to my awarded project during the week. The trips were a fantastic decision, especially since I had booked a Eurail pass (thank you, past Nishkal, for the lifesaving decision) and a 49€ D-ticket to help with commuting.
 
 During this time, amma came to my college in Pune with Nishchith to shop and prepare this rag-to-riches transformation (yes, me!). It was a unique shopping experience and a lot of fun. The VISA appointment was expedited by DAAD, and I had to go to the consulate in Mumbai. The train journey, the stay, the rapid experience (a slight taste of luxury), roaming around Mumbai, and the return journey with fellow Kannadigas was lovely.
 
 With the VISA finally in hand, it was time to go! Once I was back home, we hurriedly shopped for the remaining items and started packing. My god, it cost us everything. It was definitely one of the terrible experiences of the whole process. We had to pack and unpack numerous times, each time checking the weight. After a billion times of weighing and discarding all the ready-to-eat meals that my mother had ordered, we brought it down to the 35kg weight limit. Well, the trouble didn't end there. Apparently, I needed to have a residence card for the on-arrival visa I was hoping to get. And yes, the panic set in. As I mentally prepared myself to sleep over at DXB International Airport, pappa's friend managed to secure some emergency visas at the last minute, though it did cost quite a bit.
 
-Here we come!
+*Here we come!*

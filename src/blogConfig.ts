@@ -39,7 +39,7 @@ export const blogConfig: BlogConfig = {
       title: "Germany",
       date: "Summer 2023",
       places: ["Frankfurt", "Hamburg", "Berlin", "Paris", "Interlaken", "Chamonix", "Zürich", "Salzburg", "Prague", "Texel", "Munich", "Milan", "Florence", "Venice"],
-      coverImage: "https://static.wixstatic.com/media/8dfc39_11a26cbfea224282bd208bfd4266161a~mv2.jpg/v1/fit/w_1000,h_1000,al_c,q_80/file.png",
+      coverImage: "/journal/germany/img-4407-edited.webp",
       arcColors: ['#1d4ed8', '#60a5fa'],
       globeRoutes: journey("Bangalore", "Dubai", "Frankfurt", "Dubai", "Bangalore"),
       // Each chain follows one documented excursion; gaps between entries are intentional.
@@ -58,6 +58,7 @@ export const blogConfig: BlogConfig = {
         ...journey("Jena", "Dubai", "Bangalore"),
       ],
       postSlugs: [
+        'hello-world',
         'getting-there', 
         'flying', 
         'hannover',
@@ -79,7 +80,7 @@ export const blogConfig: BlogConfig = {
       title: "China & USA",
       date: "Summer 2025",
       places: ["Beijing", "Singapore", "San Francisco", "Chicago", "Baltimore", "London"],
-      coverImage: "https://static.wixstatic.com/media/8dfc39_24bdca2d7f4849fa9e35f2761bbb096a~mv2.jpg/v1/fit/w_1000,h_1000,al_c,q_80/file.png",
+      coverImage: "/journal/germany/8dfc39-2cd17ed147ae4046b325c1e6ed047222-mv2.webp",
       arcColors: ['#dc2626', '#fca5a5'],
       routes: journey("Bangalore", "Singapore", "Beijing", "Singapore", "San Francisco",
         "Chicago", "Baltimore", "London", "Bangalore"),

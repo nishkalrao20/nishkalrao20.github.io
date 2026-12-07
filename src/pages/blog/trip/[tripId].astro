@@ -1,100 +1,71 @@
 ---
-import Header from '../../../components/Header.astro';
-import Footer from '../../../components/Footer.astro';
-import { blogConfig } from '../../../blogConfig';
-import '../../../styles/global.css';
+import Header from "../../../components/Header.astro";
+import Footer from "../../../components/Footer.astro";
+import { blogConfig } from "../../../blogConfig";
+import { entriesFor, entryDate } from "../../../journal/entries";
+import "../../../styles/global.css";
 
-export async function getStaticPaths() {
-  return blogConfig.trips.map(trip => ({
-    params: { tripId: trip.id },
-    props: { trip },
-  }));
+export function getStaticPaths() {
+  return blogConfig.trips.map(trip => ({ params: { tripId: trip.id }, props: { trip } }));
 }
-
 const { trip } = Astro.props;
-
-const allPosts = await Astro.glob('../../../contents/blog/*.md');
-
-const getSlug = (path) => {
-  const fileName = path.split('/').pop();
-  return fileName ? fileName.replace('.md', '') : '';
-};
-
-const tripPosts = allPosts.filter(post => trip.postSlugs.includes(getSlug(post.file)));
-
-tripPosts.sort((a, b) => new Date(b.frontmatter.pubDate).getTime() - new Date(a.frontmatter.pubDate).getTime());
+const posts = entriesFor(trip);
+const germany = trip.id === "germany-2023";
+const categories = [...new Set(posts.flatMap(post => post.categories ?? []))].sort();
 ---
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width"/>
+  <title>{trip.title} · {blogConfig.title}</title>
+  <meta name="description" content={`Travel journal and photography from ${trip.title}`}/>
+</head><body><Header/>
+<main class="trip site-width">
+  <header>
+    {germany && <img class="masthead" src="/journal/germany/masthead.webp" alt="" />}
+    <p class="season">{trip.date}</p><h1 class="page-heading">{trip.title}</h1>
+    {germany && <div class="trip-tools">
+      <a href="https://nishkal20.wixsite.com/dream">Legacy version</a>
+      <label hidden data-filter-label>Browse entries
+        <select data-category><option value="">All entries</option>
+          {categories.map(category => <option>{category}</option>)}
+        </select>
+      </label>
+    </div>}
+  </header>
+  {posts.length ? <ol>{posts.map(post => <li data-categories={post.categories?.join('|')}><a href={`/blog/${post.slug}/`}>
+    {post.coverImage && <img src={post.coverImage} alt="" loading="lazy" width="260" height="180"/>}
+    <div><time datetime={post.pubDate}>{entryDate(post.pubDate)}</time>
+      <h2>{post.title}</h2>{post.description && <p>{post.description}</p>}
+    </div>
+  </a></li>)}</ol> : <p class="unwritten">{trip.places.join(" · ")}. I’m still writing the stories from this trip.</p>}
+</main><Footer/></body></html>
+<script is:inline>
+const select = document.querySelector('[data-category]');
+if (select) {
+  select.closest('label').hidden = false;
+  select.addEventListener('change', () => {
+    for (const row of document.querySelectorAll('[data-categories]')) {
+      row.hidden = !!select.value && !row.dataset.categories.split('|').includes(select.value);
+    }
+  });
+}
+</script>
+<style>
+.masthead {width:100%;max-width:56rem;height:clamp(10rem,27vw,21rem);object-fit:cover;display:block;margin-bottom:1.5rem}
+.trip-tools {max-width:56rem;display:flex;align-items:center;gap:1rem;justify-content:space-between;flex-wrap:wrap;margin:1rem 0 1.5rem}
+.trip-tools a {color:var(--accent-color);text-decoration:underline;text-underline-offset:.2em}
+select {font:inherit;color:inherit;background:var(--bg-color,Canvas);border:1px solid var(--rule);padding:.3rem .55rem;margin-left:.35rem}
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>{trip.title} - Nishkal Rao</title>
-    <meta name="description" content={`Travel journal and photography from ${trip.title}`} />
-  </head>
-  <body class="bg-page transition-colors duration-300">
-    <Header />
-    
-    <main class="page-content min-h-screen">
-      <section class="max-w-6xl mx-auto px-6 py-12">
-        <div class="flex flex-col items-center text-center mb-16">
-          <span class="inline-block px-4 py-1.5 mb-4 text-sm font-semibold rounded-full tracking-wider text-white shadow-sm" style={`background: linear-gradient(to right, ${trip.arcColors}, ${trip.arcColors[1]})`}>
-            {trip.date}
-          </span>
-          <h1 class="text-5xl md:text-6xl font-bold mb-4" style="font-family: var(--heading-font); color: rgba(var(--text-color),1);">
-            {trip.title}
-          </h1>
-          <a href="/blog" class="text-sm text-muted hover:text-[var(--accent-color)] transition-colors underline underline-offset-4" style="font-family: var(--body-font);">
-            &larr; Back to World Map
-          </a>
-        </div>
-
-        {tripPosts.length > 0 ? (
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {tripPosts.map(post => {
-              const slug = getSlug(post.file);
-              return (
-                <a href={`/blog/${slug}`} class="group flex flex-col bg-card rounded-2xl overflow-hidden border card-surface shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-                  
-                  {post.frontmatter.coverImage ? (
-                    <div class="w-full h-56 overflow-hidden">
-                      <img 
-                        src={post.frontmatter.coverImage} 
-                        alt={post.frontmatter.title} 
-                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                      />
-                    </div>
-                  ) : (
-                    <div class="w-full h-56 bg-[rgba(var(--muted-bg-rgb),1)] flex items-center justify-center">
-                      <span class="text-muted">No Image</span>
-                    </div>
-                  )}
-                  
-                  <div class="p-6 flex flex-col flex-1">
-                    <time class="text-xs text-muted mb-2 font-semibold uppercase tracking-wider" style="font-family: var(--body-font);">
-                      {new Date(post.frontmatter.pubDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-                    </time>
-                    <h3 class="text-2xl font-bold mb-3 leading-tight group-hover:text-[var(--accent-color)] transition-colors" style="font-family: var(--heading-font); color: rgba(var(--text-color),1);">
-                      {post.frontmatter.title}
-                    </h3>
-                    <p class="text-muted text-sm leading-relaxed mb-4 flex-1" style="font-family: var(--body-font);">
-                      {post.frontmatter.description}
-                    </p>
-                    <span class="text-sm font-semibold text-[var(--accent-color)] group-hover:translate-x-1 transition-transform inline-block w-max">
-                      Read Post &rarr;
-                    </span>
-                  </div>
-                </a>
-              )
-            })}
-          </div>
-        ) : (
-          <div class="text-center py-20 text-muted italic" style="font-family: var(--body-font);">
-            {trip.routes.map(route => route.description).join(" · ")}. I’m still writing the stories from this trip.
-          </div>
-        )}
-      </section>
-    </main>
-    <Footer />
-  </body>
-</html>
+.trip {padding-block:3.3rem 4rem}
+.season,.unwritten {font-style:italic;color:var(--accent-color)}
+.season {margin:0 0 .3rem}
+ol {list-style:none;margin:0;padding:0;max-width:56rem}
+li {border-top:1px solid var(--rule)}
+li a {display:flex;align-items:center;gap:clamp(1rem,3vw,2rem);padding:1.2rem 0;color:inherit}
+li a:hover h2,li a:focus-visible h2 {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+li img {flex:none;width:clamp(5.5rem,18vw,12rem);height:auto;aspect-ratio:1.45;object-fit:cover}
+time {font-size:.94rem;color:rgb(var(--muted-text-color))}
+h2 {font:400 clamp(1.55rem,3.5vw,2.25rem)/1.1 var(--heading-font);margin:.22rem 0}
+li p {max-width:60ch;line-height:1.45}
+@media(max-width:480px){li a{align-items:start}li img{margin-top:.25rem;aspect-ratio:1}}
+</style>
