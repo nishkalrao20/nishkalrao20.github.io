@@ -14,45 +14,44 @@ export const acknowledgements = [
   {
     id: "kadri-prabhakar-adiga",
     name: "Dr. Kadri Prabhakar Adiga",
-    note: "My Veda guru taught me far more than Vedic literature. He mastered all four Vedas and earned a doctorate in Sanskrit, yet he was always grounded in humility. He encouraged me to ask questions and was my first mentor in research. He walked the path of discipline and consistency and instilled those values in me.",
+    note: "My Veda guru, who taught me far more than Vedic literature. He mastered all four Vedas and earned a doctorate in Sanskrit, yet what I remember most is his humility. He encouraged me to ask questions and became my first mentor in research. He lived with discipline and consistency, and those habits have stayed with me.",
     published: true
   },
   {
     id: "dayanand-kateel",
     name: "Dayanand Kateel",
-    note: "My principal at Sharada Vidyalaya held all the strings together, from the ground up. From him I learnt to work hard, stay rooted in our culture, and speak up when I had an idea worth debating.",
+    note: "My principal at school, who held all the strings together at Sharada Vidyalaya, from the ground up. From him I learnt to work hard, stay rooted in our culture, and speak up when I had an idea worth debating.",
     published: true
   },
   {
     id: "lakshmi-udupa",
     name: "Lakshmi Udupa",
-    note: "My high school science teacher was the embodiment of calm control, with an exceptional command of her subject. She had a way of teaching science that kept me curious. She also knew just how to tame my tail!",
+    note: "My high school science teacher, who was the embodiment of calmness with just the right amount of control. She knew her subject so well that I always came away with another question. She also knew just how to tame my tail!",
     published: true
   },
   {
     id: "mahesh-pn",
     name: "Mahesh PN",
-    note: "My college physics teacher taught me to start from first principles and see a difficult physics problem as a set of simpler ones. He also got me out stargazing, which deepened my love for the cosmos. He is a big part of why I chose physics, and I’m extremely grateful to him for that.",
+    note: "My college physics teacher, who taught me to start from first principles and see the simpler problems inside a difficult one. He also got me out stargazing, which deepened my love for the cosmos. He’s a big part of why I chose physics, and I’m extremely grateful to him for that.",
     published: true
   },
   {
     id: "praveen-kumar-sayyaparaju",
     name: "Praveen Kumar Sayyaparaju",
-    note: "He showed me how science can serve a community. He taught from the basics and encouraged me to look beyond what I could learn by rote, until I understood an idea well enough to appreciate it.",
+    note: "My high school physics lecturer, who showed me how science can serve a community. He would start with the basics and encourage me to look beyond what I could learn by rote, until I understood an idea well enough to appreciate it.",
     published: true
   },
   {
     id: "apratim-ganguly",
     name: "Apratim Ganguly",
-    note: "Apratim supervised my first research project. He encouraged me to take on difficult topics, taught me what goes into doing research, and took the time to recognise my progress. His support made those first steps a joy. I’m lucky that we still get to work together.",
+    note: "My first research supervisor, who introduced me to gravitational-wave astrophysics. He encouraged me to take on difficult questions and took the time to recognise my progress. His support made those first steps in research a joy. I’m lucky that we still get to work together.",
     published: true
   },
   {
     id: "padmapriya",
-    name: "Padmapriya",
-    note: "My partner in life, my best friend, and my constant source of inspiration and happiness. I feel more like myself with her. Serendipity brought our paths together, and I feel blessed to share the life we’re tracing out together.",
-    published: true,
-    heart: true
+    name: "Padmapriya S",
+    note: "My best friend and my constant source of inspiration and happiness. Serendipity brought our paths together, and I feel blessed to share the life we’re tracing out together.",
+    published: true
   },
   {
     id: "to-all-others",
