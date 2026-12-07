@@ -1,138 +1,94 @@
 ---
-import katex from "katex";
-import {endTime, escapeRay, outerRadius, path, project, sample, tone, trace, waveX, waveY} from "./optics.js";
-const tex = (s: string) => katex.renderToString(s);
-const ell = 12, initialTime = 0, initialPhi = -.85;
-const points = escapeRay();
-const rim = (r: number) => path(sample(180, u => project(r, 2*Math.PI*u)))+"Z";
-const meridians = sample(23, u => path(sample(90, v => project(2+5*v*v,2*Math.PI*u*23/24))));
-const escapePath = path(points.filter(([r])=>r<=outerRadius).map(([r,phi])=>project(r,phi)));
-const [rx,ry] = project(...points[0] as [number,number]);
-const [cx,cy] = project(3,initialPhi);
-// Dimensionless tidal potential proportional to x²-y²: x is polar, y radial.
-const saddle = (x:number,y:number) => [105 + 38*(x-y),85+15*(x+y)-34*(x*x-y*y)];
-const grid = sample(10,u => 2*u-1).flatMap(v => [
-  path(sample(36,u=>saddle(2*u-1,v))), path(sample(36,u=>saddle(v,2*u-1))),
-]);
+import { band, barrier, curvePath, drawing, ergoEdge, height, horizon, lightRing, outer, project, rim, source } from "./geometry.js";
+const markers = ["scattered", "direct"];
+const rings = [1.12, 1.42, 1.82, 2.13, 2.78, 3.26, 3.78, 4.45, outer];
+const bands = [
+  [horizon, ergoEdge, "ergo"],
+  [barrier[0], barrier[1], "belt"],
+  [2.12, 2.79, "crest"]
+] as const;
+const [sx, sy] = project(source, 1, 0);
 ---
-<figure class="light-ring" data-light-ring aria-label="Light-ring geometry and eikonal ringdown">
-  <div class="geometry">
-    <div>
-      <h3>At the light ring</h3>
-      <svg class="well" viewBox="0 0 416 260" role="img" aria-label="Schwarzschild equatorial spatial slice with horizon, circular photon orbit and an escaping null ray">
-        <g class="mesh" fill="none">
-          {meridians.map(d=><path d={d}/>)}
-          {[2.12,2.4,2.7,3.4,4,4.8,5.8,7].map(r=><path d={rim(r)}/>)}
-        </g>
-        <path d={rim(2)} class="horizon"/>
-        <text x="208" y="229" text-anchor="middle" class="horizon-label">Horizon</text>
-        <path class="orbit" d={rim(3)}/>
-        <path class="ray" d={escapePath}/>
-        <circle class="ray-point" data-ray cx={rx} cy={ry} r="4.2"/>
-        <circle class="orbit-point" data-orbit cx={cx} cy={cy} r="3.8"/>
-      </svg>
-      <div class="legend"><span><i class="linear"></i>Light ring</span><span><i class="outgoing"></i>Escaping ray</span></div>
-    </div>
-    <div class="inset">
-      <h3>Local tidal potential</h3>
-      <svg viewBox="0 0 210 176" role="img" aria-label="Saddle with polar confinement and radial instability">
-        <g class="saddle" fill="none">{grid.map(d=><path d={d}/>)}</g>
-        <circle cx="105" cy="85" r="3" fill="currentColor"/>
-        <text x="163" y="98">polar</text><text x="20" y="146">radial</text>
-      </svg>
-      <div class="formula" set:html={tex(String.raw`V_{\perp}\propto x^2-y^2`)}/>
-    </div>
-  </div>
-  <h3 class="wave-title">Normalized ringdown</h3>
-  <svg class="waveform" viewBox="0 0 615 164" role="img" aria-label="Unit-amplitude fundamental ringdown and its quadratic sum tone versus retarded time">
-    <g class="guides">{[-1,0,1].map(a=><line x1="45" x2="595" y1={waveY(a)} y2={waveY(a)}/> )}</g>
-    <g class="axes"><path d="M45 21V137H595"/>
-      {[0,10,20,30,40].map(t=><line x1={waveX(t)} x2={waveX(t)} y1="133" y2="138"/>)}</g>
-    <g class="ticks" text-anchor="end">{[-1,0,1].map(a=><text x="39" y={waveY(a)+4}>{a}</text>)}</g>
-    <g class="ticks" text-anchor="middle">{[0,10,20,30,40].map(t=><text x={waveX(t)} y="152">{t}</text>)}</g>
-    <path class="trace linear" data-linear d={trace(ell,1)}/>
-    <path class="trace double" data-double d={trace(ell,2)}/>
-    <line class="cursor" data-cursor x1={waveX(0)} x2={waveX(0)} y1="22" y2="136"/>
-    <circle class="orbit-point" data-amplitude cx={waveX(0)} cy={waveY(tone(ell,1,0))} r="3.1"/>
+<figure class="light-ring" data-rotating-funnel>
+  <svg class="scene" viewBox="0 0 660 337" role="img" aria-labelledby="funnel-title funnel-desc">
+    <title id="funnel-title">Radiation around the light ring of a rotating black hole</title>
+    <desc id="funnel-desc">A tilted wireframe funnel marks the horizon, equatorial ergoregion, and scattering barrier. Pairs of outward wave arrows start on the inner flank, the light ring, and the outer flank. A spiral marks the source trajectory with a separate arrow for direct radiation. The view rotates slowly.</desc>
+    <defs>{markers.map(kind => <marker id={`funnel-${kind}`} viewBox="0 0 10 8" refX="9" refY="4" markerWidth="5" markerHeight="4" orient="auto">
+      <path class={`tip ${kind}`} d="M0 0L10 4L0 8L2 4Z"/>
+    </marker>)}</defs>
+    {[1,0].map(side => bands.map(([inside,outside,kind]) => <path class={kind} d={band(inside,outside,side)}/>))}
+    {rings.map(r => <path class="mesh" d={rim(r)}/>)}
+    <path class="photon-ring" d={rim(lightRing)}/>
+    {drawing.map(line => <path data-curve class={line.kind} d={curvePath(line)}
+      marker-end={markers.includes(line.kind) ? `url(#funnel-${line.kind})` : undefined}/>)}
+    {drawing.filter(line => line.kind === "scattered").map(({points}) => {
+      const [x,y] = project(points[0],1,0);
+      return <circle class="origin" data-origin cx={x} cy={y} r="2.5"/>;
+    })}
+    <circle class="source" data-source cx={sx} cy={sy} r="4"/>
+    <path class="horizon" d={rim(horizon)}/>
+    <text x="330" y={project([0,0,height(horizon)],1,0)[1]+4} text-anchor="middle">Horizon</text>
   </svg>
-  <div class="wave-key"><span>Retarded time <span set:html={tex(String.raw`\Delta u_{\infty}/M`)}/></span>
-    <div class="legend"><span><i class="linear"></i>Linear</span><span><i class="double"></i>Quadratic</span></div>
-  </div>
-  <div class="controls" hidden data-controls>
-    <label>Angular index <span set:html={tex(String.raw`\ell=m`)}/> <select data-ell aria-label="Angular index">{[8,12,16,20].map(l=><option value={l} selected={l===ell}>{l}</option>)}</select></label>
-    <button type="button" data-play>Play</button>
-    <label class="scrub"><span>Elapsed time</span><input type="range" data-time aria-label="Elapsed time in mass units" min="0" max={endTime} step="0.05" value={initialTime}/><output data-clock>0.0 M</output></label>
-  </div>
-  <figcaption>The horizon lies at <span set:html={tex('r=2M')}/> and the circular photon orbit at <span set:html={tex('r=3M')}/>. The outgoing ray starts just outside the orbit. The two tones have independent unit amplitudes and zero initial phase. The shared clock aligns elapsed source and retarded times up to an arbitrary propagation delay.</figcaption>
+  <ul class="key" aria-label="Figure key">
+    <li><i class="photon-ring"></i>Light ring</li><li><i class="belt"></i>Potential barrier</li>
+    <li><i class="ergo"></i>Ergoregion</li><li><i class="inspiral"></i>Source trajectory</li>
+    <li><i class="scattered"></i>Scattered radiation</li><li><i class="direct"></i>Direct radiation</li>
+  </ul>
+  <figcaption>Equatorial schematic of a rotating black hole. Outward arrows sample the scattering barrier on its inner flank, at the light ring, and on its outer flank. The quasinormal ringing is a global response of the perturbed field. The arrow from the orbiting source shows direct radiation.</figcaption>
 </figure>
 <script>
-  import {endTime, escapeRay, omegaLR, outerRadius, project, rayAt, tone, trace, waveX, waveY} from "./optics.js";
-  for (const root of document.querySelectorAll<HTMLElement>('[data-light-ring]')) {
-    const el = <T extends Element>(name:string) => root.querySelector<T>(`[data-${name}]`)!;
-    const slider=el<HTMLInputElement>('time'), ell=el<HTMLSelectElement>('ell'), play=el<HTMLButtonElement>('play');
-    const points=escapeRay();
-    let frame=0;
-    const move=(circle:SVGCircleElement,[x,y]:number[])=>{circle.setAttribute('cx',String(x));circle.setAttribute('cy',String(y));};
-    function position() {
-      const t=slider.valueAsNumber;
-      const [r,phi]=rayAt(points,t);
-      const ray=el<SVGCircleElement>('ray');
-      ray.style.visibility=r<=outerRadius?'visible':'hidden';
-      move(ray,project(r,phi)); move(el('orbit'),project(3,-.85+omegaLR*t));
-      const x=waveX(t);
-      el('cursor').setAttribute('x1',String(x)); el('cursor').setAttribute('x2',String(x));
-      move(el('amplitude'),[x,waveY(tone(Number(ell.value),1,t))]);
-      el<HTMLOutputElement>('clock').value=t.toFixed(1)+' M';
-    }
-    function pause() { cancelAnimationFrame(frame); frame=0; play.textContent='Play'; }
-    slider.addEventListener('input',()=>{pause();position();});
-    ell.addEventListener('change',()=>{
-      el('linear').setAttribute('d',trace(Number(ell.value),1));
-      el('double').setAttribute('d',trace(Number(ell.value),2));position();
-    });
-    play.addEventListener('click',()=>{
-      if(frame){pause();return;}
-      const initial=slider.valueAsNumber===endTime?0:slider.valueAsNumber;
-      const start=performance.now();play.textContent='Pause';
-      function tick(now:number){
-        const time=Math.min(endTime,initial+(now-start)/380);
-        slider.value=String(time);position();
-        if(time===endTime) pause(); else frame=requestAnimationFrame(tick);
+  import { curvePath, drawing, project, source } from "./geometry.js";
+  for (const figure of document.querySelectorAll<HTMLElement>('[data-rotating-funnel]')) {
+    const curves = figure.querySelectorAll<SVGPathElement>('[data-curve]');
+    const origins = figure.querySelectorAll<SVGCircleElement>('[data-origin]');
+    const starts = drawing.filter(line => line.kind === 'scattered').map(line => line.points[0]);
+    const emitter = figure.querySelector<SVGCircleElement>('[data-source]')!;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false, frame = 0, angle = 0, previous = 0;
+    function draw() {
+      const c = Math.cos(angle), s = Math.sin(angle);
+      curves.forEach((el,i) => el.setAttribute('d', curvePath(drawing[i],c,s)));
+      function place(el: SVGCircleElement, point: number[]) {
+        const [x,y] = project(point,c,s); el.setAttribute('cx',String(x)); el.setAttribute('cy',String(y));
       }
-      frame=requestAnimationFrame(tick);
-    });
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-    el<HTMLElement>('controls').hidden=false;
+      origins.forEach((el,i) => place(el,starts[i])); place(emitter,source);
+    }
+    function tick(now: number) {
+      if (!previous) previous = now;
+      const elapsed = now - previous;
+      if (elapsed >= 1000/30) {
+        angle += Math.min(elapsed,100)*2*Math.PI/70000;
+        previous = now; draw();
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    function sync() {
+      cancelAnimationFrame(frame); previous = 0;
+      if (motion.matches) { angle = 0; draw(); }
+      else if (visible && !document.hidden) frame = requestAnimationFrame(tick);
+    }
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(figure);
+    motion.addEventListener('change',sync); document.addEventListener('visibilitychange',sync);
   }
 </script>
 <style>
-.light-ring {--orbit:var(--accent-color);--ray:#256d76;--ink:rgb(var(--text-color));color:var(--ink)}
-:global(html.dark) .light-ring {--ray:#efbb83}
-.geometry {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:center;column-gap:.9rem}
-.light-ring h3 {font:400 1.12rem/1.2 KaTeX_Main,serif;text-align:center;margin:0}
-.light-ring svg {display:block;width:100%;overflow:visible}
-.well text,.inset text,.ticks {font:14px KaTeX_Main,serif;fill:currentColor}
-.mesh {stroke:rgb(var(--muted-text-color));stroke-width:.85;opacity:.52}
-.horizon {fill:var(--ink)}.well .horizon-label {fill:rgb(var(--bg-color));font-size:13px}
-.orbit,.ray,.trace,.axes {fill:none}
-.orbit,.linear {stroke:var(--orbit)}.orbit {stroke-width:2.1}
-.ray,.double {stroke:var(--ray)}.ray {stroke-width:1.65;stroke-dasharray:4 2}
-.orbit-point {fill:var(--orbit)}.ray-point {fill:var(--ray)}
-.orbit-point,.ray-point {stroke:rgb(var(--bg-color));stroke-width:1.3}
-.saddle {stroke:var(--ray);stroke-width:1;opacity:.83}
-.formula,.legend {text-align:center;font-size:.9rem}
-.legend,.legend span,.wave-key,.controls,.controls label {display:flex;align-items:center;gap:.5rem}
-.legend {justify-content:center;flex-wrap:wrap;gap:1rem;font-family:KaTeX_Main,serif}
-.legend i {display:inline-block;width:1.4rem;border-top:2px solid var(--orbit)}
-.legend .double,.legend .outgoing {border-color:var(--ray);border-top-style:dashed}
-.wave-title {margin-top:1.2rem!important}.guides {stroke:var(--rule);stroke-dasharray:3 4}
-.axes {stroke:rgb(var(--muted-text-color));stroke-width:.8}
-.trace {stroke-width:1.5}.trace.double {stroke-dasharray:4 2;stroke-width:1.15}
-.cursor {stroke:currentColor;stroke-width:.8;opacity:.6}
-.wave-key {justify-content:space-between;flex-wrap:wrap;font-size:.9rem;margin:0 .7rem}
-.controls {padding:.6rem 0;margin:.65rem 0;border-block:1px solid var(--rule);flex-wrap:wrap;gap:.8rem;font-size:.95rem}
-.controls[hidden]{display:none}.controls button,.controls select {background:rgb(var(--bg-color));color:var(--ink);font:inherit;border:1px solid var(--rule);padding:.18rem .5rem;border-radius:.25rem}
-.controls button {min-width:3.8rem}.controls input {min-width:4rem;flex:1;accent-color:var(--orbit)}
-.scrub {flex:1}.scrub output {min-width:3.6rem;text-align:right;font-variant-numeric:tabular-nums}
-@media(max-width:550px){.geometry {grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:.3rem}.geometry h3 {font-size:.93rem}.legend {gap:.35rem;font-size:.76rem}.scrub{flex-basis:100%}.wave-key{margin:0;gap:.25rem}.ticks{font-size:17px}.well .horizon-label{font-size:17px}}
+.light-ring {--mesh:rgb(var(--muted-text-color));--ring:var(--accent-color);--water:#246c71;--gold:#9b6724;--ink:rgb(var(--text-color))}
+:global(html.dark) .light-ring {--water:#81c8ca;--gold:#e6b979}
+.scene {display:block;width:100%;height:auto}
+.scene path {stroke-linejoin:round;stroke-linecap:round}
+.mesh,.photon-ring,.inspiral,.plunge,.scattered,.direct {fill:none}
+.mesh {stroke:var(--mesh);opacity:.43;stroke-width:.72}
+.ergo {fill:var(--water);opacity:.22}.belt {fill:var(--gold);opacity:.17}.crest {fill:var(--gold);opacity:.15}
+.photon-ring {stroke:var(--ring);stroke-width:2.5}
+.inspiral,.plunge {stroke:var(--ink);stroke-width:1.25}.plunge {stroke-dasharray:3 4;opacity:.56}
+.scattered {stroke:var(--water);stroke-width:1.9}.direct {stroke:var(--gold);stroke-width:2}
+.origin,.tip.scattered {fill:var(--water)}.tip.direct {fill:var(--gold)}.scene .tip {stroke:none}
+.horizon {fill:#181a19;stroke:var(--mesh);stroke-width:.8}.source {fill:var(--ink);stroke:rgb(var(--bg-color));stroke-width:1}
+.scene text {font:italic 13px KaTeX_Main,serif;fill:#fbf3e4}
+.key {display:grid;grid-template-columns:repeat(3,max-content);justify-content:center;column-gap:1.5rem;row-gap:.16rem;list-style:none;margin:.35rem 0 .75rem;padding:0;font:1rem/1.4 KaTeX_Main,serif}
+.key li {display:flex;align-items:center;gap:.45rem}.key i {display:inline-block;width:1.15rem}
+.key .photon-ring,.key .inspiral,.key .scattered,.key .direct {height:0;border-top:2px solid var(--ring)}
+.key .inspiral {border-color:var(--ink);border-top-width:1px}.key .scattered {border-color:var(--water)}.key .direct {border-color:var(--gold)}
+.key .ergo,.key .belt {height:.62rem;background:var(--water);opacity:.48}.key .belt {background:var(--gold)}
+@media(max-width:600px){.key {grid-template-columns:repeat(2,max-content);column-gap:.9rem;font-size:.85rem}.scene text {font-size:17px}}
 </style>
