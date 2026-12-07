@@ -1,0 +1,8 @@
+---
+interface Props { names?: string[] }
+const { names = [] } = Astro.props;
+---
+{names.length > 0 && <p class="byline"><em>With {names.join(", ")}</em></p>}
+<style>
+.byline {margin:.35em 0;color:rgb(var(--muted-text-color));font:1em/1.35 var(--body-font)}
+</style>

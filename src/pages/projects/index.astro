@@ -1,4 +1,5 @@
 ---
+import ProjectByline from "../../components/ProjectByline.astro";
 import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
 import { projects } from "../../decks/catalog";
@@ -22,9 +23,9 @@ const covers = new Map(Object.keys(import.meta.glob("/public/images/projects/*/c
       const item = siteConfig.projects?.find(item => item.slug === p.slug);
       const image = covers.get(p.slug);
       const progress = p.progress;
-      return <li><a class="project-row" data-project={p.slug} href={p.external || `/projects/${p.slug}/`} aria-label={p.title}>
+      return <li><a class="project-row" data-project={p.slug} href={p.external || `/projects/${p.slug}/`}>
         {image && <img src={image} alt="" title={item?.imageCredit} loading="lazy" width="128" height="86"/>}
-        <div class="entry"><h3>{p.title}</h3>{p.summary && <p>{p.summary}</p>}
+        <div class="entry"><h3>{p.title}</h3><ProjectByline names={p.collaborators}/>{p.summary && <p>{p.summary}</p>}
           {!p.external && progress != null && <Progress id={p.slug} value={progress}/>}
         </div>
       </a></li>;
