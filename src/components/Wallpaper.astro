@@ -1,0 +1,82 @@
+<canvas class="gravity-grid" aria-hidden="true"></canvas>
+<style>
+:global(body) {isolation:isolate}
+.gravity-grid {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+@media print {.gravity-grid{display:none}}
+</style>
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>(".gravity-grid")!;
+  const ctx = canvas?.getContext("2d");
+  if (ctx) {
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let width=0, height=0, frame=0, last=0, elapsed=0, ink="";
+    function refreshSize() {
+      width=canvas.clientWidth; height=canvas.clientHeight;
+      const ratio=Math.min(devicePixelRatio || 1,1.5);
+      canvas.width=Math.round(width*ratio); canvas.height=Math.round(height*ratio);
+      ctx!.setTransform(ratio,0,0,ratio,0,0);
+      ink=getComputedStyle(document.documentElement).getPropertyValue("--accent-color").trim();
+    }
+    // Back-project an image-plane position to a regular source-plane grid.
+    // The projected Plummer lens has reduced deflection K*r/(r²+a²).
+    // See Liesenborgs et al., astro-ph/0601124, section 2.1.
+    function paint() {
+      const c=ctx!;
+      c.clearRect(0,0,width,height);
+      const count=Math.max(12,Math.min(56,Math.round(width*height/18000)));
+      const lenses=Array.from({length:count},(_,i)=>({
+        x:((i*.618033989+.18)%1)*width+18*Math.sin(elapsed*(.09+(i%3)*.014)+i),
+        y:((i*.414213562+.27)%1)*height+16*Math.cos(elapsed*.075+i*2),
+      }));
+      const dark=document.documentElement.classList.contains("dark");
+      const core2=38**2, strength=245;
+      function alpha(x:number,y:number) {
+        let ax=0, ay=0;
+        for(const lens of lenses){
+          const dx=x-lens.x, dy=y-lens.y;
+          const factor=strength/(core2+dx*dx+dy*dy);
+          ax+=factor*dx;ay+=factor*dy;
+        }
+        return [ax,ay];
+      }
+      // Invert the weak, smooth lens map at each sampled source-grid vertex.
+      // Stop at a subpixel residual; draw at the image-plane position.
+      function vertex(sx:number,sy:number,first:boolean){
+        let x=sx,y=sy;
+        for(let i=0;i<12;i++){
+          const [ax,ay]=alpha(x,y);
+          const rx=sx+ax-x, ry=sy+ay-y;
+          x+=rx;y+=ry;
+          if(Math.max(Math.abs(rx),Math.abs(ry))<.015)break;
+        }
+        if(first)c.moveTo(x,y);else c.lineTo(x,y);
+      }
+      c.beginPath();
+      const spacing=48, sample=12, pad=48;
+      for(let y=-pad;y<=height+pad;y+=spacing)
+        for(let x=-pad;x<=width+pad;x+=sample)vertex(x,y,x===-pad);
+      for(let x=-pad;x<=width+pad;x+=spacing)
+        for(let y=-pad;y<=height+pad;y+=sample)vertex(x,y,y===-pad);
+      c.strokeStyle=ink;c.lineWidth=.75;c.globalAlpha=dark?.052:.115;c.stroke();
+      c.fillStyle=ink;c.globalAlpha=dark?.26:.42;
+      for(const lens of lenses){c.beginPath();c.arc(lens.x,lens.y,1.2,0,Math.PI*2);c.fill()}
+      c.globalAlpha=1;
+    }
+
+    function tick(time:number) {
+      if(time-last>=50){elapsed+=last ? Math.min(time-last,100)/1000 : 0;last=time;paint()}
+      frame=requestAnimationFrame(tick);
+    }
+    function refresh() {
+      cancelAnimationFrame(frame);last=0;
+      if(document.hidden)return;
+      refreshSize();paint();
+      if(!motion.matches)frame=requestAnimationFrame(tick);
+    }
+    new ResizeObserver(refresh).observe(canvas);
+    window.addEventListener("theme-toggle",refresh);
+    motion.addEventListener("change",refresh);
+    document.addEventListener("visibilitychange",refresh);
+    refresh();
+  }
+</script>

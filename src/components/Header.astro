@@ -1,107 +1,56 @@
---- 
-import { siteConfig } from "../config";
-import ThemeIcon from './ThemeIcon.astro';
-
-const hasProjects = siteConfig.projects && siteConfig.projects.length > 0;
-const hasUpdates = siteConfig.news && siteConfig.news.length > 0;
 ---
-
+import Wallpaper from "./Wallpaper.astro";
+import { links } from "../navigation";
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+---
 <script is:inline>
-  (function initThemeEarly(){
-    try {
-      const stored = localStorage.getItem('theme');
-      if (stored === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else if (stored === 'light') {
-        document.documentElement.classList.remove('dark');
-      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.documentElement.classList.add('dark');
-        localStorage.setItem('theme', 'dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-        localStorage.setItem('theme', 'light');
-      }
-    } catch (e) {
-    }
-  })();
-
-  (function reflectToggleState(){
-    try {
-      const setPressed = () => {
-        const btn = document.getElementById('themeToggle');
-        if (!btn) return;
-        const isDark = document.documentElement.classList.contains('dark');
-        btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-      };
-
-      setPressed();
-
-      document.addEventListener('click', (e) => {
-        if (e.target && (e.target.id === 'themeToggle' || e.target.closest('#themeToggle'))) {
-          requestAnimationFrame(setPressed);
-        }
-      });
-
-      window.addEventListener('storage', (ev) => {
-        if (ev.key === 'theme') requestAnimationFrame(setPressed);
-      });
-    } catch (e) {}
-  })();
+  try {
+    const saved = localStorage.getItem("theme");
+    const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark);
+  } catch {}
 </script>
-
-<header
-  id="header"
-  class="fixed top-0 left-0 right-0 z-50 hidden md:block transition-all duration-300"
->
-  <nav class="max-w-7xl mx-auto px-8 py-4">
-    <ul class="flex items-center gap-8 justify-center">
-      <ThemeIcon />
-      <li>
-        <a href="/" style="color: rgba(var(--text-color), 1);" class="hover:opacity-85 transition-colors" onmouseover="this.style.color='var(--accent-color)'" onmouseout="this.style.color='rgba(var(--text-color),1)'">Home</a>
-      </li>
-
-      <li>
-        <a href="/#about" style="color: rgba(var(--text-color), 1);" class="hover:opacity-85 transition-colors" onmouseover="this.style.color='var(--accent-color)'" onmouseout="this.style.color='rgba(var(--text-color),1)'">About</a>
-      </li>
-
-      { hasProjects && (
-        <li>
-          <a href="/projects" style="color: rgba(var(--text-color), 1);" class="hover:opacity-85 transition-colors" onmouseover="this.style.color='var(--accent-color)'" onmouseout="this.style.color='rgba(var(--text-color),1)'">Projects</a>
-        </li>
-      ) }
-
-      { hasUpdates && (
-        <li>
-          <a href="/#news" style="color: rgba(var(--text-color), 1);" class="hover:opacity-85 transition-colors" onmouseover="this.style.color='var(--accent-color)'" onmouseout="this.style.color='rgba(var(--text-color),1)'">Updates</a>
-        </li>
-      ) }
-    </ul>
+{path !== "/" && <Wallpaper/>}
+<header class="mast">
+  <nav aria-label="Primary" class="site-width">
+    <div class="mast-links">
+      {links.map(({ href, label }) => {
+        const section = href.replace(/\/$/, "") || "/";
+        const current = path === section;
+        const within = section !== "/" && path.startsWith(section + "/");
+        return <a href={href} aria-current={current ? "page" : within ? "location" : undefined}>{label}</a>;
+      })}
+    </div>
+    <button type="button" id="appearance" aria-label="Use dark theme">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <g class="moon"><path d="M19.8 14a8.3 8.3 0 0 1-10-10 8.5 8.5 0 1 0 10 10Z"/></g>
+        <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+      </svg>
+    </button>
   </nav>
 </header>
-
-<style>
-  div {
-    display: flex;
-    justify-content: space-between;
-  }
-</style>
-
-<script>
-  window.addEventListener("scroll", () => {
-    const header = document.getElementById("header");
-    if (!header) return;
-    if (window.scrollY > 80) {
-      header.style.backgroundColor = `rgba(var(--muted-bg-rgb), ${Math.min(0.96, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--muted-bg-alpha') || 1))})`;
-      header.style.backdropFilter = 'blur(6px)';
-      header.style.borderBottom = `1px solid rgba(var(--muted-text-color), 0.06)`;
-    } else {
-      header.style.backgroundColor = 'transparent';
-      header.style.backdropFilter = '';
-      header.style.borderBottom = '';
+<script is:inline>
+  (() => {
+    const button = document.getElementById("appearance");
+    const root = document.documentElement;
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    function apply(dark) {
+      root.classList.toggle("dark", dark);
+      button.setAttribute("aria-label", dark ? "Use light theme" : "Use dark theme");
+      window.dispatchEvent(new Event("theme-toggle"));
     }
-  });
+    function readPreference() {
+      try { return localStorage.getItem("theme"); } catch { return null; }
+    }
+    apply(readPreference() ? readPreference() === "dark" : system.matches);
+    button.addEventListener("click", () => {
+      const dark = !root.classList.contains("dark");
+      try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch {}
+      apply(dark);
+    });
+    system.addEventListener("change", () => { if (!readPreference()) apply(system.matches); });
+    window.addEventListener("storage", (event) => {
+      if (event.key === "theme" || event.key === null) apply(readPreference() ? readPreference() === "dark" : system.matches);
+    });
+  })();
 </script>
-
-<style>
-  html { scroll-behavior: smooth; }
-</style>
