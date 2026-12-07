@@ -22,7 +22,7 @@ const work=[...papers,...(p.upcoming ?? [])];
 {p.summary && <p class="abstract">{p.summary}</p>}
 {(p.notes || repo) && <nav aria-label="Project resources">{p.notes && <a href={p.notes}>Notes</a>}{repo && <a href={repo}>GitHub</a>}</nav>}
 </header>
-{p.showBody && <Content/>}
+<Content/>
 {(p.completed || p.next) && <section><h2>Progress</h2>{p.completed && <p><strong>Completed</strong> · {p.completed}</p>}{p.next && <p><strong>Next</strong> · {p.next}</p>}</section>}
 {work.length>0 && <section><h2>Relevant Work</h2><ul>{work.map(w=><li>{w.url ? <a href={w.url}>{w.title}</a> : w.title} <small>{w.status}</small></li>)}</ul></section>}
 </article></main><Footer/></body></html>

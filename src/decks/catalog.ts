@@ -4,7 +4,6 @@ interface ProjectMeta {
   title: string;
   area: string;
   summary?: string;
-  ready?: boolean;
   notes?: string;
   external?: string;
   collaborators?: string[];
@@ -12,18 +11,21 @@ interface ProjectMeta {
   completed?: string;
   next?: string;
   publications?: string[];
-  upcoming?: { title: string; status: string; url?: string }[];
+  upcoming?: (string | { title: string; status?: string; url?: string })[];
 }
 
 const modules = import.meta.glob<MDXInstance<ProjectMeta>>("./*.mdx", { eager: true });
-const preview = import.meta.env.DEV || process.env.PREVIEW_DECKS === "1";
 export const projects = Object.entries(modules).map(([path, module]) => {
   const slug = path.slice(2, -4);
   const meta = module.frontmatter;
   if (meta.progress != null && (!Number.isInteger(meta.progress) || meta.progress < 0 || meta.progress > 100)) {
     throw new Error("Project progress must be a whole percentage from 0 to 100 in " + path);
   }
-  const showBody = Boolean(meta.ready || preview);
-  return { ...meta, slug, Content: module.Content, showBody,
-    listed: Boolean(showBody || meta.external || meta.notes || meta.publications?.length) };
+  if (meta.upcoming != null && !Array.isArray(meta.upcoming)) {
+    throw new Error(`Upcoming papers in ${path} must be a YAML list, one entry per paper.`);
+  }
+  const upcoming = (meta.upcoming ?? []).map(entry =>
+    typeof entry === "string" ? { title: entry, status: "In preparation" } :
+      { ...entry, status: entry.status ?? "In preparation" });
+  return { ...meta, upcoming, slug, Content: module.Content };
 });

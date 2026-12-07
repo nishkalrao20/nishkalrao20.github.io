@@ -4,7 +4,7 @@ Each MDX file supplies one project. Its filename is the slug in `/projects/<slug
 
 ## Project details
 
-Set the title, research area and one-sentence summary in the frontmatter. Put collaborators in display order. The index links the whole row to the reading page. Notes and GitHub links appear inside. For a companion article already in `src/contents`, set `notes` to `/projects/<slug>/notes/`. GitHub defaults to the repository in the site configuration.
+Keep the project write-up and figures in its deck. Set the title, research area and one-sentence summary in the frontmatter. Put collaborators in display order. The index links the whole row to the reading page. Use `notes` for a direct link to a paper or report. GitHub defaults to the repository in the site configuration.
 
 These fields are optional. The sample values show the format and do not represent an actual project.
 
@@ -14,14 +14,18 @@ progress: null
 completed: ""
 next: ""
 publications: []
-upcoming: []
+upcoming:
+  - "First paper title"
+  - "Second paper title"
 ```
 
 Set `progress` to your estimate as a whole number from 0 to 100. A null value hides the indicator. Reported values colour the corresponding fraction of a waveform. Use `completed` and `next` for short descriptions of finished and remaining work. The reading page displays those descriptions when supplied.
 
-Put your paper’s arXiv ID in `publications`. The page looks up its title and journal in the site's bibliography. For upcoming work, add an entry with a title, a status such as “In preparation”, and an optional public URL. The Relevant Work section appears only when it has entries.
+Put your paper’s arXiv ID in `publications`. The page looks up its title and journal in the site's bibliography. List upcoming titles on separate YAML list lines. For a custom status or link, use an entry with `title`, `status`, and optional `url`. The Relevant Work section appears only when it has entries.
 
 ## Reading sections
+
+Store each project's images in `public/images/projects/<slug>/`, using the deck filename without `.mdx` as the slug. Name the index thumbnail `cover.jpg`, `cover.jpeg`, `cover.png`, or `cover.webp` (one per project). Put other figures beside it with descriptive names, pairing `-light` and `-dark` when needed. Reference them in the deck as `/images/projects/<slug>/<filename>`. The same cover can also appear as a figure.
 
 ```mdx
 import Section from "../components/ResearchSection.astro";
@@ -33,8 +37,4 @@ import Section from "../components/ResearchSection.astro";
 
 Give each section a stable ID for direct links. Sections appear in document order. Include alt text for figures and check any light and dark variants.
 
-## Review and publish
-
-Local development and `PREVIEW_DECKS=1 npm run build` include draft bodies. The ordinary build includes the body when `ready: true`. A draft with notes or associated publications shows its title, summary, and resources in the ordinary build. A draft without either stays in preview until ready.
-
-For a standalone exposition, set `external` to its URL and supply a title and area. It appears as a direct link in the index.
+Every deck appears in the public project index. For a standalone exposition, set `external` to its URL and supply a title and area. It appears as a direct link in the index.

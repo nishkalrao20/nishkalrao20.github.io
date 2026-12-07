@@ -2,13 +2,9 @@
 import Reader from "../../components/Reader.astro";
 import { projects } from "../../decks/catalog";
 export function getStaticPaths() {
-  const readers = projects.filter(p=>p.listed && !p.external);
-  const slugs = new Set(readers.map(p=>p.slug));
-  const notes = Object.keys(import.meta.glob("../../contents/*.{md,mdx}"))
-    .map(path=>path.split("/").pop()!.replace(/\.mdx?$/,""));
-  return [...slugs, ...notes.filter(slug=>!slugs.has(slug))].map(slug=>({params:{slug}}));
+  return projects.filter(project => !project.external)
+    .map(project => ({ params: { slug: project.slug }, props: { project } }));
 }
-const p = projects.find(p=>p.slug===Astro.params.slug && p.listed);
-if (!p) return Astro.redirect(`/projects/${Astro.params.slug}/notes/`);
+const { project } = Astro.props;
 ---
-<Reader project={p}/>
+<Reader project={project}/>

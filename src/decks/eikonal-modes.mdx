@@ -1,16 +1,39 @@
 ---
 title: "Black-hole ringdown in the eikonal limit"
 area: "Black-hole response and ringdown"
-summary: "Connecting light-ring geometry to linear quasinormal modes and exploring how quadratic modes are excited in the eikonal limit."
-ready: false
-progress: null
+summary: "Connecting the geometry of the light ring to quasinormal modes and exploring how quadratic modes are excited in the eikonal limit."
+progress: 75
+upcoming:
+  - "Ringdown excitation from Penrose limit approach"
+  - "Analytical Quadratic Quasinormal Modes in the Eikonal Limit"
 ---
 import Section from "../components/ResearchSection.astro";
+import LightRing from "../figures/eikonal-modes/LightRing.astro";
 
 <Section id="question" title="What does the geometry near the light ring tell us about the ringing?">
-  I am studying how short-wavelength approximations connect black-hole perturbations to the geometry around a null orbit.
+  At short wavelengths, black-hole ringdown is closely related to the unstable circular null orbit called the *light ring*. Its orbital frequency sets the leading oscillation frequency of a Schwarzschild quasinormal mode, and the rate at which nearby rays separate sets its damping. The Penrose limit zooms in on a null geodesic and gives a plane-wave spacetime that retains the tidal curvature along it.
+
+  <LightRing/>
+
+  <details>
+    <summary>Geometry and waveform equations</summary>
+
+    Set $G=c=1$ and write $R=r/M$, $T=t/M$, and $f=1-2/R$, where $M$ is the black-hole mass and $t$ is Schwarzschild time. The null effective potential is proportional to $f/R^2$. Its derivative is $-2(R-3)/R^4$, so the maximum lies at $R=3$. The horizon is at $R=2$. The mesh represents the equatorial spatial slice with embedding height $z/M=\sqrt{8(R-2)}$.
+
+    The critical impact parameter is $b_c/M=3\sqrt{3}$. At this value the radial factor in the null geodesic equation satisfies
+
+    $$1-27f/R^2=(1-3/R)^2(1+6/R).$$
+
+    The dashed ray starts at $R=3.04$ on the outgoing branch. Its equations are $dR/dT=f(1-3/R)\sqrt{1+6/R}$ and $d\phi/dT=3\sqrt{3}\,f/R^2$. The solid orbit has $dR/dT=0$ at $R=3$. Evaluating its angular velocity and linearizing the radial equation there give the orbital frequency and instability exponent $M\Omega=M\lambda=1/(3\sqrt{3})$. In the inset, $x$ is the polar displacement and $y$ the radial displacement in a local frame along the orbit.
+
+    For the fundamental mode $n=0$ and $L=\ell+1/2$, the leading eikonal mode has $M\omega_1\simeq (L-i/2)/(3\sqrt{3})$ in the $e^{-i\omega t}$ convention. The second-order sum tone has $\omega_2=2\omega_1$. At elapsed retarded time $\Delta u_\infty$, each curve shows $\operatorname{Re}[e^{-i\omega_j\Delta u_\infty}]$, with $j=1,2$. The display fixes each initial amplitude to unity. Predicting their physical ratio requires a sourced calculation. The escaping ray illustrates geometric optics. [Dolan & Ottewill, arXiv:0908.0329](https://arxiv.org/abs/0908.0329)
+  </details>
 </Section>
 
-<Section id="approach" title="From linear to quadratic modes">
-  I work through the linear construction in local coordinates and explore matching and source terms for quadratic modes. The question is which aspects of their excitation survive in the eikonal limit.
+<Section id="approach" title="Quasinormal modes in the Penrose limit">
+  In the local plane-wave geometry, small polar displacements oscillate while small radial displacements can grow. We solve the scalar wave equation in this geometry and identify its quasinormal frequencies from the poles of the retarded Green’s function. The pole residues give the modal response. Convolving the Green’s function with an explicit source gives source-dependent excitation coefficients. We are investigating how these coefficients relate to conserved momenta in the original black-hole spacetime.
+</Section>
+
+<Section id="quadratic" title="From linear to quadratic modes">
+  Two linear perturbations act as a source for a second-order perturbation. In the sum-frequency channel, their complex frequencies add. For self-coupling this doubles both the oscillation frequency and the damping rate, as the figure illustrates. To determine the amplitude at infinity we study the sourced radial equation, matching the solution near the light ring to solutions on either side of the potential barrier.
 </Section>
