@@ -1,0 +1,148 @@
+---
+const stops = [
+  {
+    "year": "2003–2021",
+    "place": "Mangalore (IN)",
+    "title": "School years in Mangalore",
+    "text": ""
+  },
+  {
+    "year": "2021",
+    "place": "Pune (IN)",
+    "title": "Physics and mathematics at IISER Pune",
+    "text": ""
+  },
+  {
+    "year": "2024",
+    "place": "Jena (DE)",
+    "title": "A summer at TPI Jena",
+    "text": ""
+  },
+  {
+    "year": "2025",
+    "place": "Beijing (CN)",
+    "title": "Summer at BIMSA",
+    "text": ""
+  },
+  {
+    "year": "2026",
+    "place": "Baltimore (US)",
+    "title": "Beginning my PhD at Johns Hopkins",
+    "text": ""
+  }
+];
+// A decorative chirp drawn at build time. Each stop's marker lies on the path.
+function wave(x: number) {
+  const peak = 0.76;
+  const u = x / peak;
+  if (x <= peak) return 52 - (2 + 40 * u ** 2.7) * Math.sin(2 * Math.PI * (u + 5 * u ** 2.8));
+  const v = (x - peak) / (1 - peak);
+  return 52 - 42 * Math.exp(-5 * v) * Math.sin(2 * Math.PI * 5.4 * v);
+}
+const trace = Array.from({ length: 1001 }, (_, x) => `${x},${wave(x / 1000).toFixed(2)}`).join(" ");
+const selected = stops.length - 1;
+---
+<section class="trajectory" aria-labelledby="trajectory-title">
+  <header><h2 id="trajectory-title">Trajectory</h2></header>
+  <svg viewBox="0 0 1000 104" preserveAspectRatio="none" aria-hidden="true">
+    <line x1="0" x2="1000" y1="52" y2="52" class="baseline" />
+    <polyline points={trace} class="signal" />
+    {stops.map((_, i) => {
+      const x = (i + .5) / stops.length;
+      return <line class="guide" x1={x * 1000} x2={x * 1000} y1={wave(x)} y2="104" />;
+    })}
+  </svg>
+  <div class="milestones" hidden aria-label="Trajectory milestones">
+    {stops.map((s,i) =>
+      <button type="button" data-stop={i} aria-pressed={i === selected ? "true" : "false"} aria-controls={`stop-${i}`}>
+        <span>{s.year}</span><small>{s.place}</small>
+      </button>
+    )}
+  </div>
+  <ol class="stop-list" aria-live="polite">
+    {stops.map((s,i) =>
+      <li id={`stop-${i}`}>
+        <div><span class="stop-date">{s.year} · {s.place}</span><h3>{s.title}</h3></div>
+        {s.text && <p>{s.text}</p>}
+      </li>
+    )}
+  </ol>
+</section>
+<script>
+  const section = document.querySelector<HTMLElement>(".trajectory");
+  if (section) {
+    const controls = section.querySelector<HTMLElement>(".milestones")!;
+    const buttons = Array.from(controls.querySelectorAll("button"));
+    const entries = Array.from(section.querySelectorAll<HTMLElement>(".stop-list li"));
+    function select(index: number) {
+      buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+      entries.forEach((entry, i) => { entry.hidden = i !== index; });
+    }
+    buttons.forEach((button, i) => button.addEventListener("click", () => select(i)));
+    select(buttons.findIndex(button => button.getAttribute("aria-pressed") === "true"));
+    controls.hidden = false;
+    const signal = section.querySelector<SVGPolylineElement>(".signal")!;
+    const guides = section.querySelectorAll<SVGLineElement>(".guide");
+    const rest = signal.getAttribute("points")!;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const samples = Array.from({length:501}, (_, i) => i / 500);
+    const amplitude = (x: number) => x <= .76 ? 2 + 40 * (x / .76) ** 2.7 : 42 * Math.exp(-5 * (x - .76) / .24);
+    const phase = (x: number) => x <= .76 ? 2*Math.PI*(x/.76 + 5*(x/.76)**2.8) : 2*Math.PI*5.4*(x-.76)/.24;
+    const basis = samples.map(x => [amplitude(x), phase(x)]);
+    let visible = false, frame = 0, elapsed = 0, last = 0;
+    function tick(now: number) {
+      elapsed += last ? Math.min(now-last,80) : 0;
+      last = now;
+      const shift = Math.min(1, elapsed / 3800) * Math.PI * 2;
+      signal.setAttribute("points",basis.map(([a,p],i) => i*2 + "," + (52-a*Math.sin(p-shift)).toFixed(1)).join(" "));
+      guides.forEach((guide,i) => {
+        const x = (i+.5)/guides.length;
+        guide.setAttribute("y1",String(52-amplitude(x)*Math.sin(phase(x)-shift)));
+      });
+      if (elapsed < 3800) frame = requestAnimationFrame(tick);
+    }
+    function update() {
+      cancelAnimationFrame(frame); last=0;
+      if (motion.matches) {
+        signal.setAttribute("points",rest);
+        guides.forEach((guide,i) => {const x=(i+.5)/guides.length;guide.setAttribute("y1",String(52-amplitude(x)*Math.sin(phase(x))));});
+      } else if (visible && elapsed < 3800 && !document.hidden) frame=requestAnimationFrame(tick);
+    }
+    new IntersectionObserver(([entry]) => {
+      visible=entry.isIntersecting;
+      if(visible) signal.classList.add("revealed");
+      update();
+    }).observe(section);
+    motion.addEventListener("change",update);
+    document.addEventListener("visibilitychange",update);
+  }
+</script>
+<style>
+  .trajectory { border-top: 1px solid var(--rule); padding: 1.8rem 0 2.5rem; }
+  h2 { font: 400 2.5rem/1.1 var(--heading-font); }
+  svg { display: block; width: 100%; height: clamp(5rem, 9vw, 7rem); overflow: visible; color: var(--accent-color); }
+  svg * { vector-effect: non-scaling-stroke; }
+  .baseline,.guide { stroke: var(--rule); stroke-width: 1; }
+  .signal { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+  .milestones { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); border-top: 1px solid var(--rule); }
+  button { position: relative; padding: .7rem .2rem; font: 400 1.2rem/1.25 var(--body-font); cursor: pointer; }
+  button span, .stop-date { display:block; color: rgb(var(--muted-text-color)); font: .79rem/1.4 ui-monospace,monospace; }
+  button[aria-pressed=true] { color: var(--accent-color); }
+  button[aria-pressed=true]::before { content: ""; width: .6rem; height: .6rem; background: currentColor; border-radius: 50%; position: absolute; top: -.32rem; left: calc(50% - .3rem); }
+  .stop-list { padding: 0; margin: 1rem 0 0; list-style: none; }
+  .stop-list li { display: grid; grid-template-columns: 1fr; align-items: center; gap: 1.5rem; padding: 1.15rem 1.35rem; border-left: 2px solid var(--accent-color); background: rgba(var(--accent-rgb),.045); margin: .5rem 0; }
+  .stop-list h3 { font: 400 1.65rem/1.13 var(--heading-font); margin: .18rem 0 0; }
+  .stop-list p { font-size: 1.13rem; line-height: 1.43; max-width: 60ch; }
+  .stop-list a { white-space: nowrap; text-decoration: underline; }
+  [hidden] { display:none !important; }
+  @media(max-width:550px) {
+    button { font-size: 1rem; }
+    .stop-list li { grid-template-columns: 1fr; gap: .5rem; }
+    .trajectory { padding-bottom: 1.5rem; }
+  }
+  header {display:flex;align-items:baseline;justify-content:space-between}
+  .milestones button {min-height:48px}
+  .milestones small {position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:.92rem var(--body-font);background:rgb(var(--bg-color));padding:.2em .4em;white-space:nowrap;opacity:0;pointer-events:none}
+  button:is(:hover,:focus-visible) small {opacity:1}
+  @media(prefers-reduced-motion:no-preference){.signal.revealed {animation:write-wave 1.3s ease-out both}@keyframes write-wave {from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(0)}}}
+</style>
