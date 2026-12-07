@@ -4,7 +4,6 @@ export interface Project {
   label?: string;
   description?: string;
   date?: string;
-  repo?: string;
   demo?: string;
   skills?: string[];
   category?: string;
@@ -77,7 +76,6 @@ export const siteConfig: SiteConfig = {
       category: "General Relativity",
       skills: ["General Relativity", "Isolated Horizons"],
       date: "June 2025 - present",
-      repo: "",
       demo: "msthesis.pdf",
       imageCredit: "Kip Thorne, Interstellar"
     },
@@ -89,7 +87,6 @@ export const siteConfig: SiteConfig = {
       category: "Gravitational Waves",
       skills: ["Gravitational Wave Analysis"],
       date: "July 2022 - June 2025",
-      repo: "https://github.com/nishkalrao20/git_overlap",
       demo: "overlapping_gw_slides.pdf",
       imageCredit: "Olena Shmahalo, Quanta Magazine"
     },
@@ -101,7 +98,6 @@ export const siteConfig: SiteConfig = {
       category: "Gravitational Waves",
       skills: ["Gravitational Wave Analysis", "Ringdowns", "Numerical Relativity"],
       date: "Jan 2025 - present",
-      repo: "https://github.com/nishkalrao20/nc_ringdown",
       demo: "nc_ringdown_slides.pdf",
       imageCredit: "Olena Shmahalo, Institute for Advanced Study"
     },
@@ -113,7 +109,6 @@ export const siteConfig: SiteConfig = {
       category: "Quantum Foundations",
       skills: ["Black Hole Decoherence", "Quantum Field Theory", "General Relativity", "Quantum Foundations"],
       date: "Jan 2025 - present",
-      repo: "",
       demo: "bh_decoherence_slides.pdf",
       imageCredit: "Kristina Armitage, Quanta Magazine"
     },
@@ -125,7 +120,6 @@ export const siteConfig: SiteConfig = {
       category: "Gravitational Waves",
       skills: ["Gravitational Wave Analysis", "Ringdowns", "Parameter Estimation"],
       date: "Dec 2024 - present",
-      repo: "https://github.com/nishkalrao20/pycbc/tree/quadtratic_modes",
       demo: "",
       imageCredit: "Nils Siemonsen, Phys.org"
     },
@@ -137,7 +131,6 @@ export const siteConfig: SiteConfig = {
       category: "Gravitational Waves",
       skills: ["Gravitational Wave Analysis"],
       date: "September 2023 - present",
-      repo: "https://github.com/nishkalrao20/bilby/tree/time_domain_dev",
       demo: "",
       imageCredit: "Kristina Armitage, Quanta Magazine"
     },
@@ -149,7 +142,6 @@ export const siteConfig: SiteConfig = {
       category: "Gravitational Waves",
       skills: ["Gravitational Wave Analysis"],
       date: "May 2024 - July 2024",
-      repo: "https://github.com/nishkalrao20/bajes/tree/roq_inspiral",
       demo: "roq_bns_report.pdf",
       imageCredit: "Robert Hurt, Caltech JPL"
     }

@@ -4,12 +4,11 @@ import Header from "./Header.astro";
 import Footer from "./Footer.astro";
 import { projects } from "../decks/catalog";
 import records from "../data/publications.json";
-import { siteConfig } from "../config";
 import "../styles/global.css";
 interface Props { project: (typeof projects)[number] }
 const {project:p} = Astro.props;
 const {Content} = p;
-const repo = siteConfig.projects?.find(item=>item.slug===p.slug)?.repo;
+const { repo } = p;
 const papers = (p.publications ?? []).map(id=>{
   const record=records.find(r=>r.arxiv===id);
   return {title:record?.title ?? "arXiv:"+id,url:"https://arxiv.org/abs/"+id,status:record?.venue || "Preprint"};

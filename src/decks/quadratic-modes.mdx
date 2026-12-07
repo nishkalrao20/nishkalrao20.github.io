@@ -1,21 +1,33 @@
 ---
 title: "Detectability of quadratic quasinormal modes"
+repo: "https://github.com/nishkalrao20/pycbc/tree/quadtratic_modes"
 area: "Black-hole response and ringdown"
 order: 3
 summary: "Testing how accurately and systematically we can recover quadratic quasinormal modes in simulated signals and real gravitational-wave data, including GW250114."
-progress: null
-collaborators: []
+progress: 85
+collaborators: ["Nicola Franchini", "Sophia Yi", "Giada Caneva Santoro", "Emanuele Berti", "Jahed Abedi", "Badri Krishnan"]
 ---
+import ModeFitter from "../figures/quadratic-modes/ModeFitter.astro";
 import Section from "../components/ResearchSection.astro";
 
-<Section id="question" title="When can we distinguish a nonlinear mode from the linear ringdown?">
-  A quadratic contribution is driven by a pair of linear modes. I work with simulated signals to see when that additional structure can be recovered in parameter estimation.
+<Section id="question" title="Why nonlinearities?">
+  Since General Relativity is inherently nonlinear, the right question would be "Why stop at linear perturbations!?". We have seen that the post-merger ringdown waveform of a black hole is well described by linear perturbation theory at late times, whose validity has been verified extensively with numerical relativity simulations. However, to probe earlier times, efforts have been undertaken to systematically investigate and incorporate nonlinear effects. Among the nonlinear multitude of effects, there exists evidence of quadratic modes that are excited during mergers.
 </Section>
 
-<Section id="approach" title="Inject, recover, compare">
-  By varying the injected mode amplitudes and fitting competing ringdown models, I can ask which features the data actually constrain and where the inferred remnant properties change.
+<Section id="gw250114" title="Enter GW250114!">
+  GW250114 is the exceptionally loud gravitational wave event to date observed, with a network matched-filter signal-to-noise ratio of $\sim80$. Previous analyses based on quasinormal mode superpositions have suggested evidence for the simultaneous presence of the fundamental and the first overtone of the $\ell = m = 2$ mode in this event. This event provides the most stringent single-event test of GR to date. Recent studies have investigated the evidence for a nonlinear signature in the event. We aim to provide a complementary systematic analysis that we hope will clarify the physical significance of the above findings.
 </Section>
 
-<Section id="gw250114" title="From simulated signals to GW250114">
-  I use injection studies to test the recovery procedure, then compare ringdown models on GW250114 to study how the inferred quadratic contribution depends on the model.
+<Section id="mode-fit" title="Which modes can the strain distinguish?">
+  <ModeFitter/>
+
+  <details>
+    <summary>Data and fitting method</summary>
+
+    The figure uses Hanford and Livingston strain sampled at $4096\,\mathrm{Hz}$ and saved after the run’s $20$–$2043\,\mathrm{Hz}$ bandpass. The reference time at Hanford is GPS $1420878141.2190118$. At the sky position used in the runs, the signal reaches Livingston $2.4954\,\mathrm{ms}$ earlier. Each fit uses $128$ samples starting at the first sample on or after the selected detector start time. [GWOSC data release](https://gwosc.org/o4_eventdata_docs/)
+
+    We fix the detector-frame remnant mass to $M_f=68.41\,M_\odot$ and the spin to $\chi_f=0.692$. For each selected tone we fit two quadratures of $h_j(t)=A_j e^{-t/\tau_j}\cos(2\pi f_j t-\phi_j)$, where $t=0$ is the selected fit start. The quadratic sum has $\Omega_{\mathcal Q}=2\Omega_{220}$ and the cubic has $\Omega_{\mathcal C}=2\Omega_{220}-\Omega_{220}^{*}$, with $\Omega_j=2\pi f_j-i/\tau_j$.
+
+    Data and templates are whitened with the same Cholesky factor of the run’s noise covariance over the displayed window. Whitening changes the shape and apparent timing of peaks. The fit minimizes the squared whitened residual. Amplitudes and phases describe the projection into the selected detector and vary freely. The paper’s Bayesian analysis additionally treats the remnant parameters, the detector network and the nonlinear coupling priors. A smaller residual alone cannot establish a mode detection.
+  </details>
 </Section>

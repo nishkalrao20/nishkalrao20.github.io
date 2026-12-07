@@ -1,0 +1,95 @@
+---
+import katex from "katex";
+import event from "./event.json";
+import {fitWindow,fitAmplitudes,frame} from "./model.js";
+const tex=(value:string)=>katex.renderToString(value);
+const descriptions=["Fundamental","First overtone","Linear harmonic","Quadratic sum","Cubic tone"];
+const labels=["220","221","440",String.raw`220\!\times\!220`,String.raw`220\!\times\!220\!\times\!\overline{220}`];
+const enabled=[true,true,false,false,false], start=6;
+const window=fitWindow(event,"H1",start), params=fitAmplitudes(window,enabled);
+const initial=frame(window,params,false);
+---
+<figure class="fitter" data-mode-fit aria-label="Fit ringdown modes to GW250114">
+  <h3>Fit the ringdown of GW250114</h3>
+  <div class="selectors" data-controls hidden>
+    <label>Detector <select data-detector><option value="H1">Hanford · H1</option><option value="L1">Livingston · L1</option></select></label>
+    <label>Fit start <span set:html={tex("t_>/M_f")}/> <select data-start>{event.starts.map(t=><option selected={t===start}>{t}</option>)}</select></label>
+    <label>View <select data-view><option value="white">Whitened strain</option><option value="raw">Detector strain</option></select></label>
+  </div>
+  <div class="plot-head"><span data-unit>Whitened strain</span><div class="key"><span>Data</span><span>Model</span><span>Residual</span></div></div>
+  <svg viewBox="0 0 606 198" role="img" aria-labelledby="fit-title"><title id="fit-title">GW250114 strain, selected mode sum, and fit residual</title>
+    <g class="grid">{[19,91,163].map(y=><line x1="41" x2="593" y1={y} y2={y}/>)}</g>
+    <g class="ticks" text-anchor="end"><text x="34" y="24" data-high>{initial.limit}</text><text x="34" y="95">0</text><text x="34" y="167" data-low>−{initial.limit}</text></g>
+    <g class="ticks" text-anchor="middle">{[0,5,10,15,20,25,30].map(t=><text x={41+552*t/31.25} y="186">{t}</text>)}</g>
+    <path class="residual" data-residual d={initial.residual}/><path class="observed" data-observed d={initial.data}/><path class="model" data-model d={initial.model}/>
+  </svg>
+  <div class="xlabel">Time after fit start (ms)</div>
+  <fieldset data-controls hidden>
+    <legend>Mode amplitudes at the fit start</legend>
+    <div class="row headings"><span>Mode</span><span>Amplitude <span set:html={tex(String.raw`(10^{-21})`)}/></span><span>Phase (°)</span></div>
+    {event.modes.map((m,i)=><div class="row" data-row>
+      <label class="mode"><input type="checkbox" data-toggle checked={enabled[i]}/><span><span set:html={tex(labels[i])}/><small>{descriptions[i]}</small><small>{m.hz.toFixed(1)} Hz · {m.tauMs.toFixed(2)} ms</small></span></label>
+      <label class="amplitude"><input type="range" min="0" max={Math.max(1,2*params[i].amp)} step="any" value={params[i].amp} data-amp aria-label={m.id+" detector amplitude"}/><output>{params[i].amp.toFixed(2)}</output></label>
+      <input class="phase" type="number" step="any" data-phase value={params[i].phase.toFixed(2)} aria-label={m.id+" phase in degrees"}/>
+    </div>)}
+    <div class="actions"><button type="button" data-refit>Refit amplitudes and phases</button><span data-score>Whitened residual RMS {initial.rms.toFixed(2)}</span></div>
+    <p class="degenerate" data-warning hidden>The first overtone and cubic tone have similar frequencies and decay times. Their fitted amplitudes can trade off.</p>
+  </fieldset>
+  <noscript>Showing the Hanford fit with the fundamental and first overtone.</noscript>
+  <figcaption>Choose modes to refit the measured strain, then adjust their amplitudes or phases to see what the residual retains. Switch to detector strain to see the signal before whitening.</figcaption>
+</figure>
+<script>
+  import event from "./event.json";
+  import {fitWindow,fitAmplitudes,frame} from "./model.js";
+  for(const root of document.querySelectorAll<HTMLElement>('[data-mode-fit]')) {
+    const el=<T extends Element>(name:string)=>root.querySelector<T>(`[data-${name}]`)!;
+    const detector=el<HTMLSelectElement>('detector'), start=el<HTMLSelectElement>('start'), view=el<HTMLSelectElement>('view');
+    const rows=Array.from(root.querySelectorAll<HTMLElement>('[data-row]'),r=>({
+      toggle:r.querySelector<HTMLInputElement>('[data-toggle]')!, amp:r.querySelector<HTMLInputElement>('[data-amp]')!,
+      phase:r.querySelector<HTMLInputElement>('[data-phase]')!,output:r.querySelector('output')!
+    }));
+    let win=fitWindow(event,detector.value,Number(start.value));
+    let params=fitAmplitudes(win,rows.map(r=>r.toggle.checked));
+    function render() {
+      const raw=view.value==='raw', f=frame(win,params,raw);
+      el('observed').setAttribute('d',f.data);el('model').setAttribute('d',f.model);el('residual').setAttribute('d',f.residual);
+      el('high').textContent=String(f.limit);el('low').textContent='−'+f.limit;
+      el('unit').textContent=raw?'Detector strain (10⁻²¹)':'Whitened strain';
+      el('score').textContent='Whitened residual RMS '+f.rms.toFixed(2);
+      el<HTMLElement>('warning').hidden=!(rows[1].toggle.checked && rows[4].toggle.checked);
+    }
+    function refit() {
+      params=fitAmplitudes(win,rows.map(r=>r.toggle.checked));
+      rows.forEach((r,i)=>{
+        const p=params[i];r.amp.disabled=r.phase.disabled=!r.toggle.checked;
+        r.amp.max=String(Math.max(2,2.5*p.amp));r.amp.value=String(p.amp);r.output.value=p.amp.toFixed(2);r.phase.value=p.phase.toFixed(2);
+      });render();
+    }
+    for(const select of [detector,start]) select.addEventListener('change',()=>{
+      win=fitWindow(event,detector.value,Number(start.value));refit();
+    });
+    rows.forEach((r,i)=>{
+      r.toggle.addEventListener('change',refit);
+      r.amp.addEventListener('input',()=>{params[i].amp=r.amp.valueAsNumber;r.output.value=params[i].amp.toFixed(2);render();});
+      r.phase.addEventListener('input',()=>{if(Number.isFinite(r.phase.valueAsNumber)){params[i].phase=r.phase.valueAsNumber%360;render();}});
+      r.phase.addEventListener('change',()=>{r.phase.value=params[i].phase.toFixed(2);});
+    });
+    view.addEventListener('change',render);el('refit').addEventListener('click',refit);
+    refit();root.querySelectorAll<HTMLElement>('[data-controls]').forEach(n=>n.hidden=false);
+  }
+</script>
+<style>
+.fitter {--ink:rgb(var(--text-color));--faint:rgb(var(--muted-text-color));--fit:var(--accent-color);--res:#32747a; color:var(--ink);border-block:1px solid var(--rule);padding:1.2rem 0 .8rem}
+:global(html.dark) .fitter {--res:#8ac6ca}
+.fitter h3 {font:400 clamp(1.65rem,4vw,2.25rem)/1.15 var(--heading-font);margin:0 0 .75rem}
+.fitter [hidden] {display:none}.selectors,.actions,.plot-head,.key,.mode,.amplitude {display:flex;align-items:center}
+.selectors,.actions {flex-wrap:wrap;gap:.45rem 1rem}.selectors label {display:flex;align-items:center;gap:.35rem}.selectors,.actions,.row,.plot-head,.xlabel {font:1rem/1.35 var(--body-font)}
+select,button,.phase {color:var(--ink);background:rgb(var(--bg-color));border:1px solid var(--rule);border-radius:.25em;padding:.18rem .4rem;font:inherit}
+.plot-head {margin:.95rem 0 0;justify-content:space-between;gap:.5em}.key {gap:.7em}.key span::before {content:'';display:inline-block;width:1em;border-top:2px solid var(--ink);vertical-align:middle;margin-right:.25em}.key span:nth-child(2)::before {border-color:var(--fit);border-width:3px}.key span:nth-child(3)::before {border-color:var(--res);border-top-style:dashed}
+svg {width:100%;display:block}.grid {stroke:var(--rule);stroke-width:1}.ticks {fill:var(--faint);font:13px KaTeX_Main,serif}
+.observed,.model,.residual {fill:none;stroke-linejoin:round;stroke-linecap:round}.observed {stroke:var(--ink);stroke-width:1.65}.model {stroke:var(--fit);stroke-width:2.5}.residual {stroke:var(--res);stroke-width:1.4;stroke-dasharray:4 3}
+.xlabel {text-align:center;color:var(--faint)}fieldset {margin:1rem 0;border:0;padding:0;min-width:0}legend {font:1.18rem var(--heading-font);margin-bottom:.35rem}
+.row {display:grid;grid-template-columns:1.15fr 1fr 5rem;align-items:center;gap:.9rem;padding:.35rem 0;border-bottom:1px solid var(--rule)}
+.headings {color:var(--faint);font-size:.9rem}.mode {gap:.6rem;cursor:pointer}.mode small {display:block;color:var(--faint);font-size:.8rem}.amplitude {gap:.5rem}.amplitude input {min-width:0;width:100%}.amplitude output {min-width:3rem;text-align:right}.phase {width:100%;min-width:0}input {accent-color:var(--fit)}input:disabled {opacity:.5}.actions {margin-top:.75rem;justify-content:space-between}.actions span,.degenerate {font-size:.92rem;color:var(--faint)}
+@media(max-width:500px){.row{grid-template-columns:1.3fr 1fr 3.6rem;gap:.4rem}.row .katex {font-size:1em}.mode{gap:.3rem}.amplitude {gap:.15rem}.amplitude output{min-width:2.2rem}.ticks{font-size:17px}.plot-head,.key{font-size:.85rem}.selectors{gap:.45rem .75rem}}
+</style>

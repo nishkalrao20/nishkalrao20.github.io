@@ -6,6 +6,7 @@ interface ProjectMeta {
   order?: number;
   summary?: string;
   notes?: string;
+  repo?: string;
   external?: string;
   collaborators?: string[];
   progress?: number | null;
