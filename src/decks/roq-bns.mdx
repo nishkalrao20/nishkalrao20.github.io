@@ -1,0 +1,20 @@
+---
+title: "Faster inference for neutron-star binaries"
+area: "Gravitational-wave inference"
+summary: "Using reduced-order quadrature to speed up parameter inference for binary neutron stars while preserving the accuracy of the likelihood."
+ready: false
+progress: null
+collaborators: ["Sebastiano Bernuzzi"]
+notes: "/projects/roq-bns/notes/"
+---
+import Section from "../components/ResearchSection.astro";
+
+<Section id="question" title="How much of a long inspiral must we evaluate repeatedly?">
+  During my DAAD WISE summer at TPI Jena, I worked with Sebastiano Bernuzzi on the cost of parameter estimation for binary neutron stars.
+</Section>
+
+<Section id="approach" title="A reduced quadrature for the likelihood">
+  The idea is to replace repeated evaluations on a dense frequency grid with evaluations at selected nodes and precomputed weights. My project worked on this likelihood in bajes.
+
+  [Read more](/projects/roq_bns_report.pdf)
+</Section>
