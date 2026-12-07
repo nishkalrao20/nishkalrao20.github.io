@@ -1,0 +1,25 @@
+---
+interface Props { value: number; id: string }
+const { value, id } = Astro.props;
+const clipId = "progress-" + id;
+// A decorative chirp grows in amplitude and frequency, then rings down.
+const points = Array.from({length:241}, (_,i) => {
+  const x=i/240;
+  const peak=.7;
+  const u=Math.min(x/peak,1);
+  const tail=Math.max(x-peak,0);
+  const a=(1.2+7*u**2)*Math.exp(-11*tail);
+  const phase=2*Math.PI*(u+3*u**2+10*tail);
+  return i/2+","+(10-a*Math.sin(phase)).toFixed(2);
+}).join(" ");
+---
+<svg class="wave-progress" viewBox="0 0 120 20" role="progressbar" aria-label="Project completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow={value}>
+  <defs><clipPath id={clipId}><rect width={120*value/100} height="20"/></clipPath></defs>
+  <polyline points={points} class="track"/>
+  <polyline points={points} clip-path={`url(#${clipId})`}/>
+</svg>
+<style>
+.wave-progress{display:block;width:6.8rem;height:1.15rem;margin-top:.4rem;color:var(--accent-color)}
+polyline{fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.track{opacity:.22}
+</style>
