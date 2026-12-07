@@ -1,30 +1,4 @@
----
-import { siteConfig } from "../config";
-const skills = siteConfig.skills ?? [];
----
-<section id="about" class="max-w-6xl mx-auto px-6 py-12">
-  <div class="grid md:grid-cols-3 gap-8 items-start">
-    <div class="md:col-span-2">
-      <h2 class="text-3xl font-bold mb-4" style="font-family:var(--heading-font);">About</h2>
-      <p class="text-lg text-gray-700 leading-relaxed" style="font-family:var(--body-font);">{siteConfig.aboutMe}</p>
-
-      <div class="mt-6 flex gap-3">
-        <a class="inline-block px-4 py-2 rounded border" href="/fullcv.pdf" target="_blank" rel="noopener" style="font-family:var(--body-font);">
-          Curriculum Vitae
-        </a>
-        <a class="inline-block px-4 py-2 rounded border" href="/projects" rel="noopener" style="font-family:var(--body-font);">
-          Projects
-        </a>
-      </div>
-    </div>
-
-    <aside class="p-6 border rounded-md card-surface">
-      <h4 class="text-sm text-gray-500 mb-2" style="font-family:var(--body-font);">Interests</h4>
-      <div class="flex flex-wrap gap-2">
-        {skills.map(s => (
-          <span class="text-xs font-medium px-2.5 py-1 rounded bg-gray-900 text-white">{s}</span>
-        ))}
-      </div>
-    </aside>
-  </div>
+<section id="about" class="intro" aria-label="About">
+  <p>I’m a PhD student in physics at Johns Hopkins University, working with Emanuele Berti.
+  I study <em>black-hole perturbations</em>, <em>gravitational-wave ringdown</em>, and the geometry of <em>black-hole horizons</em>.</p>
 </section>

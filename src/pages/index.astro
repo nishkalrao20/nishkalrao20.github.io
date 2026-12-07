@@ -1,9 +1,9 @@
 ---
 import Header from "../components/Header.astro";
 import Hero from "../components/Hero.astro";
+import Trajectory from "../components/Trajectory.astro";
 import About from "../components/About.astro";
 import Publications from "../components/Publications.astro";
-import News from "../components/News.astro";
 import Footer from "../components/Footer.astro";
 import { siteConfig } from "../config";
 import "../styles/global.css";
@@ -44,17 +44,18 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <meta property="twitter:description" content={siteConfig.description} />
     <meta property="twitter:image" content={socialImageURL} />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   </head>
   <body>
     <Header />
-    <section>
-      <Hero />
-      <About />
+    <main class="site-width home">
+      <div class="opening">
+        <Hero />
+        <About />
+      </div>
+      <Trajectory />
       <Publications />
-      <News />
-    </section>
+    </main>
     <Footer />
   </body>
 </html>
