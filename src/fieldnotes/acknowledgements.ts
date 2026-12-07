@@ -50,13 +50,13 @@ export const acknowledgements = [
   {
     id: "apratim-ganguly",
     name: "Apratim Ganguly",
-    note: "My first research supervisor, who introduced me to gravitational-wave astrophysics. He encouraged me to take on difficult questions and took the time to recognise my progress. His support made those first steps in research a joy. I’m lucky that we still get to work together.",
+    note: "My first research supervisor, who introduced me to gravitational-wave astrophysics. He encouraged me to take on difficult questions and took the time to recognise my progress. His support made those first steps in research a joy. I’m grateful that we still get to work together.",
     published: true
   },
   {
     id: "padmapriya",
     name: "Padmapriya",
-    note: "My best friend and my constant source of inspiration and happiness. Serendipity brought our paths together, and I feel blessed to share the life we’re tracing out together.",
+    note: "My best friend and my constant source of inspiration and happiness. Serendipity brought us together, and I feel blessed to explore life with her.",
     published: true
   },
   {
