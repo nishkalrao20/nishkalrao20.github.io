@@ -14,6 +14,7 @@ const papers = (p.publications ?? []).map(id=>{
   const record=records.find(r=>r.arxiv===id);
   return {title:record?.title ?? "arXiv:"+id,url:"https://arxiv.org/abs/"+id,status:record?.venue || "Preprint"};
 });
+const notes = papers.length === 0 ? p.notes : undefined;
 const work=[...papers,...(p.upcoming ?? [])];
 ---
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="icon" href="/favicon.svg"/><title>{p.title} · Nishkal Rao</title></head>
@@ -21,7 +22,7 @@ const work=[...papers,...(p.upcoming ?? [])];
 <header class="project-title"><h1>{p.title}</h1>
 <ProjectByline names={p.collaborators}/>
 {p.summary && <p class="abstract">{p.summary}</p>}
-{(p.notes || repo) && <nav aria-label="Project resources">{p.notes && <a href={p.notes}>Notes</a>}{repo && <a href={repo}>GitHub</a>}</nav>}
+{(notes || repo) && <nav aria-label="Project resources">{notes && <a href={notes}>Notes</a>}{repo && <a href={repo}>GitHub</a>}</nav>}
 </header>
 <Content/>
 {(p.completed || p.next) && <section><h2>Progress</h2>{p.completed && <p><strong>Completed</strong> · {p.completed}</p>}{p.next && <p><strong>Next</strong> · {p.next}</p>}</section>}

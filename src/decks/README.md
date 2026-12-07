@@ -4,7 +4,7 @@ Each MDX file supplies one project. Its filename is the slug in `/projects/<slug
 
 ## Project details
 
-Keep the project write-up and figures in its deck. Set the title, research area and one-sentence summary in the frontmatter. List names in display order under `collaborators`. The project index and each reading page use the same byline. An empty list leaves it blank until you add names. The index links the whole row to the reading page. Use `notes` for a direct link to a paper or report. GitHub defaults to the repository in the site configuration.
+Keep the project write-up and figures in its deck. Set the title, research area and one-sentence summary in the frontmatter. List names in display order under `collaborators`. The project index and each reading page use the same byline. An empty list leaves it blank until you add names. The index links the whole row to the reading page. Use `order` to set the listing position within the research area. Lower numbers appear first, followed by decks without an order. Use `notes` for a resource link on projects without a listed publication. GitHub defaults to the repository in the site configuration.
 
 These fields are optional. The sample values show the format and do not represent an actual project.
 

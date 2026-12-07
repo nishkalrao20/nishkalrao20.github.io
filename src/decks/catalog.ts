@@ -3,6 +3,7 @@ import type { MDXInstance } from "astro";
 interface ProjectMeta {
   title: string;
   area: string;
+  order?: number;
   summary?: string;
   notes?: string;
   external?: string;
