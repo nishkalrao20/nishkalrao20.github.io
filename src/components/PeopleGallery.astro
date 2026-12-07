@@ -22,18 +22,54 @@ import { influences } from "../fieldnotes/influences";
     const nav = group.querySelector("nav");
     if (!slides.length) continue;
     let index = 0;
-    function select(i: number, updateLink = false) {
-      index = (i + slides.length) % slides.length;
-      slides.forEach((slide, k) => {slide.hidden = k !== index;slide.classList.toggle("active", k === index)});
-      if (nav) nav.querySelector("span")!.textContent = slides[index].querySelector("figcaption h3")!.textContent;
-      if (updateLink) history.replaceState(null,"","#"+slides[index].id);
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const stage = group.querySelector<HTMLElement>(".stage")!;
+    const status = nav?.querySelector("span");
+    let visible = false;
+    let timer: number | undefined;
+
+    function schedule() {
+      window.clearTimeout(timer);
+      if (motion.matches || !visible || document.hidden || stage.matches(":hover, :focus-within") || group === document.activeElement) return;
+      timer = window.setTimeout(() => select(index + 1), 9000);
     }
-    function fromHash() {select(Math.max(0,slides.findIndex(s=>"#"+s.id===location.hash)))}
+
+    function select(i: number, manual = false) {
+      index = (i + slides.length) % slides.length;
+      slides.forEach((slide, k) => {
+        slide.hidden = k !== index;
+        slide.classList.toggle("active", k === index);
+      });
+      if (manual) {
+        history.replaceState(null, "", "#" + slides[index].id);
+        if (status) status.textContent = slides[index].querySelector("h3")?.textContent ?? "";
+      }
+      schedule();
+    }
+
+    function fromHash() {
+      const requested = location.hash.slice(1);
+      const target = ["amma", "pappa"].includes(requested) ? "amma-pappa" : requested;
+      const match = slides.findIndex(slide => slide.id === target);
+      if (match >= 0) select(match);
+    }
+
+    group.querySelector(".portraits")?.classList.add("enhanced");
+    select(0);
     fromHash();
-    window.addEventListener("hashchange",fromHash);
+    window.addEventListener("hashchange", fromHash);
     if (!nav) continue;
     nav.hidden = false;
-    nav.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>select(index+Number(button.dataset.dir),true)));
+    motion.addEventListener("change", schedule);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      schedule();
+    }, {threshold: .2}).observe(group);
+    for (const event of ["pointerenter", "pointerleave"]) stage.addEventListener(event, schedule);
+    group.addEventListener("focusin", schedule);
+    group.addEventListener("focusout", () => requestAnimationFrame(schedule));
+    document.addEventListener("visibilitychange", schedule);
+    nav.querySelectorAll("button").forEach(button => button.addEventListener("click", () => select(index + Number(button.dataset.dir), true)));
     group.addEventListener("keydown",event=>{
       if (event.key!=="ArrowLeft" && event.key!=="ArrowRight") return;
       event.preventDefault();select(index+(event.key==="ArrowRight"?1:-1),true);
@@ -56,5 +92,8 @@ nav {display:flex;justify-content:space-between;position:absolute;inset-inline:0
 .stage:has(.active .text-only) nav {top:50%}
 nav button {pointer-events:auto}
 button {font-size:1.5rem;color:var(--accent-color);min-width:44px;min-height:44px;cursor:pointer}
+.enhanced {display:grid}
+.enhanced > article {grid-area:1/1}
 [hidden]{display:none}
+.enhanced > article[hidden] {display:block;visibility:hidden;pointer-events:none}
 </style>

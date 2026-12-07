@@ -5,7 +5,7 @@ export const influences = [
     published: true,
     source: "https://commons.wikimedia.org/wiki/File:Noether.jpg",
     viewBox: "0 0 382 409",
-    note: "For me, Noether’s theorem expresses one of the most fundamental ideas in modern physics. It shows how a continuous symmetry of the action gives rise to a conservation law. In a male-dominated field, she outshone her peers. Against all odds, she let her physics speak for itself.",
+    note: "For me, Noether’s theorem expresses one of the most fundamental and beautiful ideas in modern physics. It shows how a continuous symmetry of the action gives rise to a conservation law. In a male-dominated field, she outshone her peers and had to fight against extreme odds. Even today, symmetries lead to remarkable simplifications in our quest to understand physics. In fact, I think the goal of physicists is to find symmetries!",
     wikipedia: "https://en.wikipedia.org/wiki/Emmy_Noether",
     paths: [
       "M114 163 C109 150 110 134 111 118 C108 96 115 73 129 57 C138 41 152 29 172 29 C198 25 220 33 232 47 C244 62 244 74 254 86 C265 102 268 124 264 145 L261 167",
@@ -35,7 +35,7 @@ export const influences = [
     name: "Subrahmanyan Chandrasekhar",
     published: true,
     viewBox: "0 0 382 445",
-    note: "When I began my thesis on black-hole horizons, I kept returning to Chandra’s “The Mathematical Theory of Black Holes”. Working through his arguments, I realised how much I love the physical insight that comes from a rigorous calculation. At each stage of his life, Chandra took up a different subject and brought the same rigour to it. That is something I aspire to in my own work.",
+    note: "When I began my thesis on black-hole horizons, I kept returning to Chandra’s “The Mathematical Theory of Black Holes”. Working through his arguments, I realised how much I love the physical insight that comes from a rigorous calculation. At each stage of his life, Chandra took up a different subject and brought the same rigour to it, which is something I aspire to in my own work.",
     wikipedia: "https://en.wikipedia.org/wiki/Subrahmanyan_Chandrasekhar",
     paths: [
       "M68 199 C57 181 56 151 61 126 C64 98 80 74 100 55 C119 35 146 22 167 24 C182 21 199 26 214 31 C237 35 267 51 288 71 C308 93 322 123 320 154 Q321 181 307 204",
@@ -64,7 +64,7 @@ export const influences = [
     id: "bob-wald",
     name: "Bob Wald",
     published: true,
-    note: "I admire Bob Wald’s extraordinary command of gravitational physics and algebraic quantum field theory. What stays with me just as much is his humility. He is down to earth, teaches without ego, and has a beautiful way of making difficult physics clear.",
+    note: "I admire how Bob Wald combines an extraordinary command of gravitational physics and algebraic quantum field theory with such humility. He is down to earth and has a beautiful way of making difficult physics clear.",
     wikipedia: "https://en.wikipedia.org/wiki/Robert_Wald",
     viewBox: "155 12 370 410",
     source: "https://physics.uchicago.edu/people/profile/robert-wald/",
