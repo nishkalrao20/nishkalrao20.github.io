@@ -1,33 +1,9 @@
 ---
 import { siteConfig } from "../config";
-
-const hasProjects = siteConfig.projects && siteConfig.projects.length > 0;
-const hasUpdates = siteConfig.news && siteConfig.news.length > 0;
 ---
-<footer
-  class="relative"
-  style={`background-color: rgba(var(--muted-bg-rgb), var(--muted-bg-alpha)); color: rgba(var(--text-color), 1); border-top: 1px solid rgba(var(--muted-text-color), 0.08);`}
->
-  <div class="mx-auto max-w-6xl px-6 py-12 lg:px-8">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-8">
-      <div class="flex flex-col gap-4">
-        <div class="inline-flex flex-col items-center gap-0 leading-tight" aria-label="Site owner name block">
-          <span class="text-lg md:text-xl" style="font-family: var(--name-font); font-weight:600;">
-            Nishkal Rao
-            <span aria-hidden="true"> &nbsp;|&nbsp; </span>
-            <span lang="sa" style="font-family: var(--name-deva); font-weight:500; font-size:0.95rem;">निष्कल् राव्</span>
-            <span aria-hidden="true"> &nbsp;|&nbsp; </span>
-            <span lang="kn" style="font-family: var(--name-kannada); font-weight:500; font-size:0.95rem;">ನಿಷ್ಕಲ್ ರಾವ್</span>
-            <span aria-hidden="true"> &nbsp;|&nbsp; </span>
-            <span lang="ml" style="font-family: var(--name-tulu); font-weight:500; font-size:0.95rem;">നിഷ്കല് രാവ്</span>
-          </span>
-        </div>
-
-        <p class="text-sm text-muted" style="font-family: var(--body-font); margin-top:0.125rem;">
-          {siteConfig.title}
-        </p>
-
-        <div class="flex gap-x-6">
+<footer class="site-footer"><div class="site-width footer-strip">
+  <span class="owner">Nishkal Rao</span>
+  <div class="contact">
           <a
             href={`mailto:${siteConfig.social.email}`}
             aria-label="Email"
@@ -71,48 +47,19 @@ const hasUpdates = siteConfig.news && siteConfig.news.length > 0;
             </svg>
           </a>
 
-          <a
-            href={siteConfig.social.blog}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Blog"
-            class="transition-colors duration-300 hover:text-[var(--accent-color)]"
-            style={`color: rgba(var(--muted-text-color), 1);`}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6">
-              <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-              <path d="M8 21h8a5 5 0 0 0 5 -5v-3a3 3 0 0 0 -3 -3h-1v-2a5 5 0 0 0 -5 -5h-4a5 5 0 0 0 -5 5v8a5 5 0 0 0 5 5z"></path>
-              <path d="M7 7m0 1.5a1.5 1.5 0 0 1 1.5 -1.5h3a1.5 1.5 0 0 1 1.5 1.5v0a1.5 1.5 0 0 1 -1.5 1.5h-3a1.5 1.5 0 0 1 -1.5 -1.5z"></path>
-              <path d="M7 14m0 1.5a1.5 1.5 0 0 1 1.5 -1.5h7a1.5 1.5 0 0 1 1.5 1.5v0a1.5 1.5 0 0 1 -1.5 1.5h-7a1.5 1.5 0 0 1 -1.5 -1.5z"></path>
-            </svg>
-          </a>
+
         </div>
-      </div>
 
-      <div class="hidden md:block flex flex-col md:items-end gap-4">
-        <nav class="flex items-center gap-6 flex-wrap">
-          <a class="text-sm transition-colors" href="/#about" style={`color: rgba(var(--muted-text-color), 1);`}>About</a>
-          { hasProjects && (
-            <a href="/projects" class="text-sm transition-colors" style={`color: rgba(var(--muted-text-color), 1);`}>Projects</a>
-          ) }
-          { hasUpdates && (
-            <a href="/#updates" class="text-sm transition-colors" style={`color: rgba(var(--muted-text-color), 1);`}>Updates</a>
-          ) }
-        </nav>
-
-        <p class="text-sm" style={`color: rgba(var(--muted-text-color), 1);`}>
-          © {new Date().getFullYear()} {siteConfig.name}. All rights reserved. Template: <a href="https://ryanfitzgerald.github.io/devportfolio/" target="_blank" rel="noopener noreferrer" class="text-sm transition-colors" style={`color: rgba(var(--muted-text-color), 1);`}> devportfolio </a>
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <div class="absolute inset-0 -z-10 overflow-hidden">
-    <svg aria-hidden="true" class="absolute bottom-0 left-0 w-full h-24" style={`color: rgba(var(--muted-text-color), 0.06);`}>
-      <pattern id="footer-pattern" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse">
-        <path d="M0 50 Q 25 40, 50 50 T 100 50" stroke="currentColor" stroke-width="0.5" fill="none" opacity="0.4"></path>
-      </pattern>
-      <rect width="100%" height="100%" fill="url(#footer-pattern)"></rect>
-    </svg>
-  </div>
-</footer>
+  <span class="role">{siteConfig.title}</span>
+  <small>© {new Date().getFullYear()}</small><a class="design" href="/studio/#colophon">Design</a>
+</div></footer>
+<style>
+.footer-strip,.contact {display:flex;align-items:center}
+.footer-strip {min-height:3.7rem;gap:clamp(.4rem,1.5vw,1.15rem);font:.9rem/1.25 var(--body-font)}
+.owner {font:1.12rem/1 var(--name-font);white-space:nowrap}
+.contact {gap:.1rem}.contact a {display:grid;place-items:center;width:1.7rem;height:2rem}
+.contact :global(svg){width:16px;height:16px}.role {margin-left:auto}
+small {white-space:nowrap;font:inherit}.design {color:var(--accent-color);text-underline-offset:.2em;text-decoration:underline}
+@media(max-width:650px){.role{display:none}.contact{margin-right:auto}.footer-strip{font-size:.83rem}}
+@media(max-width:350px){.contact a {width:1.45rem}.footer-strip{gap:.28rem}}
+</style>
