@@ -1,20 +1,30 @@
 ---
 title: "Interplay between ringdown and tail"
 area: "Black-hole response and ringdown"
-summary: "Studying the transition from black-hole quasinormal ringing to power-law decay through universal logarithmic spirals."
-ready: false
-progress: null
+summary: "We track the frequency of a fading black-hole ringdown. A double spiral shows where the late-time tail takes over."
+ready: true
+progress: 100
 notes: "https://arxiv.org/abs/2612.00160"
 publications: ["2612.00160"]
 collaborators: ["Nicholas Loutrel", "Kyriakos Destounis", "Sizheng Ma", "Emanuele Berti", "Davide Gerosa"]
 ---
 import Section from "../components/ResearchSection.astro";
+import SpiralExplorer from "../figures/ringdown-to-tail/SpiralExplorer.astro";
 
-<Section id="question" title="How does the signal leave the quasinormal-mode regime?">
-  At late times a power-law tail competes with the exponentially damped ringdown. We followed the waveform through this transition using its instantaneous frequency and the rate at which that frequency changes.
+<Section id="question" title="When does the power-law tail become dominant?">
+  The merger of two black holes forms a remnant black hole that rings at characteristic quasinormal-mode frequencies. At late times, waves backscattered by the curved spacetime of the remnant give rise to a power-law tail in the gravitational-wave signal. Does the transition from quasinormal ringing to the power-law tail leave a universal signature in the evolution of the waveform frequency?
 </Section>
 
-<Section id="approach" title="Reading the spiral">
-  Follow the colour gradient forward in time. The trajectory first moves away from the quasinormal-mode frequency and later approaches the origin. The two regimes are visible in a single phase portrait.
-  <figure><img src="/projects/ringdown-to-tail.png" alt="Numerical-relativity waveform and phase portraits for SXS:BBH:3994." /><figcaption>Rao et al., <a href="https://arxiv.org/abs/2612.00160">arXiv:2612.00160</a>, Fig. 1.</figcaption></figure>
+<Section id="approach" title="Introducing the double spiral">
+  Plotting the instantaneous frequency of the filtered waveform and its time derivative reveals a double spiral in numerical relativity data. The trajectory spirals out from the quasinormal-mode frequency and then winds inward toward zero as the tail takes over.
+  <SpiralExplorer>
+    <span slot="caption">Head-on merger SXS:BBH:3994. See <a href="https://arxiv.org/html/2612.00160v1#F1">Figure 1 in our paper</a>.</span>
+    <span slot="model-caption">The attractor–repulsor structure arises from the interplay of a fundamental mode and a power-law tail.</span>
+  </SpiralExplorer>
+</Section>
+
+<Section id="result" title="What can we learn from the universal structure?">
+  A two-component model with one quasinormal mode and one power-law tail reproduces the double spiral. To see why, consider the logarithmic derivative $w_{\ell m} = \dot{Z}_{\ell m}/Z_{\ell m}$, where $Z_{\ell m}$ is the filtered waveform multipole of the Weyl scalar. The complex ratio of the mode to the tail traces an approximately logarithmic spiral. A Möbius transformation maps this ratio to $w_{\ell m}$ and explains the outward and inward winding.
+
+  Singularity theory explains a shared feature of the spirals. At half the quasinormal-mode frequency, the projection onto the phase portrait loses its dependence on the instantaneous amplitude decay rate of the full waveform. The frequency derivative at the crossing still depends on how fast the tail is decaying at that time. For the merger shown here, our fit favoured an effective tail exponent of $k_{\ell} = 4$ over the time interval covered by the simulation.
 </Section>

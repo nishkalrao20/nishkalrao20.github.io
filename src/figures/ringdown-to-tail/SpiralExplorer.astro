@@ -1,0 +1,119 @@
+---
+import katex from "katex";
+interface Props { showModel?: boolean }
+const { showModel = false } = Astro.props;
+const tex = (source: string) => katex.renderToString(source);
+const frequency = String.raw`\dot\varphi_{20}/\omega_{20}`;
+const rate = String.raw`\ddot\varphi_{20}`;
+const elapsed = String.raw`(t-t_{\rm ref})/M`;
+const panels = [
+  ["wave", "Filtered waveform", elapsed, String.raw`Z_{20}`],
+  ["phase", "Phase portrait", frequency, rate],
+];
+const params = [
+  ["exponent", "Tail exponent", String.raw`k_\ell`, 0, 10, 0.1, 4],
+  ["rho", "Mode amplitude", String.raw`\rho_{20}`, 10, 500, 1, 200],
+  ["phase", "Mode phase", String.raw`\delta_{20}\,[\mathrm{rad}]`, 0, 6.28, 0.01, 2.96],
+  ["origin", "Tail time origin", String.raw`t_0/M`, -100, 20, 1, -20],
+];
+---
+<figure class="spirals" data-spirals>
+  <div data-fallback><slot name="fallback"/></div>
+  <div data-interactive hidden>
+    {showModel && <div class="switch" role="group" aria-label="Figure data source">
+      <button type="button" data-view="simulation" aria-pressed="true">SXS:BBH:3994</button>
+      <button type="button" data-view="model" aria-pressed="false">Analytic model</button>
+    </div>}
+    {showModel && <div class="settings" data-settings hidden>
+      {params.map(([id, label, symbol, min, max, step, value]) =>
+        <label><span>{label} <span set:html={tex(String(symbol))}/></span>
+          <output>{value}</output><input type="range" data-param={id} {min} {max} {step} {value} aria-label={String(label)}/>
+        </label>)}
+      <button type="button" data-reset>Reset model</button>
+    </div>}
+    <div class="sheet">
+      <div class="plots">
+        {panels.map(([id, title, x, y]) =>
+          <div class={'panel '+id} data-panel={id}>
+            <div class="panel-title">{title}</div>
+            <div class="graph">
+              <div class="ylabel" set:html={tex(y)}/>
+              <canvas role="img" aria-label={title}></canvas><i class="marker" hidden></i>
+              {id === "wave" && <div class="key" aria-label="Waveform legend">
+                <span class="stroke"></span><span set:html={tex(String.raw`|Z_{20}|`)}/>
+                <span class="stroke thin"></span><span set:html={tex(String.raw`|\operatorname{Re} Z_{20}|`)}/>
+              </div>}
+            </div>
+            <div class="xlabel" set:html={tex(x)}/>
+          </div>)}
+      </div>
+    </div>
+    <div class="transport">
+      <button type="button" data-play>Play</button>
+      <label><span set:html={tex(elapsed)}/><input type="range" data-time min="0" step="1" value="0" aria-label="Time since reference in total mass units"/><output data-readout></output></label>
+    </div>
+  </div>
+  <figcaption><div data-sim-caption><slot name="caption"/></div>
+    {showModel && <div data-model-caption hidden><slot name="model-caption"/></div>}
+  </figcaption>
+</figure>
+<script>
+  import "./explorer.js";
+</script>
+<style>
+.spirals [hidden] {display:none!important}
+.spirals {
+  --spiral-time: #503454, #603958, #703e57, #7b4251, #80452f, #8e502d, #995d29, #9e6a23, #9d771d;
+}
+:global(html.dark) .spirals {
+  --spiral-time: #af8dc8, #aa99d0, #a4a7d8, #9cb9df, #94cae4, #adcfcf, #c9d1ad, #dfce90, #edc979;
+}
+.spirals [data-fallback] {mix-blend-mode:multiply}
+:global(html.dark) .spirals [data-fallback] {filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}
+.switch,.transport,.settings {display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.switch {margin-bottom:.8rem}
+.spirals button {font:inherit;font-size:.95rem;line-height:1.3;cursor:pointer;padding:.36rem .75rem;border:1px solid var(--rule);border-radius:.3rem;background:transparent;color:inherit}
+.switch [aria-pressed=true],.spirals button:hover {background:var(--accent-color);color:rgb(var(--bg-color))}
+.settings {display:grid;grid-template-columns:1fr 1fr;gap:.65rem 1.4rem;margin:.65rem 0 1rem}
+.settings label,.transport label {display:flex;align-items:center;gap:.45rem;font-size:.93rem}
+.settings label {flex-wrap:wrap;justify-content:space-between}
+.settings label input {width:100%}
+.settings button {justify-self:start}
+.spirals input {accent-color:var(--accent-color);min-width:0;cursor:pointer}
+.sheet {padding:.85rem .65rem .55rem;color:rgb(var(--text-color))}
+.plots {display:grid;grid-template-columns:minmax(0,1fr);gap:.85rem}
+.panel {min-width:0}
+.panel-title {font:normal .94rem KaTeX_Main,serif;text-align:center}
+.graph {position:relative;height:clamp(8rem,17vw,10.25rem)}
+.phase .graph {height:clamp(12rem,27vw,18rem)}
+canvas {width:100%;height:100%;display:block}
+.ylabel {position:absolute;left:0;top:50%;transform:translate(-35%,-50%) rotate(-90deg);margin-left:.4rem;font-size:.82rem;line-height:1;pointer-events:none}
+.xlabel {font-size:.83rem;text-align:center;margin-left:2rem;line-height:1.35}
+.marker {position:absolute;width:9px;height:9px;background:rgb(var(--bg-color));border:2px solid currentColor;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.key {position:absolute;top:12px;right:19px;pointer-events:none;display:grid;grid-template-columns:1.1rem auto;align-items:center;column-gap:.3rem;font:.75rem/1.2 KaTeX_Main,serif}
+.stroke {height:2px;background:currentColor}
+.stroke.thin {height:1px}
+.transport {margin:.65rem 0}
+.transport label {flex:1}
+.transport input {
+  --track:linear-gradient(90deg,var(--spiral-time));
+  flex:1;width:3rem;height:1.5rem;appearance:none;background:transparent;
+}
+.transport input::-webkit-slider-runnable-track {height:.42rem;background:var(--track);border-radius:1rem}
+.transport input::-moz-range-track {height:.42rem;background:var(--track);border-radius:1rem}
+.transport input::-moz-range-progress {background:transparent}
+.transport input::-webkit-slider-thumb {
+  appearance:none;box-sizing:border-box;width:1rem;height:1rem;margin-top:-.29rem;
+  background:rgb(var(--bg-color));border:2px solid rgb(var(--text-color));border-radius:50%;
+}
+.transport input::-moz-range-thumb {
+  box-sizing:border-box;width:1rem;height:1rem;background:rgb(var(--bg-color));
+  border:2px solid rgb(var(--text-color));border-radius:50%;
+}
+.transport input:focus-visible {outline:2px solid var(--accent-color);outline-offset:2px}
+.transport button {min-width:4rem}.transport output {min-width:3.4em;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px) {
+.sheet {padding:.65rem .25rem}
+.settings {gap:.6rem}
+}
+</style>

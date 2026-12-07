@@ -21,7 +21,7 @@ const images = new Set(Object.keys(import.meta.glob("/public/projects/*.jpg")).m
       .sort((a,b) => Number(featured.includes(b.slug)) - Number(featured.includes(a.slug)));
     return entries.length > 0 && <section><h2>{area}</h2><ul>{entries.map(p => {
       const item = siteConfig.projects?.find(item => item.slug === p.slug);
-      const image = images.has(p.slug) ? `/projects/${p.slug}.jpg` : p.slug === "ringdown-to-tail" ? "/projects/ringdown-to-tail.png" : null;
+      const image = images.has(p.slug) ? `/projects/${p.slug}.jpg` : p.slug === "ringdown-to-tail" ? "/images/projects/ringdown-to-tail/cover.jpg" : null;
       const progress = p.progress ?? previewProgress[p.slug];
       return <li><a class="project-row" data-project={p.slug} href={p.external || `/projects/${p.slug}/`} aria-label={p.title}>
         {image && <img src={image} alt="" title={item?.imageCredit} loading="lazy" width="128" height="86"/>}
