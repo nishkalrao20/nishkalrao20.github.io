@@ -1,6 +1,6 @@
 // Geometrized units M=1. Equatorial Kerr, prograde ISCO plunge.
 // Coordinates are T=v-r and psi=phi_BL+integral(a/Delta dr), regular at r+.
-export const spin = 0.5;
+export const spin = 0.7;
 export const horizonRadius = 1 + Math.sqrt(1-spin**2);
 export const photonRadius = 2*(1+Math.cos(2*Math.acos(-spin)/3));
 const z1 = 1 + Math.cbrt(1-spin**2)*(Math.cbrt(1+spin)+Math.cbrt(1-spin));
@@ -9,7 +9,7 @@ export const isco = 3+z2-Math.sqrt((3-z1)*(3+z1+2*z2));
 const energy = Math.sqrt(1-2/(3*isco));
 const angularMomentum = 2*(1+2*Math.sqrt(3*isco-2))/(3*Math.sqrt(3));
 const l = angularMomentum-spin*energy;
-const startRadius = 0.88*isco;
+const startRadius = 0.945*isco;
 const endRadius = 4.95;
 
 // Forward dT and dpsi per unit radial distance traversed.
@@ -54,7 +54,7 @@ export function atTime(points,t) {
 }
 // Launch events lie on the same worldline. Reintegrate the final fractional
 // radial interval so a launch at the photon orbit has precisely its radius.
-const launchRadii=[startRadius,3.60,3.44,3.15,2.72,2.55,photonRadius,2.24,2.15];
+const launchRadii=[startRadius,3.06,2.88,2.65,2.45,2.22,photonRadius,1.95,1.85];
 export const pulses=launchRadii.map(r=>{
   const index=Math.floor((startRadius-r)/(startRadius-horizonRadius)*(particle.length-1));
   const launch=track(particle[index],r,particleRates,1).at(-1);

@@ -1,61 +1,59 @@
-// Leading mass quadrupole of the existing orbit in an auxiliary flat space.
-// Ingoing Kerr-Schild Cartesian X+iY=(r+ia)exp(i psi); T is the KS clock.
-// For a sightline at i=pi/3, p=(cos i,0,-sin i), q=(0,1,0).
-import {atTime, particle, spin, crossing} from "./plunge.js";
-import {drawingRadius, barrier, ergoEdge, lightRing} from "./geometry.js";
+import waveform from "./filtered-waveform.json";
+import { atTime, crossing, horizonRadius, particle, photonRadius, pulses } from "./plunge.js";
 
-// For x and T in units of the central mass, the TT projected quadrupole
-// strain has prefactor G*mu/(c^2*D_L). mu is the detector-frame particle mass.
-const strainScale = 10 * 1476.6250380501247 / (1e9 * 3.085677581491367e16);
-function quadrupole({r,phi}) {
-  const x=(r*Math.cos(phi)-spin*Math.sin(phi))*0.5;
-  const y=r*Math.sin(phi)+spin*Math.cos(phi);
-  return [x*x-y*y,-2*x*y];
+export const startTime = -80, endTime = 10;
+export const peakTime = waveform.directStart, directEnd = waveform.directEnd;
+export const plotX = u => 49 + 595*(u-startTime)/(endTime-startTime);
+export const plotY = amplitude => 180 - 166*(Math.log10(amplitude)+4)/(4+Math.log10(20));
+const { first, step, real, imaginary } = waveform;
+function valueAt(u) {
+  const index = (u-first)/step;
+  const i = Math.min(real.length-2, Math.max(0, Math.floor(index)));
+  const fraction = index-i;
+  return [real[i]+fraction*(real[i+1]-real[i]), imaginary[i]+fraction*(imaginary[i+1]-imaginary[i])];
 }
-const moments=particle.map(quadrupole);
-// Differentiate the local cubic interpolant at each worldline sample,
-// including one-sided endpoint stencils on the nonuniform time grid.
-const samples=particle.map((point,i)=>{
-  const first=Math.min(Math.max(i-1,0),particle.length-4);
-  const offsets=particle.slice(first,first+4).map(p=>p.t-point.t);
-  const second=[0,0];
-  for(let j=0;j<4;j++) {
-    const other=offsets.filter((_,k)=>k!==j);
-    const weight=-2*other.reduce((a,b)=>a+b,0)/other.reduce((p,v)=>p*(offsets[j]-v),1);
-    for(let k=0;k<2;k++) second[k]+=weight*(moments[first+j][k]-moments[i][k]);
+
+export function curve(realPart) {
+  const points = [];
+  function add(u, amplitude) {
+    // Keep exact zeroes below the visible log range. The SVG clips at 1e-4.
+    points.push(plotX(u).toFixed(2)+' '+plotY(Math.max(amplitude,1e-8)).toFixed(2));
   }
-  return {t:point.t,r:point.r,amplitude:strainScale*Math.hypot(...second)};
-});
-const xpos=t=>82+530*t/crossing;
-const lower=2e-22, upper=5e-22;
-const ypos=a=>98-82*Math.log(a/lower)/Math.log(upper/lower);
-export const amplitudeTicks=[2,3,4,5].map(m=>({m,y:ypos(m*1e-22)}));
-function region(r) {
-  const d=drawingRadius(r);
-  if(d<=ergoEdge) return 'ergo-wave';
-  if(d>=barrier[0] && d<=barrier[1]) return 'belt-wave';
-  return 'outer-wave';
+  let previous;
+  const times = [startTime];
+  for(let i=0;i<real.length;i++) {
+    const u = first+i*step;
+    if(u>startTime && u<endTime) times.push(u);
+  }
+  times.push(endTime);
+  for(const u of times) {
+    const [re,im] = valueAt(u);
+    if(realPart && previous && previous.re*re<0) {
+      const zero = previous.u + (u-previous.u)*previous.re/(previous.re-re);
+      add(zero,0);
+    }
+    add(u,realPart ? Math.abs(re) : Math.hypot(re,im));
+    previous = {u,re};
+  }
+  return 'M'+points.join('L');
 }
-export function marker(t) {
-  const point=atTime(particle,t);
-  // The worldline grid is uniform in r.
-  const index=(particle[0].r-point.r)/(particle[0].r-particle.at(-1).r)*(samples.length-1);
-  const i=Math.max(0,Math.min(samples.length-2,Math.floor(index)));
-  const fraction=Math.min(1,Math.max(0,index-i));
-  const amp=samples[i].amplitude+(samples[i+1].amplitude-samples[i].amplitude)*fraction;
-  return {x:xpos(point.t),y:ypos(amp),color:region(point.r)};
+
+// Along the outgoing principal ray u = t_BL - r* = T + r - 2r*.
+// Subtraction at the light ring removes the arbitrary tortoise-coordinate constant.
+const innerHorizon = 2-horizonRadius;
+const ring = pulses.find(ray=>ray[0].r===photonRadius)[0];
+function retardedTime({t,r}) {
+  const dr = r-photonRadius;
+  const tortoiseDifference = dr + 2/(horizonRadius-innerHorizon)*(
+    horizonRadius*Math.log((r-horizonRadius)/(photonRadius-horizonRadius))
+    - innerHorizon*Math.log((r-innerHorizon)/(photonRadius-innerHorizon))
+  );
+  return t-ring.t+dr-2*tortoiseDifference;
 }
-export const traces=[];
-for(let i=0;i<samples.length;i++){
-  const p=samples[i], color=region(p.r), xy=xpos(p.t).toFixed(2)+' '+ypos(p.amplitude).toFixed(2);
-  let trace=traces.at(-1);
-  if(!trace || trace.color!==color) {
-    if(trace) trace.d+='L'+xy;
-    trace={color,d:'M'+xy}; traces.push(trace);
-  } else trace.d+='L'+xy;
+export function marker(time) {
+  if(time>=crossing) return null;
+  const u = retardedTime(atTime(particle,time));
+  if(u<startTime || u>endTime) return null;
+  const amplitude = Math.hypot(...valueAt(u));
+  return amplitude>=1e-4 ? {x:plotX(u), y:plotY(amplitude)} : null;
 }
-const ringIndex=samples.findIndex(s=>drawingRadius(s.r)<=lightRing);
-const before=samples[ringIndex-1], after=samples[ringIndex];
-const fraction=(lightRing-drawingRadius(before.r))/(drawingRadius(after.r)-drawingRadius(before.r));
-export const ringMark=marker(before.t+fraction*(after.t-before.t));
-export const timeTicks=[0,10,20,30,40].map(t=>({t,x:xpos(t)}));

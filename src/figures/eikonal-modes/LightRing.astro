@@ -1,5 +1,5 @@
 ---
-import { amplitudeTicks, marker, ringMark, timeTicks, traces } from "./amplitude.js";
+import { curve, marker, peakTime, plotX, plotY, startTime, endTime, directEnd } from "./amplitude.js";
 import katex from "katex";
 import { band, barrier, ergoEdge, height, horizon, lightRing, outer, path, onFunnel, project, rim, screenPoint, spokes, trail, wavePath } from "./geometry.js";
 import { atTime, particle, pulses, photonRadius } from "./plunge.js";
@@ -11,7 +11,7 @@ const [sx,sy] = screenPoint(atTime(particle,poster));
 <figure class="light-ring" data-kerr-plunge data-poster={poster}>
   <svg class="scene" viewBox="0 0 660 337" role="img" aria-labelledby="funnel-title funnel-desc">
     <title id="funnel-title">A particle plunges through the prograde light ring</title>
-    <desc id="funnel-desc">In a fixed equatorial view, a test particle follows a timelike Kerr geodesic with the energy and angular momentum of the innermost stable circular orbit. The spin is half the mass in geometrized units. The particle crosses the highlighted light ring and disappears at the horizon. Arrows launched from its path travel outward along selected null geodesics, including from both flanks of the scattering barrier and the light ring. Wave shapes and funnel height are schematic.</desc>
+    <desc id="funnel-desc">In a fixed equatorial view, a test particle follows a timelike Kerr geodesic with the energy and angular momentum of the innermost stable circular orbit. The dimensionless spin is 0.7. The particle crosses the highlighted light ring and disappears at the horizon. Arrows launched from its path travel outward along selected null geodesics, including from both flanks of the scattering barrier and the light ring. Wave shapes and funnel height are schematic.</desc>
     <defs>{["direct","scattered"].map(kind => <marker id={`plunge-${kind}`} viewBox="0 0 10 8" refX="10" refY="4" markerWidth="4" markerHeight="3.2" orient="auto">
       <path class={`tip ${kind}`} d="M0 0L10 4L0 8L2 4Z"/>
     </marker>)}</defs>
@@ -27,21 +27,32 @@ const [sx,sy] = screenPoint(atTime(particle,poster));
     })}
     <path class="horizon" d={rim(horizon)}/>
     <text x="330" y={project([0,0,height(horizon)])[1]+4} text-anchor="middle">Horizon</text>
-    <circle class="source" data-particle data-region={marker(poster).color} cx={sx} cy={sy} r="5.2"/>
+    <circle class="source" data-particle cx={sx} cy={sy} r="5.2"/>
   </svg>
-  <div class="amplitude-head"><span set:html={katex.renderToString("|h|")}/> <span>Quadrupole estimate · log scale</span></div>
-  <svg class="amplitude-chart" viewBox="0 0 660 124" role="img" aria-labelledby="amplitude-title">
-    <title id="amplitude-title">Absolute quadrupole strain amplitude on a logarithmic scale along the exterior plunge, colored by the particle’s position on the funnel</title>
-    <path class="guide" d="M82 16V98H612"/>
-    {amplitudeTicks.map(({y})=><path class="guide tick-guide" d={`M82 ${y}H612`}/>)}
-    <g class="ticks">{amplitudeTicks.map(({m,y})=><text x="74" y={y+4} text-anchor="end">{m}×10<tspan dy="-0.45em" font-size=".73em">−22</tspan></text>)}
-      {timeTicks.map(({t,x})=><text x={x} y="118" text-anchor="middle">{t}</text>)}</g>
-    {traces.map(({color,d})=><path class={`amplitude-line ${color}`} d={d}/>)}
-    <circle class="ring-mark" cx={ringMark.x} cy={ringMark.y} r="3.3"/>
-    <circle class="wave-marker" data-wave-marker data-region={marker(poster).color} cx={marker(poster).x} cy={marker(poster).y} r="4.4"/>
+  <div class="amplitude-head"><span set:html={katex.renderToString(String.raw`|\widehat{\Psi}_{22}|`)}/>
+    <div class="wave-key"><span>Full waveform</span><span>Direct wave</span></div>
+  </div>
+  <svg class="amplitude-chart" viewBox="0 0 660 211" role="img" aria-labelledby="amplitude-title amplitude-desc">
+    <title id="amplitude-title">Filtered curvature waveform from a Kerr plunge</title>
+    <desc id="amplitude-desc">The solid curve gives the full complex amplitude. The faint oscillations give the absolute real part. Teal highlights the early decay. The dashed line marks light-ring crossing at zero retarded time.</desc>
+    <defs>
+      <clipPath id="plunge-plot-clip"><rect x={plotX(startTime)} y="14" width={plotX(endTime)-plotX(startTime)} height="166"/></clipPath>
+      <linearGradient id="plunge-wave-colors" gradientUnits="userSpaceOnUse" x1={plotX(startTime)} x2={plotX(endTime)}>
+        {[[startTime,"full"],[peakTime,"full"],[peakTime+4,"direct"],[directEnd-4,"direct"],[directEnd,"full"],[endTime,"full"]].map(([t,c])=><stop offset={(Number(t)-startTime)/(endTime-startTime)} class={`stop-${c}`}/>)}
+      </linearGradient>
+    </defs>
+    {[-4,-3,-2,-1,0,1].map(e=><g><path class="guide" d={`M49 ${plotY(10**e)}H644`}/><text class="ticks" x="41" y={plotY(10**e)+4} text-anchor="end">10<tspan baseline-shift="super" font-size=".73em">{String(e).replace("-","−")}</tspan></text></g>)}
+    {[-80,-60,-40,-20,0,10].map(t=><text class="ticks" x={plotX(t)} y="201" text-anchor="middle">{String(t).replace("-","−")}</text>)}
+    <path class="ring-guide" d={`M${plotX(0)} 14V180`}/>
+    <text class="crossing-label" x={plotX(0)-5} y="24" text-anchor="end">Light-ring crossing</text>
+    <g clip-path="url(#plunge-plot-clip)">
+      <path class="oscillation" d={curve(true)} stroke="url(#plunge-wave-colors)"/>
+      <path class="modulus" d={curve(false)} stroke="url(#plunge-wave-colors)"/>
+      <circle class="wave-marker" data-wave-marker cx={marker(poster)?.x} cy={marker(poster)?.y} r="3.6"/>
+    </g>
   </svg>
-  <div class="time-axis">Plunge time <span set:html={katex.renderToString("T/M")}/></div>
-  <figcaption>The trace shows a leading mass-quadrupole estimate for a sightline <span set:html={katex.renderToString(String.raw`60^\circ`)}/> from the spin axis, using the particle’s Kerr–Schild Cartesian position. The fiducial detector-frame particle mass is <span set:html={katex.renderToString(String.raw`10\,M_\odot`)}/> and the luminosity distance is <span set:html={katex.renderToString(String.raw`1\,\mathrm{Gpc}`)}/>. It ends at horizon crossing. Curvature scattering and the subsequent ringdown require a wave calculation.</figcaption>
+  <div class="time-axis">Retarded time <span set:html={katex.renderToString(String.raw`(u-u_{\rm LR})/M`)}/></div>
+  <figcaption>For a Kerr plunge with <span set:html={katex.renderToString(String.raw`\chi=0.7`)}/>, the solid curve shows the rationally filtered curvature amplitude at infinity. The faint curve shows <span set:html={katex.renderToString(String.raw`|\operatorname{Re}\widehat{\Psi}_{22}|`)}/>. Teal marks the first decaying cycles of the same signal. The dot follows the particle’s outgoing-ray time. <a href="https://doi.org/10.5281/zenodo.22071387">Waveform data</a> · <a href="https://arxiv.org/html/2608.29466v1#S0.F1">Cheung, Fig. 1</a></figcaption>
 </figure>
 <script>
   import { marker } from "./amplitude.js";
@@ -56,9 +67,10 @@ const [sx,sy] = screenPoint(atTime(particle,poster));
     let visible=false, frame=0, previous=0, time=0;
     function draw(t:number) {
       const amplitude=marker(t);
-      waveMarker.dataset.region=emitter.dataset.region=amplitude.color;
-      waveMarker.setAttribute('cx',String(amplitude.x));waveMarker.setAttribute('cy',String(amplitude.y));
-      waveMarker.setAttribute('visibility',t<crossing?'visible':'hidden');
+      waveMarker.setAttribute('visibility',amplitude?'visible':'hidden');
+      if(amplitude) {
+        waveMarker.setAttribute('cx',String(amplitude.x));waveMarker.setAttribute('cy',String(amplitude.y));
+      }
       const [x,y]=screenPoint(atTime(particle,t));
       emitter.setAttribute('cx',String(x)); emitter.setAttribute('cy',String(y));
       emitter.setAttribute('visibility', t<crossing?'visible':'hidden');
@@ -105,9 +117,11 @@ const [sx,sy] = screenPoint(atTime(particle,poster));
 @media(max-width:600px){.scene text {font-size:17px}.source {r:6px}}
 .amplitude-head,.time-axis {color:var(--ink);font:.95rem/1.3 var(--body-font)}
 .amplitude-head {display:flex;align-items:baseline;justify-content:space-between}.time-axis {text-align:center;margin:0 0 .4rem}
-.amplitude-chart {width:100%;display:block}.amplitude-line,.guide {fill:none}.guide {stroke:var(--mesh);stroke-width:.65}
-.tick-guide {opacity:.24;stroke-dasharray:3 4}.amplitude-line {stroke-width:2.8;stroke-linejoin:round}.outer-wave {stroke:var(--mesh)}.belt-wave {stroke:var(--gold)}.ergo-wave {stroke:var(--water)}
-.ring-mark {fill:var(--ring)}.wave-marker {fill:var(--ink);stroke:rgb(var(--bg-color));stroke-width:1.4}
-[data-region="belt-wave"] {fill:var(--gold)}[data-region="ergo-wave"] {fill:var(--water)}[data-region="outer-wave"] {fill:var(--mesh)}
-.ticks {font:13px KaTeX_Main,serif;fill:var(--mesh)}@media(max-width:550px){.ticks{font-size:19px}}
+.amplitude-chart {width:100%;display:block}.guide {fill:none;stroke:var(--mesh);stroke-width:.65;opacity:.26}
+.wave-key {display:flex;gap:.85rem;flex-wrap:wrap}.wave-key span::before {content:"";display:inline-block;width:1.1em;border-top:3px solid var(--ink);vertical-align:middle;margin-right:.35em}.wave-key span:last-child::before {border-color:var(--water)}
+.stop-full {stop-color:var(--ink)}.stop-direct {stop-color:var(--water)}
+.oscillation,.modulus {fill:none;stroke-linejoin:round}.modulus {stroke-width:2.6}.oscillation {stroke-width:1.35;opacity:.42}
+.ring-guide {stroke:var(--gold);stroke-width:1.4;stroke-dasharray:4 4}.crossing-label {font:14px KaTeX_Main,serif;fill:var(--gold)}
+.wave-marker {fill:var(--ink);stroke:rgb(var(--bg-color));stroke-width:1.2}.ticks {font:14px KaTeX_Main,serif;fill:var(--mesh)}
+@media(max-width:550px){.ticks,.crossing-label{font-size:18px}.wave-key{font-size:.88rem}}
 </style>

@@ -1,58 +1,98 @@
 ---
 import katex from "katex";
-import {comparison, starts} from "./comparison.js";
-const tex = (s:string) => katex.renderToString(s);
-const labels=["220","+\\,221","+\\,(220\\!\\times\\!220)","+\\,440\\;\\mathrm{(linear)}"];
-const chosen=6, view=comparison(chosen);
+import {comparison, duration, observed, starts, x, y} from "./comparison.js";
+const tex=(s:string)=>katex.renderToString(s);
+const chosen=6, fits=comparison(chosen);
+const modes=["220","220+221",String.raw`220+221+(220\!\times\!220)`,String.raw`220+221+(220\!\times\!220)+440`];
 ---
-<figure class="comparison" data-sxs-comparison aria-label="Four cumulative fits to SXS:BBH:3617 plus polarization">
-  <header><h3>SXS:BBH:3617</h3>
-    <label hidden data-control>Fit start <span set:html={tex("t_0/t_{M_f}")}/><select data-start>{starts.map(t=><option selected={t===chosen}>{t}</option>)}</select></label>
-  </header>
-  <div class="columns keys"><div><span class="key data" set:html={tex("h_+")}/> <span class="key fit">Fit</span></div><span class="key difference">Residual</span></div>
-  {view.stages.map((s,i)=><div class="stage" data-stage>
-    <div class="stage-head"><span set:html={tex(labels[i])}/> <span class="error">Relative error <output>{s.percent}</output></span></div>
-    <div class="columns">
-      <svg viewBox="0 0 400 84" aria-label={`Strain and cumulative fit, stage ${i+1}`} role="img">
-        <path class="zero" d="M2 42H398"/><path class="observed" data-nr d={view.observed}/><path class="model" data-model d={s.model}/>
-      </svg>
-      <svg viewBox="0 0 196 84" aria-label={`Strain minus model, stage ${i+1}`} role="img">
-        <path class="zero" d="M2 42H194"/><path class="residual" data-residual d={s.residual}/>
-      </svg>
-    </div>
-  </div>)}
-  <div class="columns"><div class="axis">{[0,10,20,30,40].map(t=><span>{t}</span>)}</div><div class="axis">{[0,20,40].map(t=><span>{t}</span>)}</div></div>
-  <div class="xlabel">Time after fit start <span set:html={tex("(t-t_0)/t_{M_f}")}/></div>
-  <figcaption>Each row adds the indicated tone and refits all amplitudes and phases. The vertical ranges are ±<span data-limit>{view.limit}</span> for strain and ±<span data-res-limit>{view.residualLimit}</span> for residual, in units of <span set:html={tex("10^{-21}")}/>. Each column keeps the same scale across all four fits.</figcaption>
+<figure class="comparison" data-sxs-comparison aria-label="SXS:BBH:3617 plus polarization and cumulative ringdown fits">
+  <header><h3>SXS:BBH:3617</h3><span class="axis-title" set:html={tex(String.raw`h_+\;(10^{-21})`)}/></header>
+  <div class="keys"><span class="key nr">SXS strain</span>
+    <span class="key fitted" data-fit-label>Fit <span class="terms">{modes.map((mode,i)=><span data-stage-name hidden={i!==3} set:html={tex(mode)}/>)}</span></span>
+  </div>
+  <svg class="chart" viewBox="0 0 640 240" role="img" aria-labelledby="sxs-trace-title">
+    <title id="sxs-trace-title">Simulated plus strain with four successive fits on the same axes</title>
+    <defs>
+      <clipPath id="sxs-nr-clip"><rect data-reveal-nr x={x(-20)} y="0" width={x(60)-x(-20)} height="210"/></clipPath>
+      <clipPath id="sxs-fit-clip"><rect data-reveal-fit x={x(chosen)} y="0" width={x(chosen+duration)-x(chosen)} height="210"/></clipPath>
+      <clipPath id="sxs-previous-clip"><rect data-reveal-previous x={x(chosen)} y="0" width="0" height="210"/></clipPath>
+    </defs>
+    <rect class="window" data-window x={x(chosen)} y="16" width={x(chosen+duration)-x(chosen)} height="186"/>
+    <g class="grid">{[-2,-1,0,1,2].map(a=><line x1={x(-20)} x2={x(60)} y1={y(a)} y2={y(a)}/>)}</g>
+    <line class="start-line" data-start-line x1={x(chosen)} x2={x(chosen)} y1="16" y2="202"/>
+    <g class="ticks" text-anchor="end">{[-2,-1,0,1,2].map(a=><text x="36" y={y(a)+5}>{a}</text>)}</g>
+    <g class="ticks" text-anchor="middle">{[-20,-10,0,10,20,30,40,50,60].map(t=><text x={x(t)} y="226">{t}</text>)}</g>
+    <path class="strain" data-nr d={observed} clip-path="url(#sxs-nr-clip)"/>
+    <path class="previous" data-previous clip-path="url(#sxs-previous-clip)"/>
+    <path class="fit" data-model d={fits[3].path} clip-path="url(#sxs-fit-clip)"/>
+  </svg>
+  <div class="xlabel">Time from peak <span set:html={tex(String.raw`(t-t_{\rm peak})/t_{M_f}`)}/></div>
+  <label class="controls" data-control hidden><span>Fit start <span set:html={tex("t_0/t_{M_f}")}/></span>
+    <input type="range" data-start min={starts[0]} max={starts.at(-1)} step="1" value={chosen}/><output data-start-value>{chosen}</output>
+  </label>
+  <div class="metric" data-error>Relative fit error <output>{fits[3].percent}</output></div>
+  <figcaption>The SXS strain draws first. Each new fit adds one tone and refits all amplitudes and phases within the shaded window. Moving the start time replays the fits.</figcaption>
 </figure>
 <script>
-  import {comparison} from "./comparison.js";
+  import {comparison, duration, x} from "./comparison.js";
   for (const root of document.querySelectorAll<HTMLElement>('[data-sxs-comparison]')) {
-    const selector=root.querySelector<HTMLSelectElement>('[data-start]')!;
-    selector.addEventListener('change',()=>{
-      const result=comparison(Number(selector.value));
-      root.querySelectorAll('[data-stage]').forEach((row,i)=>{
-        row.querySelector('[data-nr]')!.setAttribute('d',result.observed);
-        row.querySelector('[data-model]')!.setAttribute('d',result.stages[i].model);
-        row.querySelector('[data-residual]')!.setAttribute('d',result.stages[i].residual);
-        row.querySelector('output')!.value=result.stages[i].percent;
-      });
-      root.querySelector('[data-limit]')!.textContent=String(result.limit);
-      root.querySelector('[data-res-limit]')!.textContent=String(result.residualLimit);
+    const get=<T extends Element>(name:string)=>root.querySelector<T>(`[data-${name}]`)!;
+    const slider=get<HTMLInputElement>('start'), names=root.querySelectorAll<HTMLElement>('[data-stage-name]');
+    const nr=get<SVGRectElement>('reveal-nr'), current=get<SVGRectElement>('reveal-fit'), previous=get<SVGRectElement>('reveal-previous');
+    const error=get<HTMLElement>('error'), label=get<HTMLElement>('fit-label');
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    const sweep=2100, hold=1100, period=sweep+hold, finish=4*period+sweep;
+    let time=0, last:number|null=null, frame=0, visible=false, stage=-1;
+    let start=slider.valueAsNumber, fits=comparison(start);
+    function draw() {
+      const index=Math.min(4,Math.floor(time/period));
+      const progress=Math.min(1,(time-index*period)/sweep);
+      if(index!==stage) {
+        stage=index;
+        label.hidden=error.hidden=index===0;
+        names.forEach((n,i)=>n.hidden=i!==index-1);
+        get('model').setAttribute('d',index?fits[index-1].path:'');
+        get('previous').setAttribute('d',index>1?fits[index-2].path:'');
+        if(index) error.querySelector('output')!.value=fits[index-1].percent;
+      }
+      nr.setAttribute('width',String((x(60)-x(-20))*(index?1:progress)));
+      const width=x(start+duration)-x(start), revealed=index?width*progress:0;
+      current.setAttribute('width',String(revealed));
+      previous.setAttribute('x',String(x(start)+revealed));
+      previous.setAttribute('width',String(width-revealed));
+    }
+    function tick(now:number) {
+      if(last!==null) time=Math.min(finish,time+now-last);
+      last=now;draw();frame=time<finish?requestAnimationFrame(tick):0;
+    }
+    function sync() {
+      cancelAnimationFrame(frame);frame=0;last=null;
+      if(motion.matches) time=finish;
+      draw();
+      if(visible&&!document.hidden&&!motion.matches&&time<finish) frame=requestAnimationFrame(tick);
+    }
+    slider.addEventListener('input',()=>{
+      start=slider.valueAsNumber;fits=comparison(start);stage=-1;
+      get<HTMLOutputElement>('start-value').value=String(start);
+      get('window').setAttribute('x',String(x(start)));current.setAttribute('x',String(x(start)));
+      get('start-line').setAttribute('x1',String(x(start)));get('start-line').setAttribute('x2',String(x(start)));
+      time=period;sync();
     });
-    root.querySelector<HTMLElement>('[data-control]')!.hidden=false;
+    motion.addEventListener('change',()=>{time=0;sync();});
+    document.addEventListener('visibilitychange',sync);
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(root);
+    get<HTMLElement>('control').hidden=false;
   }
 </script>
 <style>
-.comparison {--ink:rgb(var(--text-color));--muted:rgb(var(--muted-text-color));--fit:var(--accent-color);--res:#25737b;border-block:1px solid var(--rule);padding:1rem 0}
-:global(html.dark) .comparison {--res:#83c9c9}
-header,.stage-head,.axis {display:flex;align-items:center;justify-content:space-between;gap:.5rem}header {flex-wrap:wrap;margin-bottom:1rem}
-h3 {font:400 clamp(1.65rem,4vw,2.2rem)/1.1 var(--heading-font);margin:0}
-label {font:1rem var(--body-font)}select {background:rgb(var(--bg-color));color:var(--ink);border:1px solid var(--rule);border-radius:.25rem;padding:.18rem .4rem;font:inherit}
-.columns {display:grid;grid-template-columns:2fr 1fr;gap:1.1rem;align-items:center}.keys {font:.96rem var(--body-font);margin-bottom:.4rem}
-.key::before {content:'';display:inline-block;vertical-align:middle;width:1rem;margin-right:.32em;border-top:2px solid var(--ink)}.key.fit {margin-left:1em}.key.fit::before {border-color:var(--fit);border-top-style:dashed}.key.difference::before {border-color:var(--res)}
-.stage {border-top:1px solid var(--rule);padding-top:.25rem}.stage-head {font-size:.95rem}.error,.axis,.xlabel {color:var(--muted);font:.92rem var(--body-font)}output {font-variant-numeric:tabular-nums}
-svg {display:block;width:100%;overflow:visible}path {fill:none;stroke-linecap:round;stroke-linejoin:round}.zero {stroke:var(--rule);stroke-width:1}.observed {stroke:var(--ink);stroke-width:1.8}.model {stroke:var(--fit);stroke-width:2;stroke-dasharray:5 2.8}.residual {stroke:var(--res);stroke-width:1.65}
-.axis {border-top:1px solid var(--rule);font-size:.85rem}.xlabel {text-align:center;margin:.35em 0 .6em}
-@media(max-width:500px){.columns{gap:.7rem}.stage{padding:.45rem 0}.stage-head{font-size:.85rem}.error{font-size:.8rem}.observed,.model,.residual{vector-effect:non-scaling-stroke;stroke-width:1.2}.model{stroke-dasharray:3 2}}
+.comparison {--ink:rgb(var(--text-color));--muted:rgb(var(--muted-text-color));--fit:var(--accent-color);border-block:1px solid var(--rule);padding:1rem 0}
+header,.keys,.controls {display:flex;align-items:center;gap:.65rem}header {justify-content:space-between;margin-bottom:.5rem}
+h3 {font:400 clamp(1.65rem,4vw,2.2rem)/1.1 var(--heading-font);margin:0}.axis-title,.keys,.xlabel,.controls,.metric {font:1rem/1.4 var(--body-font)}.keys {min-height:1.6em;flex-wrap:wrap;gap:.25rem 1.1rem}
+.key::before {content:'';display:inline-block;vertical-align:middle;width:1.1em;margin-right:.35em;border-top:2px solid var(--ink)}.key.fitted::before {border-color:var(--fit);border-top-style:dashed}.terms {margin-left:.2rem}
+.chart {display:block;width:100%;overflow:visible}.grid {stroke:var(--rule);stroke-width:.8}.ticks {fill:var(--muted);font:14px KaTeX_Main,serif}
+.window {fill:var(--fit);opacity:.055}.start-line {stroke:var(--muted);stroke-width:.9;stroke-dasharray:3 4}
+.strain,.fit,.previous {fill:none;stroke-linecap:round;stroke-linejoin:round}.strain {stroke:var(--ink);stroke-width:2.1}.fit,.previous {stroke:var(--fit);stroke-width:2.5;stroke-dasharray:5 3}.previous {opacity:.32}
+.xlabel,.metric {text-align:center;color:var(--muted)}.controls {margin:.8em 0 .2em}.controls input {flex:1;min-width:3rem;accent-color:var(--fit)}output {font-variant-numeric:tabular-nums}.controls output {min-width:1.5em;text-align:right}
+.metric {font-size:.93rem;min-height:1.5em;text-align:right}.metric[hidden]{display:block;visibility:hidden}.comparison [hidden]:not(.metric){display:none}
+@media(max-width:500px){.keys,.axis-title,.controls,.xlabel{font-size:.9rem}.keys{display:grid;align-content:start;gap:.1rem;min-height:3.1rem}.ticks{font-size:18px}.strain,.fit,.previous{vector-effect:non-scaling-stroke;stroke-width:1.5}.fit,.previous{stroke-dasharray:3 2}}
 </style>

@@ -16,12 +16,13 @@ with ZipFile(sys.argv[2]) as catalog:
 spin = np.linalg.norm(metadata["remnant_dimensionless_spin"])
 seconds, plus, _ = np.loadtxt(folder / "hp_hc.txt").T
 times = seconds / (inj["Mf_det"] * lal.MTSUN_SI)
-assert np.all(np.diff(times) > 0) and times[0] < 0 and times[-1] > 58
+assert np.all(np.diff(times) > 0) and times[0] < -20 and times[-1] > 60
 # t=0 already marks max ||h_lm|| in the upstream polarization export.
 late = (times >= 150) & (times <= 175)
 baseline = float(np.median(plus[late])*1e21)
 step, duration = 0.125, 40
-grid = np.arange(0, 58 + step/2, step)
+first, last = -20, 60
+grid = np.arange(first, last + step/2, step)
 hp = CubicSpline(times, plus * 1e21)(grid)
 omega = [qnm.modes_cache(s=-2, l=l, m=l, n=n)(a=spin)[0]
          for l, n in [(2, 0), (2, 1), (4, 0)]]
@@ -31,10 +32,10 @@ columns = np.column_stack([part for w in omega for part in
                            (np.exp(-1j*w*dt).real, -np.exp(-1j*w*dt).imag)])
 weights = np.ones(len(dt))
 weights[[0, -1]] = 0.5
-starts = [0, 1, 2, 3, 4, 5, 6, 9, 12, 15, 18]
+starts = list(range(19))
 fits = {}
 for start in starts:
-    offset = round(start/step)
+    offset = round((start-first)/step)
     target = hp[offset:offset+len(dt)] - baseline
     stages = []
     for n in range(1, 5):
@@ -47,6 +48,6 @@ for start in starts:
         assert not stages or error <= stages[-1]["error"] + 1e-13
         stages.append({"coeff": coeff.tolist(), "error": error})
     fits[start] = stages
-data = {"baseline": baseline, "step": step, "duration": duration, "starts": starts, "strain": hp.tolist(),
+data = {"first": first, "baseline": baseline, "step": step, "duration": duration, "starts": starts, "strain": hp.tolist(),
         "omega": [[z.real, z.imag] for z in omega], "fits": fits}
 Path(__file__).with_name("sxs.json").write_text(json.dumps(data, allow_nan=False, separators=(",", ":"))+"\n")
