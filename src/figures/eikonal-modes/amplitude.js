@@ -4,6 +4,9 @@
 import {atTime, particle, spin, crossing} from "./plunge.js";
 import {drawingRadius, barrier, ergoEdge, lightRing} from "./geometry.js";
 
+// For x and T in units of the central mass, the TT projected quadrupole
+// strain has prefactor G*mu/(c^2*D_L). mu is the detector-frame particle mass.
+const strainScale = 10 * 1476.6250380501247 / (1e9 * 3.085677581491367e16);
 function quadrupole({r,phi}) {
   const x=(r*Math.cos(phi)-spin*Math.sin(phi))*0.5;
   const y=r*Math.sin(phi)+spin*Math.cos(phi);
@@ -21,11 +24,12 @@ const samples=particle.map((point,i)=>{
     const weight=-2*other.reduce((a,b)=>a+b,0)/other.reduce((p,v)=>p*(offsets[j]-v),1);
     for(let k=0;k<2;k++) second[k]+=weight*(moments[first+j][k]-moments[i][k]);
   }
-  return {t:point.t,r:point.r,amplitude:Math.hypot(...second)};
+  return {t:point.t,r:point.r,amplitude:strainScale*Math.hypot(...second)};
 });
-const peak=Math.max(...samples.map(p=>p.amplitude));
-const xpos=t=>42+570*t/crossing;
-const ypos=a=>98-82*a/peak;
+const xpos=t=>82+530*t/crossing;
+const lower=2e-22, upper=5e-22;
+const ypos=a=>98-82*Math.log(a/lower)/Math.log(upper/lower);
+export const amplitudeTicks=[2,3,4,5].map(m=>({m,y:ypos(m*1e-22)}));
 function region(r) {
   const d=drawingRadius(r);
   if(d<=ergoEdge) return 'ergo-wave';
