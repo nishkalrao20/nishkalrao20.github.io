@@ -2,12 +2,12 @@ import { atTime, horizonRadius, photonRadius } from "./plunge.js";
 // The logarithmic display scale separates the near-horizon landmarks.
 // Only the radial coordinate and azimuth encode physical positions.
 const scale = 1.6 / Math.log1p((photonRadius-horizonRadius)/0.42);
-const toDrawing = r => 0.85 + scale*Math.log1p((r-horizonRadius)/0.42);
+export const drawingRadius = r => 0.85 + scale*Math.log1p((r-horizonRadius)/0.42);
 const tau = 2 * Math.PI;
 export const horizon = 0.85;
 export const lightRing = 2.45;
 export const outer = 5.25;
-export const ergoEdge = toDrawing(2);
+export const ergoEdge = drawingRadius(2);
 export const barrier = [1.82, 3.26];
 export const height = r => 2.5 - 4 / r ** 0.8;
 const surface = (r, a) => [r * Math.cos(a), r * Math.sin(a), height(r)];
@@ -29,7 +29,7 @@ export function band(inner, outerEdge, side) {
 }
 export const spokes=Array.from({length:24}, (_, i) => path(samples(48,u =>
   surface(horizon+(outer-horizon)*u,tau*i/24))));
-export const onFunnel = ({r,phi}) => surface(toDrawing(r),phi);
+export const onFunnel = ({r,phi}) => surface(drawingRadius(r),phi);
 export const screenPoint = point => project(onFunnel(point));
 export function trail(points,start,end,count) {
   return path(samples(count,u=>onFunnel(atTime(points,start+(end-start)*u))));

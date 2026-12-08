@@ -1,4 +1,6 @@
 ---
+import { marker, ringMark, timeTicks, traces } from "./amplitude.js";
+import katex from "katex";
 import { band, barrier, ergoEdge, height, horizon, lightRing, outer, path, onFunnel, project, rim, screenPoint, spokes, trail, wavePath } from "./geometry.js";
 import { atTime, particle, pulses, photonRadius } from "./plunge.js";
 const rings = [1.12, 1.42, 1.82, 2.13, 2.78, 3.26, 3.78, 4.45, outer];
@@ -25,19 +27,37 @@ const [sx,sy] = screenPoint(atTime(particle,poster));
     })}
     <path class="horizon" d={rim(horizon)}/>
     <text x="330" y={project([0,0,height(horizon)])[1]+4} text-anchor="middle">Horizon</text>
-    <circle class="source" data-particle cx={sx} cy={sy} r="5.2"/>
+    <circle class="source" data-particle data-region={marker(poster).color} cx={sx} cy={sy} r="5.2"/>
   </svg>
+  <div class="amplitude-head"><span set:html={katex.renderToString(String.raw`|h|/\max |h|`)}/> <span>Quadrupole estimate</span></div>
+  <svg class="amplitude-chart" viewBox="0 0 660 124" role="img" aria-labelledby="amplitude-title">
+    <title id="amplitude-title">Normalized quadrupole strain amplitude along the exterior plunge, colored by the particle’s position on the funnel</title>
+    <path class="guide" d="M42 16V98H612"/>
+    <g class="ticks">{[0,1].map((v)=><text x="33" y={102-82*v} text-anchor="end">{v}</text>)}
+      {timeTicks.map(({t,x})=><text x={x} y="118" text-anchor="middle">{t}</text>)}</g>
+    {traces.map(({color,d})=><path class={`amplitude-line ${color}`} d={d}/>)}
+    <circle class="ring-mark" cx={ringMark.x} cy={ringMark.y} r="3.3"/>
+    <circle class="wave-marker" data-wave-marker data-region={marker(poster).color} cx={marker(poster).x} cy={marker(poster).y} r="4.4"/>
+  </svg>
+  <div class="time-axis">Plunge time <span set:html={katex.renderToString("T/M")}/></div>
+  <figcaption>The trace shows a leading mass-quadrupole estimate for a sightline <span set:html={katex.renderToString(String.raw`60^\circ`)}/> from the spin axis, using the particle’s Kerr–Schild Cartesian position. It ends at horizon crossing. Curvature scattering and the subsequent ringdown require a wave calculation.</figcaption>
 </figure>
 <script>
+  import { marker } from "./amplitude.js";
   import { atTime, crossing, cycleEnd, particle, pulses } from "./plunge.js";
   import { screenPoint, trail, wavePath } from "./geometry.js";
   for (const figure of document.querySelectorAll<HTMLElement>('[data-kerr-plunge]')) {
     const emitter=figure.querySelector<SVGCircleElement>('[data-particle]')!;
+    const waveMarker=figure.querySelector<SVGCircleElement>('[data-wave-marker]')!;
     const wake=figure.querySelector<SVGPathElement>('[data-trail]')!;
     const waves=figure.querySelectorAll<SVGPathElement>('[data-wave]');
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
     let visible=false, frame=0, previous=0, time=0;
     function draw(t:number) {
+      const amplitude=marker(t);
+      waveMarker.dataset.region=emitter.dataset.region=amplitude.color;
+      waveMarker.setAttribute('cx',String(amplitude.x));waveMarker.setAttribute('cy',String(amplitude.y));
+      waveMarker.setAttribute('visibility',t<crossing?'visible':'hidden');
       const [x,y]=screenPoint(atTime(particle,t));
       emitter.setAttribute('cx',String(x)); emitter.setAttribute('cy',String(y));
       emitter.setAttribute('visibility', t<crossing?'visible':'hidden');
@@ -82,4 +102,11 @@ const [sx,sy] = screenPoint(atTime(particle,poster));
 .horizon {fill:#181a19;stroke:var(--mesh);stroke-width:.8}.source {fill:var(--ink);stroke:rgb(var(--bg-color));stroke-width:1.5}
 .scene text {font:italic 13px KaTeX_Main,serif;fill:#fbf3e4}
 @media(max-width:600px){.scene text {font-size:17px}.source {r:6px}}
+.amplitude-head,.time-axis {color:var(--ink);font:.95rem/1.3 var(--body-font)}
+.amplitude-head {display:flex;align-items:baseline;justify-content:space-between}.time-axis {text-align:center;margin:0 0 .4rem}
+.amplitude-chart {width:100%;display:block}.amplitude-line,.guide {fill:none}.guide {stroke:var(--mesh);stroke-width:.65}
+.amplitude-line {stroke-width:2.8;stroke-linejoin:round}.outer-wave {stroke:var(--mesh)}.belt-wave {stroke:var(--gold)}.ergo-wave {stroke:var(--water)}
+.ring-mark {fill:var(--ring)}.wave-marker {fill:var(--ink);stroke:rgb(var(--bg-color));stroke-width:1.4}
+[data-region="belt-wave"] {fill:var(--gold)}[data-region="ergo-wave"] {fill:var(--water)}[data-region="outer-wave"] {fill:var(--mesh)}
+.ticks {font:13px KaTeX_Main,serif;fill:var(--mesh)}@media(max-width:550px){.ticks{font-size:19px}}
 </style>

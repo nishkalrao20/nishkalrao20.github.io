@@ -18,16 +18,16 @@ import Section from "../components/ResearchSection.astro";
   GW250114 is the exceptionally loud gravitational wave event to date observed, with a network matched-filter signal-to-noise ratio of $\sim80$. Previous analyses based on quasinormal mode superpositions have suggested evidence for the simultaneous presence of the fundamental and the first overtone of the $\ell = m = 2$ mode in this event. This event provides the most stringent single-event test of GR to date. Recent studies have investigated the evidence for a nonlinear signature in the event. We aim to provide a complementary systematic analysis that we hope will clarify the physical significance of the above findings.
 </Section>
 
-<Section id="mode-fit" title="Which modes can the strain distinguish?">
+<Section id="mode-fit" title="How does each mode change the fit?">
   <ModeFitter/>
 
   <details>
-    <summary>Data and fitting method</summary>
+    <summary>Simulation and fitting method</summary>
 
-    The figure uses Hanford and Livingston strain sampled at $4096\,\mathrm{Hz}$ and saved after the run’s $20$–$2043\,\mathrm{Hz}$ bandpass. The reference time at Hanford is GPS $1420878141.2190118$. At the sky position used in the runs, the signal reaches Livingston $2.4954\,\mathrm{ms}$ earlier. Each fit uses $128$ samples starting at the first sample on or after the selected detector start time. [GWOSC data release](https://gwosc.org/o4_eventdata_docs/)
+    The curves use the noise-free plus polarization from the SXS:BBH:3617 injection, before detector projection. The saved waveform sums the catalog strain multipoles at inclination $0.77162$ radians and azimuth zero. It is scaled to $M_f=68.409\,M_\odot$ and luminosity distance $405.22\,\mathrm{Mpc}$. Time zero is the catalog waveform-norm peak over all multipoles. The selector measures time from this peak in units of $t_{M_f}=GM_f/c^3$. [SXS:BBH:3617 catalog record](https://doi.org/10.26138/SXS:BBH:3617)
 
-    We fix the detector-frame remnant mass to $M_f=68.41\,M_\odot$ and the spin to $\chi_f=0.692$. For each selected tone we fit two quadratures of $h_j(t)=A_j e^{-t/\tau_j}\cos(2\pi f_j t-\phi_j)$, where $t=0$ is the selected fit start. The quadratic sum has $\Omega_{\mathcal Q}=2\Omega_{220}$ and the cubic has $\Omega_{\mathcal C}=2\Omega_{220}-\Omega_{220}^{*}$, with $\Omega_j=2\pi f_j-i/\tau_j$.
+    We fix the Kerr frequencies to the simulation remnant spin $\chi_f=0.68644024$. The quadratic sum has $\Omega_{220\times220}=2\Omega_{220}$, including twice the damping rate. At each start time, every row fits the same $40\,t_{M_f}$ window on a uniform grid spaced by $t_{M_f}/8$. We fit both quadratures of each damped sinusoid by trapezoid-weighted least squares. All stages share a constant baseline measured from the median $h_+$ between $150$ and $175\,t_{M_f}$ after peak. The plotted strain retains this offset.
 
-    Data and templates are whitened with the same Cholesky factor of the run’s noise covariance over the displayed window. Whitening changes the shape and apparent timing of peaks. The fit minimizes the squared whitened residual. Amplitudes and phases describe the projection into the selected detector and vary freely. The paper’s Bayesian analysis additionally treats the remnant parameters, the detector network and the nonlinear coupling priors. A smaller residual alone cannot establish a mode detection.
+    The relative error is $\lVert h_+-h_{\rm fit}\rVert_2/\lVert h_+-h_{\rm baseline}\rVert_2$ on the fit window. Each added tone has a freely fitted complex amplitude, so the residual norm can only decrease. Its decrease measures waveform agreement and cannot by itself establish a mode detection in detector noise.
   </details>
 </Section>
