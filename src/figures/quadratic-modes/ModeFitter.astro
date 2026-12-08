@@ -2,16 +2,18 @@
 import katex from "katex";
 import {comparison, duration, observed, starts, x, y} from "./comparison.js";
 const tex=(s:string)=>katex.renderToString(s);
-const chosen=6, fits=comparison(chosen);
-const modes=["220","220+221",String.raw`220+221+(220\!\times\!220)`,String.raw`220+221+(220\!\times\!220)+440`];
+const chosen=6;
+const modes=["220","221",String.raw`220\!\times\!220`,"440"];
 ---
-<figure class="comparison" data-sxs-comparison aria-label="SXS:BBH:3617 plus polarization and cumulative ringdown fits">
-  <header><h3>SXS:BBH:3617</h3><span class="axis-title" set:html={tex(String.raw`h_+\;(10^{-21})`)}/></header>
-  <div class="keys"><span class="key nr">SXS strain</span>
-    <span class="key fitted" data-fit-label>Fit <span class="terms">{modes.map((mode,i)=><span data-stage-name hidden={i!==3} set:html={tex(mode)}/>)}</span></span>
+<figure class="comparison" data-sxs-comparison aria-label="SXS:BBH:3617 plus polarization and selected ringdown fit">
+  <div class="keys"><span class="key">SXS strain</span><span class="key fitted">Fit</span>
+    <div class="switches" data-switches hidden role="group" aria-label="Modes in the fit">
+      {modes.map((mode,i)=><label class="mode"><input type="checkbox" role="switch" data-mode value={1<<i} checked aria-label={["220","221","220 times 220","440"][i]}/><span set:html={tex(mode)}/></label>)}
+    </div>
   </div>
+  <div class="plot-area"><span class="axis-title" set:html={tex(String.raw`h_+\;(10^{-21})`)}/>
   <svg class="chart" viewBox="0 0 640 240" role="img" aria-labelledby="sxs-trace-title">
-    <title id="sxs-trace-title">Simulated plus strain with four successive fits on the same axes</title>
+    <title id="sxs-trace-title">Simulated plus strain with the best fit for the selected modes on the same axes</title>
     <defs>
       <clipPath id="sxs-nr-clip"><rect data-reveal-nr x={x(-20)} y="0" width={x(60)-x(-20)} height="210"/></clipPath>
       <clipPath id="sxs-fit-clip"><rect data-reveal-fit x={x(chosen)} y="0" width={x(chosen+duration)-x(chosen)} height="210"/></clipPath>
@@ -24,75 +26,94 @@ const modes=["220","220+221",String.raw`220+221+(220\!\times\!220)`,String.raw`2
     <g class="ticks" text-anchor="middle">{[-20,-10,0,10,20,30,40,50,60].map(t=><text x={x(t)} y="226">{t}</text>)}</g>
     <path class="strain" data-nr d={observed} clip-path="url(#sxs-nr-clip)"/>
     <path class="previous" data-previous clip-path="url(#sxs-previous-clip)"/>
-    <path class="fit" data-model d={fits[3].path} clip-path="url(#sxs-fit-clip)"/>
-  </svg>
+    <path class="fit" data-model d={comparison(chosen,15)} clip-path="url(#sxs-fit-clip)"/>
+  </svg></div>
   <div class="xlabel">Time from peak <span set:html={tex(String.raw`(t-t_{\rm peak})/t_{M_f}`)}/></div>
-  <label class="controls" data-control hidden><span>Fit start <span set:html={tex("t_0/t_{M_f}")}/></span>
-    <input type="range" data-start min={starts[0]} max={starts.at(-1)} step="1" value={chosen}/><output data-start-value>{chosen}</output>
+  <label class="controls" data-control hidden><span set:html={tex("t_0")}/>
+    <input type="range" aria-label="Fit start time" data-start min={starts[0]} max={starts.at(-1)} step="1" value={chosen}/>
+    <span class="readout"><output data-start-value>{chosen}</output> <span set:html={tex("M_f")}/></span>
   </label>
-  <div class="metric" data-error>Relative fit error <output>{fits[3].percent}</output></div>
-  <figcaption>The SXS strain draws first. Each new fit adds one tone and refits all amplitudes and phases within the shaded window. Moving the start time replays the fits.</figcaption>
+  <figcaption>The selected modes fit the SXS strain with fixed frequencies and freely varying amplitudes and phases.</figcaption>
 </figure>
 <script>
   import {comparison, duration, x} from "./comparison.js";
   for (const root of document.querySelectorAll<HTMLElement>('[data-sxs-comparison]')) {
     const get=<T extends Element>(name:string)=>root.querySelector<T>(`[data-${name}]`)!;
-    const slider=get<HTMLInputElement>('start'), names=root.querySelectorAll<HTMLElement>('[data-stage-name]');
+    const slider=get<HTMLInputElement>('start');
+    const switches=Array.from(root.querySelectorAll<HTMLInputElement>('[data-mode]'));
     const nr=get<SVGRectElement>('reveal-nr'), current=get<SVGRectElement>('reveal-fit'), previous=get<SVGRectElement>('reveal-previous');
-    const error=get<HTMLElement>('error'), label=get<HTMLElement>('fit-label');
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
-    const sweep=2100, hold=1100, period=sweep+hold, finish=4*period+sweep;
-    let time=0, last:number|null=null, frame=0, visible=false, stage=-1;
-    let start=slider.valueAsNumber, fits=comparison(start);
+    const sweep=2100, period=sweep+1100, introMasks=[0,1,3,7,15];
+    let intro=true, time=0, last:number|null=null, frame=0, visible=false;
+    let start=slider.valueAsNumber, mask=-1;
+    function finish() { return intro ? 4*period+sweep : sweep; }
+    function selectFit(next:number) {
+      get('previous').setAttribute('d',get('model').getAttribute('d') || '');
+      mask=next;
+      get('model').setAttribute('d',comparison(start,mask));
+    }
     function draw() {
-      const index=Math.min(4,Math.floor(time/period));
-      const progress=Math.min(1,(time-index*period)/sweep);
-      if(index!==stage) {
-        stage=index;
-        label.hidden=error.hidden=index===0;
-        names.forEach((n,i)=>n.hidden=i!==index-1);
-        get('model').setAttribute('d',index?fits[index-1].path:'');
-        get('previous').setAttribute('d',index>1?fits[index-2].path:'');
-        if(index) error.querySelector('output')!.value=fits[index-1].percent;
+      const stage=intro ? Math.min(4,Math.floor(time/period)) : 0;
+      const progress=Math.min(1,(time-stage*period)/sweep);
+      if(intro && mask!==introMasks[stage]) {
+        selectFit(introMasks[stage]);
+        switches.forEach(input=>input.checked=Boolean((mask || 1) & Number(input.value)));
+        if(stage<=1) get('previous').setAttribute('d','');
       }
-      nr.setAttribute('width',String((x(60)-x(-20))*(index?1:progress)));
-      const width=x(start+duration)-x(start), revealed=index?width*progress:0;
-      current.setAttribute('width',String(revealed));
+      const tracingStrain=intro && stage===0;
+      nr.setAttribute('width',String((x(60)-x(-20))*(tracingStrain?progress:1)));
+      const width=x(start+duration)-x(start), revealed=width*progress;
+      current.setAttribute('width',String(mask ? revealed : 0));
       previous.setAttribute('x',String(x(start)+revealed));
       previous.setAttribute('width',String(width-revealed));
     }
     function tick(now:number) {
-      if(last!==null) time=Math.min(finish,time+now-last);
-      last=now;draw();frame=time<finish?requestAnimationFrame(tick):0;
+      if(last!==null) time=Math.min(finish(),time+now-last);
+      last=now;draw();frame=time<finish()?requestAnimationFrame(tick):0;
     }
     function sync() {
       cancelAnimationFrame(frame);frame=0;last=null;
-      if(motion.matches) time=finish;
+      if(motion.matches) time=finish();
       draw();
-      if(visible&&!document.hidden&&!motion.matches&&time<finish) frame=requestAnimationFrame(tick);
+      if(visible&&!document.hidden&&!motion.matches&&time<finish()) frame=requestAnimationFrame(tick);
     }
-    slider.addEventListener('input',()=>{
-      start=slider.valueAsNumber;fits=comparison(start);stage=-1;
+    function refit() {
+      const moved=start!==slider.valueAsNumber;
+      start=slider.valueAsNumber;
+      const next=switches.reduce((bits,input)=>bits+(input.checked?Number(input.value):0),0);
+      intro=false;time=0;selectFit(next);
+      // A previous fit at a different origin has a different data window.
+      if(moved) get('previous').setAttribute('d','');
       get<HTMLOutputElement>('start-value').value=String(start);
+      slider.setAttribute('aria-valuetext',start+' remnant mass time units');
       get('window').setAttribute('x',String(x(start)));current.setAttribute('x',String(x(start)));
       get('start-line').setAttribute('x1',String(x(start)));get('start-line').setAttribute('x2',String(x(start)));
-      time=period;sync();
-    });
-    motion.addEventListener('change',()=>{time=0;sync();});
+      sync();
+    }
+    switches.forEach(input=>input.addEventListener('change',refit));
+    slider.addEventListener('input',refit);
+    motion.addEventListener('change',sync);
     document.addEventListener('visibilitychange',sync);
     new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(root);
     get<HTMLElement>('control').hidden=false;
+    get<HTMLElement>('switches').hidden=false;
   }
 </script>
 <style>
 .comparison {--ink:rgb(var(--text-color));--muted:rgb(var(--muted-text-color));--fit:var(--accent-color);border-block:1px solid var(--rule);padding:1rem 0}
-header,.keys,.controls {display:flex;align-items:center;gap:.65rem}header {justify-content:space-between;margin-bottom:.5rem}
-h3 {font:400 clamp(1.65rem,4vw,2.2rem)/1.1 var(--heading-font);margin:0}.axis-title,.keys,.xlabel,.controls,.metric {font:1rem/1.4 var(--body-font)}.keys {min-height:1.6em;flex-wrap:wrap;gap:.25rem 1.1rem}
-.key::before {content:'';display:inline-block;vertical-align:middle;width:1.1em;margin-right:.35em;border-top:2px solid var(--ink)}.key.fitted::before {border-color:var(--fit);border-top-style:dashed}.terms {margin-left:.2rem}
+.keys,.switches,.controls {display:flex;align-items:center;gap:.65rem}
+.keys,.xlabel,.controls {font:1rem/1.4 var(--body-font)}.keys,.switches {flex-wrap:wrap;gap:.25rem .8rem}
+.key::before {content:'';display:inline-block;vertical-align:middle;width:1.1em;margin-right:.35em;border-top:2px solid var(--ink)}.key.fitted::before {border-color:var(--fit);border-top-style:dashed}
+.mode {display:inline-flex;align-items:center;gap:.3rem;min-height:2rem;cursor:pointer}
+.mode input {appearance:none;position:relative;width:1.55rem;height:.9rem;border:1px solid var(--muted);border-radius:1rem;color:var(--muted);background:transparent;cursor:pointer;margin:0}
+.mode input::after {content:'';position:absolute;left:2px;top:50%;transform:translateY(-50%);width:.57rem;height:.57rem;border-radius:50%;background:currentColor}
+.mode input:checked {color:rgb(var(--bg-color));background:var(--fit);border-color:var(--fit)}.mode input:checked::after {left:auto;right:2px}
+.mode input:focus-visible {outline:2px solid var(--fit);outline-offset:3px}
+.plot-area {position:relative;padding-left:1.35rem}.axis-title {position:absolute;left:.6rem;top:45%;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap}
 .chart {display:block;width:100%;overflow:visible}.grid {stroke:var(--rule);stroke-width:.8}.ticks {fill:var(--muted);font:14px KaTeX_Main,serif}
 .window {fill:var(--fit);opacity:.055}.start-line {stroke:var(--muted);stroke-width:.9;stroke-dasharray:3 4}
 .strain,.fit,.previous {fill:none;stroke-linecap:round;stroke-linejoin:round}.strain {stroke:var(--ink);stroke-width:2.1}.fit,.previous {stroke:var(--fit);stroke-width:2.5;stroke-dasharray:5 3}.previous {opacity:.32}
-.xlabel,.metric {text-align:center;color:var(--muted)}.controls {margin:.8em 0 .2em}.controls input {flex:1;min-width:3rem;accent-color:var(--fit)}output {font-variant-numeric:tabular-nums}.controls output {min-width:1.5em;text-align:right}
-.metric {font-size:.93rem;min-height:1.5em;text-align:right}.metric[hidden]{display:block;visibility:hidden}.comparison [hidden]:not(.metric){display:none}
-@media(max-width:500px){.keys,.axis-title,.controls,.xlabel{font-size:.9rem}.keys{display:grid;align-content:start;gap:.1rem;min-height:3.1rem}.ticks{font-size:18px}.strain,.fit,.previous{vector-effect:non-scaling-stroke;stroke-width:1.5}.fit,.previous{stroke-dasharray:3 2}}
+.xlabel {text-align:center;color:var(--muted)}.controls {margin:.8em 0 .3em}.controls input {flex:1;min-width:3rem;accent-color:var(--fit)}.readout {min-width:3.4em;text-align:right;font-variant-numeric:tabular-nums}
+.comparison [hidden]{display:none}
+@media(max-width:500px){.keys,.axis-title,.controls,.xlabel{font-size:.9rem}.switches{flex-basis:100%}.ticks{font-size:18px}.strain,.fit,.previous{vector-effect:non-scaling-stroke;stroke-width:1.5}.fit,.previous{stroke-dasharray:3 2}}
 </style>

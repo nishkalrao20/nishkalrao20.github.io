@@ -37,17 +37,16 @@ fits = {}
 for start in starts:
     offset = round((start-first)/step)
     target = hp[offset:offset+len(dt)] - baseline
-    stages = []
-    for n in range(1, 5):
-        design = columns[:, :2*n]
+    models = [[]]  # mask zero displays the strain alone
+    for mask in range(1, 1 << len(omega)):
+        modes = [k for k in range(len(omega)) if mask & (1 << k)]
+        indices = [2*k + part for k in modes for part in (0, 1)]
+        design = columns[:, indices]
         coeff, _, rank, _ = np.linalg.lstsq(np.sqrt(weights)[:, None]*design,
-                                              np.sqrt(weights)*target, rcond=None)
-        assert rank == 2*n
-        residual = target - design @ coeff
-        error = np.sqrt((weights @ residual**2)/(weights @ target**2))
-        assert not stages or error <= stages[-1]["error"] + 1e-13
-        stages.append({"coeff": coeff.tolist(), "error": error})
-    fits[start] = stages
+                                             np.sqrt(weights)*target, rcond=None)
+        assert rank == len(indices)
+        models.append(coeff.tolist())
+    fits[start] = models
 data = {"first": first, "baseline": baseline, "step": step, "duration": duration, "starts": starts, "strain": hp.tolist(),
         "omega": [[z.real, z.imag] for z in omega], "fits": fits}
 Path(__file__).with_name("sxs.json").write_text(json.dumps(data, allow_nan=False, separators=(",", ":"))+"\n")
