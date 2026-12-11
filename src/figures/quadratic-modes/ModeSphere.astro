@@ -1,0 +1,90 @@
+---
+import katex from "katex";
+import data from "./sxs.json";
+import {duration, gridLines, mode, path, project, spherePoint, waveX, waveY} from "./riemann.js";
+const tex=(s:string)=>katex.renderToString(s);
+const omega=data.omega[0], grid=gridLines(), origin=project([0,0,-1]);
+const modes=[{n:1,name:"Linear",label:"220"},{n:2,name:"Quadratic",label:String.raw`220\!\times\!220`}];
+const poster=9;
+---
+<figure id="mode-sphere" class="mode-sphere" data-frequency={omega[0]} data-damping={omega[1]}>
+  <div class="spheres">
+    {modes.map(({n,name,label})=>{
+      const point=spherePoint(poster,n,omega);
+      return <div class:list={["panel",{quadratic:n===2}]}>
+        <div class="panel-title"><i aria-hidden="true"/>{name} <span set:html={tex(label)}/></div>
+        <svg viewBox="0 0 200 188" role="img" aria-label={name+" mode, normalized complex amplitude on the Riemann sphere"}>
+          <circle class="globe" cx="100" cy="94" r="84"/>
+          <g class="mesh">{grid.map(d=><path d={d}/>)}</g>
+          <path class="track" d={path(0,duration,360,t=>spherePoint(t,n,omega))}/>
+          <path class="tail" data-tail d={path(poster-3,poster,40,t=>spherePoint(t,n,omega))}/>
+          <circle class="pole" cx={origin[0]} cy={origin[1]} r="2"/><text class="pole-label" x={origin[0]+4} y={origin[1]+11}>0</text>
+          <circle class="dot" data-sphere-dot cx={point[0]} cy={point[1]} r="4"/>
+        </svg>
+      </div>;
+    })}
+  </div>
+  <div class="wave-heading"><span set:html={tex(String.raw`\operatorname{Re} z`)}/><button type="button" hidden data-play>Pause</button></div>
+  <svg class="waveforms" viewBox="0 0 640 147" role="img" aria-label="Real parts of the two normalized modes on a shared time axis">
+    {[-1,0,1].map(a=><g><path class="rule" d={`M42 ${waveY(a)}H614`}/><text x="32" y={waveY(a)+4} text-anchor="end">{a}</text></g>)}
+    {[0,5,10,15,20,25,30].map(t=><text x={waveX(t)} y="138" text-anchor="middle">{t}</text>)}
+    <line data-cursor class="cursor" x1={waveX(poster)} x2={waveX(poster)} y1="14" y2="119"/>
+    {modes.map(({n})=><g class:list={["series",{quadratic:n===2}]}>
+      <path class="signal" d={path(0,duration,420,t=>[waveX(t),waveY(mode(t,n,omega)[0])])}/>
+      <circle data-wave-dot class="dot" cx={waveX(poster)} cy={waveY(mode(poster,n,omega)[0])} r="3.8"/>
+    </g>)}
+  </svg>
+  <div class="xlabel">Time <span set:html={tex(String.raw`t/M_f`)}/></div>
+  <figcaption><slot/></figcaption>
+</figure>
+<script>
+  import {duration, mode, path, spherePoint, waveX, waveY} from "./riemann.js";
+  for(const fig of document.querySelectorAll<HTMLElement>('.mode-sphere')) {
+    const omega=[Number(fig.dataset.frequency),Number(fig.dataset.damping)];
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    const button=fig.querySelector<HTMLButtonElement>('[data-play]')!;
+    const cursor=fig.querySelector('[data-cursor]')!;
+    const tails=fig.querySelectorAll('[data-tail]'), dots=fig.querySelectorAll('[data-sphere-dot]'), waveDots=fig.querySelectorAll('[data-wave-dot]');
+    let running=!motion.matches, visible=false, frame=0, last=0, time=running?0:9;
+    function draw() {
+      const t=Math.min(time,duration), x=String(waveX(t));
+      cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);
+      dots.forEach((dot,i)=>{
+        const n=i+1, [sx,sy]=spherePoint(t,n,omega);
+        dot.setAttribute('cx',String(sx));dot.setAttribute('cy',String(sy));
+        tails[i].setAttribute('d',path(Math.max(0,t-3),t,40,s=>spherePoint(s,n,omega)));
+        waveDots[i].setAttribute('cx',x);waveDots[i].setAttribute('cy',String(waveY(mode(t,n,omega)[0])));
+      });
+    }
+    function tick(now:number) {
+      if(last) time=(time+(now-last)/340)%(duration+3);
+      last=now;draw();frame=requestAnimationFrame(tick);
+    }
+    function sync() {
+      cancelAnimationFrame(frame);last=0;
+      button.textContent=running?'Pause':'Play';
+      button.setAttribute('aria-label',button.textContent+' mode comparison');
+      draw();
+      if(visible&&running&&!document.hidden) frame=requestAnimationFrame(tick);
+    }
+    button.hidden=false;
+    button.addEventListener('click',()=>{running=!running;sync();});
+    motion.addEventListener('change',()=>{running=!motion.matches;sync();});
+    document.addEventListener('visibilitychange',sync);
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(fig);
+  }
+</script>
+<style>
+.mode-sphere {--tone:#236c70;--second:var(--accent-color);--ink:rgb(var(--text-color));--muted:rgb(var(--muted-text-color));color:var(--ink);border-block:1px solid var(--rule);padding:.8rem 0}
+:global(html.dark) .mode-sphere {--tone:#89c9c7}
+.spheres {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.quadratic {--tone:var(--second)}
+.panel svg {display:block;width:100%;max-width:15rem;margin:auto}.panel-title {display:flex;align-items:center;justify-content:center;gap:.35em;flex-wrap:wrap;font:1rem var(--body-font)}
+.panel-title i {width:1.1em;border-top:2px solid var(--tone)}.quadratic .panel-title i {border-top-style:dashed}
+.globe {fill:var(--tone);fill-opacity:.035;stroke:var(--muted);stroke-width:.7}.mesh {stroke:var(--muted);stroke-width:.55;opacity:.38;fill:none}
+.track,.tail,.signal {fill:none;stroke:var(--tone);stroke-linecap:round;stroke-linejoin:round}.track {opacity:.62;stroke-width:1.2}.tail {stroke-width:2.1}
+.dot {fill:var(--tone);stroke:rgb(var(--bg-color));stroke-width:1.25}.pole {fill:var(--muted)}
+text {font:14px KaTeX_Main,serif;fill:var(--muted)}.pole-label {font-size:9px}
+.wave-heading {display:flex;align-items:center;justify-content:space-between;padding:0 .3em}.wave-heading button {font:inherit;color:var(--muted);background:transparent;border:1px solid var(--rule);border-radius:.25em;padding:.05em .55em;cursor:pointer}
+.waveforms {width:100%;display:block}.signal {stroke-width:2.1}.quadratic .signal {stroke-dasharray:5 3}.rule,.cursor {stroke:var(--muted);stroke-width:.65;opacity:.32}.cursor {stroke-dasharray:3 3;opacity:.7}
+.xlabel {text-align:center}.mode-sphere figcaption {margin-top:.6em}@media(max-width:500px){.spheres{gap:.3rem}.panel-title{font-size:.9rem}.waveforms text{font-size:18px}}
+</style>

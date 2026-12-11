@@ -7,11 +7,16 @@ summary: "Testing how accurately and systematically we can recover quadratic qua
 progress: 85
 collaborators: ["Nicola Franchini", "Sophia Yi", "Giada Caneva Santoro", "Emanuele Berti", "Jahed Abedi", "Badri Krishnan"]
 ---
+import ModeSphere from "../figures/quadratic-modes/ModeSphere.astro";
 import ModeFitter from "../figures/quadratic-modes/ModeFitter.astro";
 import Section from "../components/ResearchSection.astro";
 
 <Section id="question" title="Why nonlinearities?">
   Since General Relativity is inherently nonlinear, the right question would be "Why stop at linear perturbations!?". We have seen that the post-merger ringdown waveform of a black hole is well described by linear perturbation theory at late times, whose validity has been verified extensively with numerical relativity simulations. However, to probe earlier times, efforts have been undertaken to systematically investigate and incorporate nonlinear effects. Among the nonlinear multitude of effects, there exists evidence of quadratic modes that are excited during mergers.
+
+  <ModeSphere>
+    Each point on the Riemann sphere represents the complex amplitude $z(t)=h(t)/h(0)$ of one mode. Longitude gives its phase, and both spirals approach the pole marked $0$ as the modes decay. The quadratic self-coupling follows the same spiral at twice the rate, with $z_{220\times220}(t)=z_{220}(2t)$. The traces below show their real parts.
+  </ModeSphere>
 </Section>
 
 <Section id="gw250114" title="Enter GW250114!">

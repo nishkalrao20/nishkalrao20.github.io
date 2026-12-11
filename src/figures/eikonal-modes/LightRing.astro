@@ -7,10 +7,10 @@ const poster = pulses.find(p => p[0].r === photonRadius)![0].t+1;
 const [sx,sy] = screenPoint(atTime(particle,poster));
 ---
 <figure class="light-ring" data-kerr-plunge data-poster={poster}>
-  <svg class="scene" viewBox="0 0 660 337" role="img" aria-labelledby="funnel-title funnel-desc">
+  <svg class="scene" viewBox="0 18 660 310" role="img" aria-labelledby="funnel-title funnel-desc">
     <title id="funnel-title">A particle plunges through the prograde light ring</title>
     <desc id="funnel-desc">In an inclined view of the equatorial plane, a test particle follows a timelike Kerr geodesic with the energy and angular momentum of the innermost stable circular orbit. The dimensionless spin is 0.7. The particle crosses the highlighted light ring and disappears at the horizon. Arrows launched from its path travel outward along selected null geodesics, from both sides of the light ring and from the orbit itself. The shaded band width, wavy arrow shapes and funnel height are schematic.</desc>
-    <defs>{["outer-ray","inner-ray"].map(kind => <marker id={`plunge-${kind}`} viewBox="0 0 10 8" refX="10" refY="4" markerWidth="4" markerHeight="3.2" orient="auto">
+    <defs>{["outer-ray","inner-ray"].map(kind => <marker id={`plunge-${kind}`} viewBox="0 0 10 8" refX="10" refY="4" markerWidth="4.8" markerHeight="3.8" orient="auto">
       <path class={`tip ${kind}`} d="M0 0L10 4L0 8L2 4Z"/>
     </marker>)}</defs>
     {[1,0].map(side => bands.map(([a,b,kind]) => <path class={kind} d={band(a,b,side)}/>))}
@@ -26,7 +26,7 @@ const [sx,sy] = screenPoint(atTime(particle,poster));
     <path class="horizon" d={rim(horizon)}/>
     <circle class="source" data-particle cx={sx} cy={sy} r="5.2"/>
   </svg>
-  <figcaption>The particle plunges through the prograde light ring. The shaded band marks its vicinity. Wavy arrows trace outgoing light rays from successive points on the plunge.</figcaption>
+  <figcaption>The particle plunges through the prograde light ring.</figcaption>
 </figure>
 <script>
   import { atTime, crossing, cycleEnd, particle, pulses } from "./plunge.js";
