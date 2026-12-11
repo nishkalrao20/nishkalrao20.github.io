@@ -4,7 +4,6 @@ import json
 import sys
 from pathlib import Path
 
-import bilby
 import h5py
 import numpy as np
 
@@ -14,26 +13,6 @@ masses = [.5, 1., 2.]
 snrs = [.5, 1.]
 delays = [-100, -50, -30, -20, -10, 10, 20, 30, 50, 100]  # ms, B minus A
 models = ["PE", "PE_ML2", "PE_ML2C", "PE_ML"]
-fs, duration = 2048, 16
-frequency = np.fft.rfftfreq(fs * duration, 1 / fs)
-indices = np.arange(-440, 330)
-detector = bilby.gw.detector.get_empty_interferometer("H1")
-source_keys = "mass_1 mass_2 luminosity_distance a_1 tilt_1 phi_12 a_2 tilt_2 phi_jl theta_jn phase".split()
-
-
-def component(p, offset):
-    waveform = bilby.gw.source.lal_binary_black_hole(
-        frequency, **{k: float(p[k]) for k in source_keys},
-        waveform_approximant=p["approximant"], minimum_frequency=p["f_lower"],
-        reference_frequency=p["f_ref"], maximum_frequency=fs / 2)
-    ra, dec, tc, psi = (float(p[k]) for k in ["ra", "dec", "geocent_time", "psi"])
-    projected = sum(detector.antenna_response(ra, dec, tc, psi, pol) * h
-                    for pol, h in waveform.items())
-    arrival = offset + detector.time_delay_from_geocenter(ra, dec, tc)
-    shifted = projected * np.exp(-2j * np.pi * frequency * arrival)
-    return (fs * 1e21 * np.fft.irfft(shifted)[indices]).round(6).tolist()
-
-
 def histogram(values, bounds):
     counts, _ = np.histogram(values, bins=64, range=bounds)
     assert counts.sum() == len(values) and len(values)
@@ -70,10 +49,9 @@ for mass, snr, delay in itertools.product(masses, snrs, delays):
     assert np.ptp(noise) < 1e-6
     bounds = [float(np.floor(min(min(truth), *(v.min() for v in mass_samples)))),
               float(np.ceil(max(max(truth), *(v.max() for v in mass_samples))))]
-    cases.append(dict(wave=[component(params[0], 0), component(params[1], dt)],
-                      truth=np.round(truth, 5).tolist(), bounds=bounds,
+    cases.append(dict(truth=np.round(truth, 5).tolist(), bounds=bounds,
                       mass=[histogram(v, bounds) for v in mass_samples],
                       logB=np.round((np.array(evidence)-evidence[0])/np.log(10), 6).tolist(), **extra))
-payload = dict(masses=masses, snrs=snrs, delays=delays, fs=fs, first=int(indices[0]), cases=cases)
+payload = dict(masses=masses, snrs=snrs, delays=delays, cases=cases)
 (out / "injections.json").write_text(json.dumps(payload, separators=(",", ":"), allow_nan=False)+"\n")
 print(f"Exported {len(cases)} injection pairs and {len(cases)*len(models)} Bilby results")

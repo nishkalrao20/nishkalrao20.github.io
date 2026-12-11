@@ -34,15 +34,6 @@ export function marginal(index, key) {
   return {paths, ceiling:Number(ceiling.toPrecision(3))};
 }
 
-// The evidence panel compares the overtone and quadratic models on one scale.
-export const evidenceX = t => 37 + 237*t/times.at(-1);
-export const evidenceZero = 45;
-const evidenceModels = [1, 2];
-const magnitude = Math.max(...evidenceModels.flatMap(model => rows[model].map(row => Math.abs(row.logB))));
-export const evidenceTrends = evidenceModels.map(model => {
-  const heights = rows[model].map(row => evidenceZero - 36*row.logB/magnitude);
-  const path = heights.map((y,j) =>
-    (j ? 'L' : 'M') + evidenceX(times[j]).toFixed(2) + ' ' + y.toFixed(2)
-  ).join('');
-  return {model, heights, path};
-});
+// Detector-strain convention of the fixed-coupling run (qqnm/scripts/qqnm/kerrqqnmf.ini).
+export const fixedRatio = 0.01845;
+export const logEvidence = (model, index) => rows[model][index].logB.toFixed(2);

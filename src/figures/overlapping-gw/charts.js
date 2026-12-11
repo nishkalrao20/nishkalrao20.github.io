@@ -1,7 +1,14 @@
 import data from './injections.json';
 
 export const {masses, snrs, delays} = data;
-export const initial = {mass:1, snr:1, delay:6, model:3};
+export function injection(index, model) {
+  return {mass:Math.floor(index/(snrs.length*delays.length)), snr:Math.floor(index/delays.length)%snrs.length,
+    delay:index%delays.length, model};
+}
+export const initialPoint = data.cases.reduce((best,row,i) =>
+  row.logB[3] > data.cases[best].logB[3] ? i : best, 0);
+export const initial = injection(initialPoint,3);
+export const evidenceValues = model => data.cases.map(row => row.logB[model]);
 export const models = ['Unlensed', 'Type II', 'Free Morse phase', 'Point lens'];
 const format = value => Number(value.toPrecision(3)).toString();
 const signed = value => value > 0 ? '+' + value : String(value);
@@ -24,34 +31,6 @@ function axes(width, height, xlim, ylim, xticks, yticks) {
 
 function svg(width,height,label,content) {
   return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${label}">${content}</svg>`;
-}
-
-function trace(x,y,abscissae,values) {
-  return values.map((v,i) => (i ? 'L' : 'M') + x(abscissae[i]).toFixed(2) + ' ' + y(v).toFixed(2)).join('');
-}
-
-const sampleTimes = data.cases[0].wave[0].map((_,i) => 1000*(data.first+i)/data.fs);
-const extremes = data.cases.map(({wave:[a,b]}) => Math.max(...a.map((v,i) => Math.max(Math.abs(v),Math.abs(b[i]),Math.abs(v+b[i])))));
-const strainLimit = Math.ceil(10*Math.max(...extremes))/10;
-
-export function waveform(state) {
-  const [a,b] = caseAt(state).wave;
-  const {x,y,markup} = axes(640,215,[sampleTimes[0],sampleTimes.at(-1)],[-strainLimit,strainLimit],
-    [-200,-150,-100,-50,0,50,100,150],[-strainLimit,0,strainLimit]);
-  const paths = [a,b,a.map((v,i) => v+b[i])].map((values,i) =>
-    `<path class="trace ${['source-a','source-b','total'][i]}" d="${trace(x,y,sampleTimes,values)}"/>`).join('');
-  return svg(640,215,'Simulated Hanford strain from source A, source B, and their sum',markup+paths);
-}
-
-export function evidence(state) {
-  const values = delays.map((_,delay) => caseAt({...state,delay}).logB[state.model]);
-  const lo = Math.min(-1,Math.floor(Math.min(...values))), hi = Math.max(1,Math.ceil(Math.max(...values)));
-  // Keep the equal-evidence tick legible when a large Bayes factor fills the scale.
-  const ticks = [lo,0,hi].filter(v => v===0 || Math.abs(v)/(hi-lo) > .14);
-  const {x,y,markup} = axes(330,140,[-100,100],[lo,hi],[-100,-50,0,50,100],ticks);
-  const dots = values.map((v,i) => `<circle class="selected" cx="${x(delays[i])}" cy="${y(v)}" r="${i===state.delay?4.5:2}"/>`).join('');
-  return svg(330,140,'Log base ten Bayes factor against the unlensed recovery across the simulated delays',
-    markup + `<path class="trace fit" d="${trace(x,y,delays,values)}"/>` + dots);
 }
 
 function histogram(counts, lower, upper) {
