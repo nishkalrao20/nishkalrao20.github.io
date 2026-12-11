@@ -1,7 +1,7 @@
 import data from './event.json';
 
 export const {times, upper, rows} = data;
-export const parameters = ['amp220', 'amp221', 'ratio_quad'];
+export const parameters = ['amp220', 'amp221', 'amp440', 'ratio_quad'];
 export const massX = m => 37 + 237*(m-40)/60;
 export const spinY = a => 156-143*a;
 

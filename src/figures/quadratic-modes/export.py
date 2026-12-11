@@ -25,7 +25,7 @@ first, last = -20, 60
 grid = np.arange(first, last + step/2, step)
 hp = CubicSpline(times, plus * 1e21)(grid)
 omega = [qnm.modes_cache(s=-2, l=l, m=l, n=n)(a=spin)[0]
-         for l, n in [(2, 0), (2, 1)]]
+         for l, n in [(2, 0), (2, 1), (4, 0)]]
 omega.insert(2, 2*omega[0])
 dt = np.arange(0, duration+step/2, step)
 columns = np.column_stack([part for w in omega for part in

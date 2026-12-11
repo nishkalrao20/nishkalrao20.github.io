@@ -4,9 +4,9 @@ import './mode-choice.css';
 import {times, upper, parameters, contour, marginal, massX, spinY, logEvidence, fixedRatio} from './event.js';
 
 const tex = (s:string) => katex.renderToString(s);
-const models = ['220','220+221',String.raw`220+221+(220\!\times\!220)`];
-const names = ['220 only','220 and 221','220, 221 and quadratic self-coupling'];
-const labels = ['A_{220}','A_{221}',String.raw`\mathcal R_{440}`];
+const models = ['220','220+221',String.raw`220+221+(220\!\times\!220)`, '220+221+440'];
+const names = ['220 only','220 and 221','220, 221 and quadratic self-coupling','220, 221 and linear 440'];
+const labels = ['A_{220}','A_{221}','A_{440}',String.raw`\mathcal R_{440}`];
 const index = times.indexOf(6);
 ---
 <figure id="event-posteriors" class="event-pe" data-event-pe>
@@ -15,7 +15,7 @@ const index = times.indexOf(6);
       <label data-model-id={i}>
         <span class="choice"><input class="mode-choice" type="checkbox" role="switch" value={i} checked disabled aria-label={names[i]}/>
         <span set:html={tex(model)}/></span>
-        <small><span set:html={tex(String.raw`\ln\mathcal B^{X}_{220+221}=`)}/> <span data-bf={i}>{logEvidence(i,index)}</span></small>
+        {i!==1 && <small><span set:html={tex(String.raw`\ln\mathcal B^{${model}}_{220+221}=`)}/> <span data-bf={i}>{logEvidence(i,index)}</span></small>}
       </label>
     )}
   </fieldset>
@@ -39,13 +39,13 @@ const index = times.indexOf(6);
           const {paths} = marginal(index,key);
           return <div class="marginal" data-parameter={key}>
             <div class="parameter" set:html={tex(labels[k])}/>
-            <svg viewBox="0 0 270 62" role="img" aria-label={`Marginal posterior density of ${['fundamental amplitude','first overtone amplitude','quadratic amplitude ratio'][k]}`}>
+            <svg viewBox="0 0 270 62" role="img" aria-label={`Marginal posterior density of ${['fundamental amplitude','first overtone amplitude','linear 440 amplitude','quadratic amplitude ratio'][k]}`}>
 
               {[0,.5,1].map(v => <text x={33+222*v} y="59" text-anchor="middle">{upper[key]*v}</text>)}
               {paths.map((path,i) => path && <path data-model-id={i} class="area" data-density d={path}/>)}
-              {key==='ratio_quad' && <g class="prediction" aria-label="Fixed coupling prediction, 0.01845">
+              {key==='ratio_quad' && <g class="prediction" aria-label="NR reference, 0.01845">
                 <line x1={33+222*fixedRatio/upper[key]} x2={33+222*fixedRatio/upper[key]} y1="6" y2="45"/>
-                <text x={38+222*fixedRatio/upper[key]} y="13">Fixed prediction</text>
+                <text x={38+222*fixedRatio/upper[key]} y="13">NR</text>
               </g>}
             </svg>
           </div>;
@@ -103,16 +103,18 @@ const index = times.indexOf(6);
   }
 </script>
 <style>
-.event-pe { --teal:#206d73; --ochre:#8a6a21; --plum:#784c87; border-block:1px solid var(--rule); padding:.65rem 0; }
-:global(html.dark) .event-pe { --teal:#8bcacb; --ochre:#dfc47c; --plum:#d7ace2; }
+.event-pe { --teal:#206d73; --ochre:#8a6a21; --plum:#784c87; --rust:#a34c32; border-block:1px solid var(--rule); padding:.65rem 0; }
+:global(html.dark) .event-pe { --teal:#8bcacb; --ochre:#dfc47c; --plum:#d7ace2; --rust:#f1a48b; }
 [data-model-id="0"] { --tone:var(--teal); }
 [data-model-id="1"] { --tone:var(--ochre); }
 [data-model-id="2"] { --tone:var(--plum); }
+[data-model-id="3"] { --tone:var(--rust); }
 .event-pe [hidden] { display:none; }
-.models { display:flex; flex-wrap:wrap; align-items:center; gap:.15rem 1rem; border:0; padding:0; margin:0; min-width:0; }
+.models { display:grid; grid-template-columns:repeat(2,max-content); align-items:start; gap:.45rem 1.4rem; border:0; padding:0; margin:0; min-width:0; }
+.models { grid-auto-flow:column; grid-template-rows:auto auto; }
 .models label { display:grid; gap:.1rem; cursor:pointer; }
 .choice { display:flex; align-items:center; gap:.35rem; }
-.models small { font-size:.72rem; color:rgb(var(--muted-text-color)); font-variant-numeric:tabular-nums; }
+.models small { min-height:1.5em; font-size:.72rem; color:rgb(var(--muted-text-color)); font-variant-numeric:tabular-nums; }
 .models { margin-bottom:.9rem; }
 .models .mode-choice { --accent-color:var(--tone); }
 .time { display:flex; align-items:center; gap:.65rem; margin:.25rem 0 .5rem; }
@@ -128,6 +130,7 @@ text { font:12px KaTeX_Main,serif; fill:rgb(var(--muted-text-color)); }
 .prediction line { stroke:rgb(var(--muted-text-color)); stroke-dasharray:3 3; }
 .prediction text { font-size:11px; }
 .area { stroke:var(--tone); fill:var(--tone); fill-opacity:.12; stroke-width:1.5; stroke-linejoin:round; }
+@media(max-width:390px) { .models { grid-template-columns:1fr; grid-template-rows:none; grid-auto-flow:row; } }
 @media(max-width:560px) {
   .models { font-size:.87rem; gap:.1rem .6rem; }
   .layout { gap:.25rem; }

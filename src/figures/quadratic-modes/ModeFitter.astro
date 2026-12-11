@@ -4,12 +4,12 @@ import "./mode-choice.css";
 import {comparison, duration, observed, starts, x, y} from "./comparison.js";
 const tex=(s:string)=>katex.renderToString(s);
 const chosen=6;
-const modes=["220","221",String.raw`220\!\times\!220`];
+const modes=["220","221",String.raw`220\!\times\!220`,"440"];
 ---
 <figure id="mode-fit" class="comparison" data-sxs-comparison aria-label="SXS:BBH:3617 plus polarization and selected ringdown fit">
   <div class="keys"><span class="key">SXS strain</span><span class="key fitted">Fit</span>
     <div class="switches" data-switches hidden role="group" aria-label="Modes in the fit">
-      {modes.map((mode,i)=><label class="mode"><input class="mode-choice" type="checkbox" role="switch" data-mode value={1<<i} checked aria-label={["220","221","220 times 220"][i]}/><span set:html={tex(mode)}/></label>)}
+      {modes.map((mode,i)=><label class="mode"><input class="mode-choice" type="checkbox" role="switch" data-mode value={1<<i} checked aria-label={["220","221","220 times 220","linear 440"][i]}/><span set:html={tex(mode)}/></label>)}
     </div>
   </div>
   <div class="plot-area"><span class="axis-title" set:html={tex(String.raw`h_+\;(10^{-21})`)}/>
@@ -27,7 +27,7 @@ const modes=["220","221",String.raw`220\!\times\!220`];
     <g class="ticks" text-anchor="middle">{[-20,-10,0,10,20,30,40,50,60].map(t=><text x={x(t)} y="226">{t}</text>)}</g>
     <path class="strain" data-nr d={observed} clip-path="url(#sxs-nr-clip)"/>
     <path class="previous" data-previous clip-path="url(#sxs-previous-clip)"/>
-    <path class="fit" data-model d={comparison(chosen,7)} clip-path="url(#sxs-fit-clip)"/>
+    <path class="fit" data-model d={comparison(chosen,(1<<modes.length)-1)} clip-path="url(#sxs-fit-clip)"/>
   </svg></div>
   <div class="xlabel">Time from peak <span set:html={tex(String.raw`(t-t_{\rm peak})/t_{M_f}`)}/></div>
   <label class="controls" data-control hidden><span set:html={tex("t_0")}/>
@@ -44,7 +44,7 @@ const modes=["220","221",String.raw`220\!\times\!220`];
     const switches=Array.from(root.querySelectorAll<HTMLInputElement>('[data-mode]'));
     const nr=get<SVGRectElement>('reveal-nr'), current=get<SVGRectElement>('reveal-fit'), previous=get<SVGRectElement>('reveal-previous');
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
-    const sweep=2100, period=sweep+1100, introMasks=[0,1,3,7];
+    const sweep=2100, period=sweep+1100, introMasks=[0,...switches.map((_,i)=>(1<<(i+1))-1)];
     let intro=true, time=0, last:number|null=null, frame=0, visible=false;
     let start=slider.valueAsNumber, mask=-1;
     function finish() { return intro ? (introMasks.length-1)*period+sweep : sweep; }
@@ -58,7 +58,7 @@ const modes=["220","221",String.raw`220\!\times\!220`];
       const progress=Math.min(1,(time-stage*period)/sweep);
       if(intro && mask!==introMasks[stage]) {
         selectFit(introMasks[stage]);
-        switches.forEach(input=>input.checked=Boolean((mask || 1) & Number(input.value)));
+        switches.forEach(input=>input.checked=Boolean(mask & Number(input.value)));
         if(stage<=1) get('previous').setAttribute('d','');
       }
       const tracingStrain=intro && stage===0;

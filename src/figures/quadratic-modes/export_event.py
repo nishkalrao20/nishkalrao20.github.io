@@ -14,18 +14,19 @@ sys.path.insert(0, str(root / "scripts"))
 import nlqnm as nl
 from nlqnm.plots import kde2d, hpd_level
 
-models = ["kerr0", "kerr", "kerrqqnm"]
+models = ["kerr0", "kerr", "kerrqqnm", "kerrl"]
 reference = "kerr"
 data = nl.load_cases(models, nl.Paths(root=str(root)), dirs=("qnm", "qqnm"))
 term = data["kerrqqnm"].model.term("quad")
 assert term.variant == "free" and term.parents == ("2220", "2220") and term.amp_bounds == (0, .06)
-assert [r.model.family for r in data.values()] == ["220", "220+221", "220+221+Q"]
+assert [r.model.family for r in data.values()] == ["220", "220+221", "220+221+Q", "220+221+440"]
 times = sorted(set.intersection(*(set(r.times) for r in data.values())))
 bf = nl.bayes_factors(data, models, reference).set_index(["model", "time"])
 # Use identical bin edges across all models and times for each parameter.
-parameters = ["amp220", "amp221", "ratio_quad"]
+amplitudes = ["amp220", "amp221", "amp440"]
+parameters = [*amplitudes, "ratio_quad"]
 upper = {"ratio_quad": term.amp_bounds[1]}
-for key in parameters[:2]:
+for key in amplitudes:
     maximum = max(case.samples[key].max() for case in data.values() if key in case.samples)
     unit = 10. ** np.floor(np.log10(maximum))
     upper[key] = float(np.ceil(maximum / unit) * unit)
