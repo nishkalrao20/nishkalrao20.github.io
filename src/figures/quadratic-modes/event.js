@@ -34,17 +34,15 @@ export function marginal(index, key) {
   return {paths, ceiling:Number(ceiling.toPrecision(3))};
 }
 
-export const evidenceX = t => 8 + 596*t/times.at(-1);
-
-export function evidenceTrends(active) {
-  const values = rows.filter((_,i) => active[i]).flat().map(row => row.logB);
-  const low = Math.min(-1, ...values);
-  const high = Math.max(1, ...values);
-  const y = value => 76 - 68*(value-low)/(high-low);
-  return {
-    baseline: y(0),
-    curves: rows.map(series => series.map((row,j) =>
-      (j ? 'L' : 'M') + evidenceX(times[j]).toFixed(2) + ' ' + y(row.logB).toFixed(2)
-    ).join(''))
-  };
-}
+// The evidence panel compares the overtone and quadratic models on one scale.
+export const evidenceX = t => 37 + 237*t/times.at(-1);
+export const evidenceZero = 45;
+const evidenceModels = [1, 2];
+const magnitude = Math.max(...evidenceModels.flatMap(model => rows[model].map(row => Math.abs(row.logB))));
+export const evidenceTrends = evidenceModels.map(model => {
+  const heights = rows[model].map(row => evidenceZero - 36*row.logB/magnitude);
+  const path = heights.map((y,j) =>
+    (j ? 'L' : 'M') + evidenceX(times[j]).toFixed(2) + ' ' + y.toFixed(2)
+  ).join('');
+  return {model, heights, path};
+});
