@@ -1,0 +1,134 @@
+---
+import katex from 'katex';
+import {initial, masses, snrs, delays, models, delayLabel, waveform, evidence, posteriors} from './charts.js';
+interface Props { kind: 'wave' | 'pe' }
+const {kind} = Astro.props;
+const tex = (source:string) => katex.renderToString(source);
+const posterior = kind==='pe' ? posteriors(initial) : null;
+const marginalPanels = [
+  {key:'morse', label:'n_j'},
+  {key:'lensMass', label:String.raw`\log_{10}(M_{\rm L}^z/M_\odot)`},
+  {key:'impact', label:'y'}
+] as const;
+---
+<figure class="overlap" data-overlap={kind}>
+  <div class="choices" role="group" aria-label="Simulated binary pair">
+    <label><span set:html={tex(String.raw`\mathcal M_{\rm B}/\mathcal M_{\rm A}`)}/>
+      <select disabled data-control="mass" aria-label="Injected chirp mass ratio">
+        {masses.map((v,i)=><option value={i} selected={i===initial.mass}>{v}</option>)}
+      </select>
+    </label>
+    <label><span set:html={tex(String.raw`\rho_{\rm B}/\rho_{\rm A}`)}/>
+      <select disabled data-control="snr" aria-label="Target network SNR ratio">
+        {snrs.map((v,i)=><option value={i} selected={i===initial.snr}>{v}</option>)}
+      </select>
+    </label>
+    {kind==='pe' && <label>Recovery
+      <select disabled data-control="model" aria-label="Lensing recovery model">
+        {models.slice(1).map((v,i)=><option value={i+1} selected={i+1===initial.model}>{v}</option>)}
+      </select>
+    </label>}
+  </div>
+  {kind==='wave' ? <>
+    <div class="chart-head"><span set:html={tex(String.raw`h_{\rm H1}\;(10^{-21})`)}/>
+      <div class="keys"><span class="key a">Source A</span><span class="key b">Source B</span><span class="key sum">Sum</span></div>
+    </div>
+    <div data-chart="wave" set:html={waveform(initial)}/>
+    <div class="axis">Time from A’s geocentric coalescence (ms)</div>
+  </> : posterior && <>
+    <div class="pe-grid">
+      <div>
+        <div class="chart-head"><span set:html={tex(String.raw`\log_{10}\mathcal B^{\rm L}_{\rm U}`)}/><output data-bayes>{posterior.logB}</output></div>
+        <div data-chart="evidence" set:html={evidence(initial)}/>
+        <div class="axis">Coalescence-time offset (ms)</div>
+      </div>
+      <div>
+        <div class="keys"><span class="key ref">Unlensed</span><span class="key lens" data-model-name>{models[initial.model]}</span></div>
+        <div data-chart="mass" set:html={posterior.mass}/>
+        <div class="axis">Chirp mass <span set:html={tex(String.raw`(M_\odot)`)}/></div>
+      </div>
+      {marginalPanels.map(({key,label})=><div data-marginal={key} hidden={!posterior[key]}>
+        <div data-chart={key} set:html={posterior[key]}/>
+        <div class="axis" set:html={tex(label)}/>
+      </div>)}
+    </div>
+  </>}
+  <label class="delay">
+    <span set:html={tex(String.raw`\Delta t_{\rm c}`)}/>
+    <input type="range" data-control="delay" aria-label="B coalescence time minus A coalescence time"
+      min="0" max={delays.length-1} value={initial.delay} step="1" aria-valuetext={delayLabel(initial.delay)} disabled/>
+    <output data-delay>{delayLabel(initial.delay)}</output>
+  </label>
+  <figcaption><slot/></figcaption>
+</figure>
+<script>
+  import {initial, models, delayLabel, waveform, evidence, posteriors} from './charts.js';
+  const state = {...initial};
+  const figures = [...document.querySelectorAll<HTMLElement>('figure[data-overlap]')];
+  function render() {
+    for (const figure of figures) {
+      for (const control of figure.querySelectorAll<HTMLInputElement|HTMLSelectElement>('[data-control]')) {
+        const key = control.dataset.control as keyof typeof state;
+        control.value = String(state[key]);
+        if (key==='delay') control.setAttribute('aria-valuetext',delayLabel(state.delay));
+      }
+      figure.querySelector('output[data-delay]')!.textContent = delayLabel(state.delay);
+      const draw = (name:string,chart:string) => {figure.querySelector(`[data-chart="${name}"]`)!.innerHTML = chart;};
+      if (figure.dataset.overlap==='wave') {
+        draw('wave',waveform(state));
+      } else {
+        const charts = posteriors(state);
+        draw('evidence',evidence(state));
+        draw('mass',charts.mass);
+        for (const panel of figure.querySelectorAll<HTMLElement>('[data-marginal]')) {
+          const key = panel.dataset.marginal as 'morse'|'lensMass'|'impact';
+          panel.hidden = !charts[key];
+          draw(key,charts[key]);
+        }
+        figure.querySelector('[data-model-name]')!.textContent = models[state.model];
+        figure.querySelector('[data-bayes]')!.textContent = charts.logB;
+      }
+    }
+  }
+  for (const figure of figures) {
+    for (const control of figure.querySelectorAll<HTMLInputElement|HTMLSelectElement>('[data-control]')) {
+      control.disabled = false;
+      control.addEventListener(control.tagName==='SELECT'?'change':'input', () => {
+        state[control.dataset.control as keyof typeof state] = Number(control.value);
+        render();
+      });
+    }
+  }
+  if (figures.length) render();
+</script>
+<style>
+.overlap { --a:#216871; --b:#925321; --lens:#765084; --ink:rgb(var(--text-color)); border-block:1px solid var(--rule); padding:.7rem 0; }
+:global(html.dark) .overlap { --a:#8dcdd1; --b:#edb583; --lens:#d8ade3; }
+.choices,.choices label,.delay,.keys,.chart-head,.key { display:flex; align-items:center; }
+.choices,.keys { flex-wrap:wrap; }
+.choices { gap:.35rem 1.2rem; margin-bottom:.75rem; font-size:.96rem; }
+.choices label,.delay { gap:.45rem; }
+select { font:inherit; color:var(--ink); background:rgb(var(--bg-color)); border:1px solid var(--rule); border-radius:.28rem; padding:.18rem .25rem; }
+.chart-head { justify-content:space-between; gap:.5rem; }
+.chart-head,.axis { font-size:.95rem; }
+.chart-head output,.delay output { font-variant-numeric:tabular-nums; }
+.chart-head output { color:var(--lens); }
+.keys { gap:.15rem .8rem; line-height:1.45; }.key { gap:.3rem; font-size:.9rem; }
+.key::before { content:''; width:1rem; border-top:2px solid var(--series); }
+.a,.ref { --series:var(--a); }.b { --series:var(--b); }.sum { --series:var(--ink); }.lens { --series:var(--lens); }
+.axis { text-align:center; color:rgb(var(--muted-text-color)); }.delay { margin:.65rem 0 .35rem; }.delay input { flex:1; min-width:0; accent-color:var(--accent-color); }.delay output { min-width:4.3rem; text-align:right; }
+.pe-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem .9rem; }.pe-grid [hidden] { display:none; }
+.overlap :global(svg) { display:block; width:100%; height:auto; overflow:visible; }
+.overlap :global(svg text) { fill:rgb(var(--muted-text-color)); font:12px KaTeX_Main,serif; }
+.overlap :global(.gridline) { fill:none; stroke:var(--rule); }
+.overlap :global(.trace) { fill:none; stroke-width:1.6; stroke-linejoin:round; stroke-linecap:round; }
+.overlap :global(.source-a) { stroke:var(--a); }.overlap :global(.source-b) { stroke:var(--b); }.overlap :global(.total) { stroke:var(--ink); stroke-width:2; }
+.overlap :global(.fit) { stroke:var(--lens); }.overlap :global(.selected) { fill:var(--lens); }
+.overlap :global(.density) { stroke-width:1.6; fill-opacity:.14; stroke-linejoin:round; }.overlap :global(.density.fit) { fill:var(--lens); }.overlap :global(.reference) { stroke:var(--a); fill:var(--a); }
+.overlap :global(.truth) { stroke:var(--ink); stroke-width:1; stroke-dasharray:3 3; }
+@media(max-width:540px) {
+  .choices { gap:.4rem .8rem; }.chart-head { flex-wrap:wrap; }
+  .pe-grid { grid-template-columns:1fr; }.pe-grid>div { width:100%; max-width:24rem; margin:auto; }
+  [data-overlap="wave"] :global(svg text) { font-size:18px; }
+}
+</style>

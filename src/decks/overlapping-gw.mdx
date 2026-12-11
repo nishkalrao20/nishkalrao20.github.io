@@ -8,14 +8,39 @@ progress: null
 publications: ["2510.17787"]
 collaborators: ["Anuj Mishra", "Apratim Ganguly", "Anupreeta More"]
 ---
+import OverlapFigure from "../figures/overlapping-gw/OverlapFigure.astro";
 import Section from "../components/ResearchSection.astro";
 
 <Section id="question" title="When can two mergers look like one lensed signal?">
-  At IUCAA I studied what happens when two independent chirps overlap in detector data. Interference can make a single-source interpretation misleading.
+  A detector measures the sum of all the gravitational waves passing through it. When two binary black holes merge within a fraction of a second, their chirps can reinforce or cancel each other as their phases drift apart. At IUCAA, we asked whether fitting that sum with a single binary could lead us to infer a gravitational lens.
+
+  <OverlapFigure kind="wave">
+    Hanford strain from two simulated binaries and their sum. A positive offset places B’s geocentric coalescence after A’s.
+  </OverlapFigure>
+
+  <details>
+    <summary>Waveforms and injection settings</summary>
+
+    The two figures share the same injection controls. They select the detector-frame chirp-mass ratio $\mathcal M_{\rm B}/\mathcal M_{\rm A}$, the target network signal-to-noise ratio $\rho_{\rm B}/\rho_{\rm A}$, and the geocentric time offset $\Delta t_{\rm c}=t_{\rm c}^{\rm B}-t_{\rm c}^{\rm A}$. For this illustration we regenerate both IMRPhenomXPHM waveforms from the saved binary parameters, project each onto Hanford using its own sky position and polarization, and add the strains on a common clock. The traces use a shared strain scale across all settings.
+  </details>
 </Section>
 
-<Section id="approach" title="Testing competing interpretations">
-  We injected overlapping signals and compared recovery under unlensed and lensed waveform hypotheses. The work considers both a Type-II lensing image and microlensing by an isolated lens.
+<Section id="inference" title="What would a single-source analysis infer?">
+  We fit each unlensed pair with an unlensed binary and three lensing prescriptions. A Type-II image shifts the positive-frequency phase by $-\pi/2$. Allowing the Morse index $n_j$ to vary tests whether the data select that phase. A point-mass lens changes both amplitude and phase with frequency and can reproduce interference between the two chirps.
 
-  [Read more](https://arxiv.org/abs/2510.17787)
+  <OverlapFigure kind="pe">
+    Each point compares a lensing recovery with the unlensed recovery of the same injection. Vertical dashed lines mark the injected chirp masses.
+  </OverlapFigure>
+
+  <details>
+    <summary>Reading the posteriors and evidences</summary>
+
+    The curves use the saved Hanford–Livingston–Virgo Bilby results for the sixty labeled injections. The slider visits the ten simulated delays. Each histogram is a unit-area marginal posterior. The point-lens parameters are redshifted lens mass $M_{\rm L}^z$ and impact parameter $y$ in Einstein-radius units. The evidence comparison is $\log_{10}\mathcal B^{\rm L}_{\rm U}=(\ln Z_{\rm L}-\ln Z_{\rm U})/\ln 10$, where $Z$ is the evidence for a single-source model.
+
+    Results and waveform parameters are adapted from the [project repository](https://github.com/nishkalrao20/git_overlap) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+  </details>
+</Section>
+
+<Section id="interpretation" title="How can overlap imitate microlensing?">
+  At equal chirp masses and equal target loudness, select the point lens and move from $+20$ to $+100\,\mathrm{ms}$. The evidence for microlensing rises even though both injected binaries are unlensed. A point lens can fit part of the separation between independent chirps as a delay between images of one source. Our [paper](https://arxiv.org/abs/2510.17787) also tests this interpretation with a larger population using fitting factors.
 </Section>
