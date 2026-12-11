@@ -12,35 +12,32 @@ import OverlapFigure from "../figures/overlapping-gw/OverlapFigure.astro";
 import Section from "../components/ResearchSection.astro";
 
 <Section id="question" title="When can two mergers look like one lensed signal?">
-  A detector measures the sum of all the gravitational waves passing through it. When two binary black holes merge within a fraction of a second, their chirps can reinforce or cancel each other as their phases drift apart. At IUCAA, we asked whether fitting that sum with a single binary could lead us to infer a gravitational lens.
+  As detectors grow more sensitive and surveys become deeper and longer, new challenges appear alongside new opportunities. **Overlapping signals** pose one such challenge. When two or more gravitational-wave signals overlap in time and frequency, a detector records their combined strain.
 
   <OverlapFigure kind="wave">
-    Strain from two individual binaries and their overlapping counterpart.
+    Hanford strain from each simulated binary and their sum.
   </OverlapFigure>
 
   <details>
     <summary>Waveforms and injection settings</summary>
 
-    The waveform controls vary the detector-frame chirp-mass ratio $\mathcal M_{\rm B}/\mathcal M_{\rm A}$, the network signal-to-noise ratio $\rho_{\rm B}/\rho_{\rm A}$, and the geocentric coalescence-time offset $\Delta t_{\rm c}=t_{\rm c}^{\rm B}-t_{\rm c}^{\rm A}$. We evaluate IMRPhenomXPHM separately at every selectable mass ratio, holding each binary’s dimensionless spins and orientation fixed. We set $\rho_{\rm A}=30$ using the study’s O4 Hanford–Livingston–Virgo noise curves. The plot shows Hanford strain with the detector response fixed at A’s coalescence epoch. Changing the loudness rescales B’s strain. Changing the delay shifts it on the $0.25\,\mathrm{ms}$ sample grid before the two signals are added.
+    Vary the detector-frame chirp-mass ratio $\mathcal{M}_{\rm B}/\mathcal{M}_{\rm A}$, the network signal-to-noise ratio $\rho_{\rm B}/\rho_{\rm A}$, and the geocentric coalescence-time offset $\Delta t_{\rm c} = t_{\rm c}^{\rm B} - t_{\rm c}^{\rm A}$ using the IMRPhenomXPHM approximant.
   </details>
 </Section>
 
-<Section id="inference" title="What would a single-source analysis infer?">
-  We fit each unlensed pair with an unlensed binary and three lensing prescriptions. A Type-II image shifts the positive-frequency phase by $-\pi/2$. Allowing the Morse index $n_j$ to vary tests whether the data select that phase. A point-mass lens changes both amplitude and phase with frequency and can reproduce interference between the two chirps.
+<Section id="inference" title="Inference Problems!">
+  Overlap can bias our conclusions if not addressed properly. Studies have shown that when one signal is recovered while ignoring a coincident or nearby signal, it can lead to distorted parameter estimates, decreased detection efficiency, and misleading credible intervals.
 
-  <OverlapFigure kind="pe">
-    Drag to rotate the grid and select an injection to see its recovered parameters. Color gives the log Bayes factor against the unlensed recovery, and dashed lines mark the injected chirp masses.
-  </OverlapFigure>
+  To tackle this issue, researchers are developing higher-dimensional joint-inference techniques that aim to model multiple overlapping sources simultaneously. They are also implementing practical strategies such as global-fit approaches, targeted subtraction of strong transients, and new search pipelines and machine-learning tools designed for dense populations of signals. As event rates rise, these methods will help distinguish individual sources in crowded data.
+
+  We compare each lensing recovery with an unlensed single-binary fit to the same pair. The strong-lensing model varies the Morse phase through the index $n_j$. The microlensing model uses a point-mass lens whose frequency-dependent amplification and phase can reproduce interference between the two chirps. The point-lens parameters are redshifted lens mass $M_{\rm L}^z$ and impact parameter $y$ in Einstein-radius units.
+
+  The evidence comparison is $\log_{10}\mathcal B^{\rm L}_{\rm U} = (\ln Z_{\rm L} - \ln Z_{\rm U})/\ln 10$, where $Z_{\rm L}$ and $Z_{\rm U}$ are the evidences for the selected lensing model and the unlensed model, respectively.
+
+  <OverlapFigure kind="pe"/>
 
   <details>
-    <summary>Reading the posteriors and evidences</summary>
-
-    The sixty points show the saved Hanford–Livingston–Virgo Bilby analyses. The selected point and its posteriors refer to the same injection and recovery model. Each histogram is a unit-area marginal posterior. The point-lens parameters are redshifted lens mass $M_{\rm L}^z$ and impact parameter $y$ in Einstein-radius units. The evidence comparison is $\log_{10}\mathcal B^{\rm L}_{\rm U}=(\ln Z_{\rm L}-\ln Z_{\rm U})/\ln 10$, where $Z$ is the evidence for a single-source model.
-
-    Results and waveform parameters are adapted from the [project repository](https://github.com/nishkalrao20/git_overlap) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+    <summary>Results</summary>
+    Results and waveform parameters are adapted from the [project repository](https://github.com/nishkalrao20/git_overlap) under [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/).
   </details>
-</Section>
-
-<Section id="interpretation" title="How can overlap imitate microlensing?">
-  At equal chirp masses and equal target loudness, compare the point-lens recoveries at $+20$ and $+100\,\mathrm{ms}$. The evidence for microlensing rises even though both injected binaries are unlensed. A point lens can fit part of the separation between independent chirps as a delay between images of one source. Our [paper](https://arxiv.org/abs/2510.17787) also tests this interpretation with a larger population using fitting factors.
 </Section>

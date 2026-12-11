@@ -1,6 +1,6 @@
 ---
 import katex from 'katex';
-import {initial, initialPoint, models, posteriors} from './charts.js';
+import {initial, initialPoint, recoveries, posteriors} from './charts.js';
 import {evidence, colorPosition, colorStops} from './evidence.js';
 import {initialWave, waveform, arrivalX} from './waveform.js';
 import bankUrl from './strains.bin?url';
@@ -48,7 +48,7 @@ const controls = [
   </> : <>
     <div class="choices"><label>Recovery
       <select disabled data-model aria-label="Lensing recovery model">
-        {models.slice(1).map((name,i)=><option value={i+1} selected={i+1===initial.model}>{name}</option>)}
+        {recoveries.map(({index,name})=><option value={index} selected={index===initial.model}>{name}</option>)}
       </select></label></div>
     <div class="pe-grid">
       <div>
@@ -69,17 +69,17 @@ const controls = [
         </div>
       </div>
       <div class="results">
-        <div class="keys"><span class="key ref">Unlensed</span><span class="key lens" data-model-name>{models[initial.model]}</span></div>
+        <div class="keys"><span class="key ref">Unlensed</span><span class="key lens" data-model-name>{recoveries.find(r=>r.index===initial.model)!.name}</span></div>
         {panels.map(([key,label])=><div data-marginal={key} hidden={!charts[key]}>
           <div data-chart={key} set:html={charts[key]}/><div class="axis" set:html={tex(label)}/>
         </div>)}
       </div>
     </div>
   </>}
-  <figcaption><slot/></figcaption>
+  {Astro.slots.has('default') && <figcaption><slot/></figcaption>}
 </figure>
 <script>
-  import {initial, initialPoint, injection, models, posteriors} from './charts.js';
+  import {initialPoint, injection, posteriors} from './charts.js';
   import {initialWave, waveform, arrivalX} from './waveform.js';
   import {evidence, colorPosition, initialView} from './evidence.js';
   import grid from './strain-grid.json';
@@ -171,7 +171,7 @@ const controls = [
       const charts = posteriors(state);
       drawMap();
       fig.querySelector<HTMLElement>('[data-color-marker]')!.style.left = colorPosition(charts.logB)+'%';
-      fig.querySelector('[data-model-name]')!.textContent = models[state.model];
+      fig.querySelector('[data-model-name]')!.textContent = select.selectedOptions[0].text;
       for (const panel of fig.querySelectorAll<HTMLElement>('[data-marginal]')) {
         const key = panel.dataset.marginal as 'mass'|'morse'|'lensMass'|'impact';
         panel.hidden = !charts[key];

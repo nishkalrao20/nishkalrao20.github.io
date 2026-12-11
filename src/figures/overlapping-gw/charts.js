@@ -9,7 +9,11 @@ export const initialPoint = data.cases.reduce((best,row,i) =>
   row.logB[3] > data.cases[best].logB[3] ? i : best, 0);
 export const initial = injection(initialPoint,3);
 export const evidenceValues = model => data.cases.map(row => row.logB[model]);
-export const models = ['Unlensed', 'Type II', 'Free Morse phase', 'Point lens'];
+// Keys are column indices in the archived evidence and chirp-mass arrays.
+export const recoveries = [
+  {index:2, name:'Strong Lensing'},
+  {index:3, name:'Microlensing'}
+];
 const format = value => Number(value.toPrecision(3)).toString();
 const signed = value => value > 0 ? '+' + value : String(value);
 export const delayLabel = index => signed(delays[index]) + ' ms';
