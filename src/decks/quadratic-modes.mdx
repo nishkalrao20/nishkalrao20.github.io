@@ -7,6 +7,7 @@ summary: "Testing how accurately and systematically we can recover quadratic qua
 progress: 85
 collaborators: ["Nicola Franchini", "Sophia Yi", "Giada Caneva Santoro", "Emanuele Berti", "Jahed Abedi", "Badri Krishnan"]
 ---
+import EventPosterior from "../figures/quadratic-modes/EventPosterior.astro";
 import ModeSphere from "../figures/quadratic-modes/ModeSphere.astro";
 import ModeFitter from "../figures/quadratic-modes/ModeFitter.astro";
 import Section from "../components/ResearchSection.astro";
@@ -15,12 +16,21 @@ import Section from "../components/ResearchSection.astro";
   Since General Relativity is inherently nonlinear, the right question would be "Why stop at linear perturbations!?". We have seen that the post-merger ringdown waveform of a black hole is well described by linear perturbation theory at late times, whose validity has been verified extensively with numerical relativity simulations. However, to probe earlier times, efforts have been undertaken to systematically investigate and incorporate nonlinear effects. Among the nonlinear multitude of effects, there exists evidence of quadratic modes that are excited during mergers.
 
   <ModeSphere>
-    Each point on the Riemann sphere represents the complex amplitude $z(t)=h(t)/h(0)$ of one mode. Longitude gives its phase, and both spirals approach the pole marked $0$ as the modes decay. The quadratic self-coupling follows the same spiral at twice the rate, with $z_{220\times220}(t)=z_{220}(2t)$. The traces below show their real parts.
+    The scalar harmonics $Y_{22}$ and $Y_{44}$ illustrate the angular patterns at fixed display scale, while the traces show their normalized, damped waveforms.
   </ModeSphere>
 </Section>
 
 <Section id="gw250114" title="Enter GW250114!">
   GW250114 is the exceptionally loud gravitational wave event to date observed, with a network matched-filter signal-to-noise ratio of $\sim80$. Previous analyses based on quasinormal mode superpositions have suggested evidence for the simultaneous presence of the fundamental and the first overtone of the $\ell = m = 2$ mode in this event. This event provides the most stringent single-event test of GR to date. Recent studies have investigated the evidence for a nonlinear signature in the event. We aim to provide a complementary systematic analysis that we hope will clarify the physical significance of the above findings.
+</Section>
+
+<Section id="event-posteriors" title="What does GW250114 constrain?">
+  <EventPosterior/>
+  <details>
+    <summary>GW250114 inference settings</summary>
+
+    These Hanford–Livingston ringdown runs measure the detector-frame remnant mass $M_f$ and dimensionless spin $a_f$. The slider selects an analyzed start time relative to the run’s reference epoch, in units of $t_{M_f}=G(68.409\,M_\odot)/c^3$. Values are posterior medians with equal-tailed $90\%$ intervals. The quadratic model samples $\mathcal R_{440}=|A_{220\times220}|/|A_{220}|^2$ uniformly on $[0,0.06]$ in the runs’ amplitude convention. At each start time we average the evidences of four seeds per model and combine their posteriors with evidence weights. The uncertainty on $\ln\mathcal B$ is the propagated nested-sampling error.
+  </details>
 </Section>
 
 <Section id="mode-fit" title="How does each mode change the fit?">

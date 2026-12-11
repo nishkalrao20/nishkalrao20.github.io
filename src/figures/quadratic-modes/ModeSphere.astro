@@ -1,90 +1,81 @@
 ---
 import katex from "katex";
 import data from "./sxs.json";
-import {duration, gridLines, mode, path, project, spherePoint, waveX, waveY} from "./riemann.js";
+import {lobes,signal,strain,surface,waveX,waveY} from "./harmonics.js";
 const tex=(s:string)=>katex.renderToString(s);
-const omega=data.omega[0], grid=gridLines(), origin=project([0,0,-1]);
-const modes=[{n:1,name:"Linear",label:"220"},{n:2,name:"Quadratic",label:String.raw`220\!\times\!220`}];
-const poster=9;
+const omega=data.omega[0], poster=3;
+const labels=["220",String.raw`220\!\times\!220`];
 ---
 <figure id="mode-sphere" class="mode-sphere" data-frequency={omega[0]} data-damping={omega[1]}>
-  <div class="spheres">
-    {modes.map(({n,name,label})=>{
-      const point=spherePoint(poster,n,omega);
-      return <div class:list={["panel",{quadratic:n===2}]}>
-        <div class="panel-title"><i aria-hidden="true"/>{name} <span set:html={tex(label)}/></div>
-        <svg viewBox="0 0 200 188" role="img" aria-label={name+" mode, normalized complex amplitude on the Riemann sphere"}>
-          <circle class="globe" cx="100" cy="94" r="84"/>
-          <g class="mesh">{grid.map(d=><path d={d}/>)}</g>
-          <path class="track" d={path(0,duration,360,t=>spherePoint(t,n,omega))}/>
-          <path class="tail" data-tail d={path(poster-3,poster,40,t=>spherePoint(t,n,omega))}/>
-          <circle class="pole" cx={origin[0]} cy={origin[1]} r="2"/><text class="pole-label" x={origin[0]+4} y={origin[1]+11}>0</text>
-          <circle class="dot" data-sphere-dot cx={point[0]} cy={point[1]} r="4"/>
-        </svg>
-      </div>;
-    })}
-  </div>
-  <div class="wave-heading"><span set:html={tex(String.raw`\operatorname{Re} z`)}/><button type="button" hidden data-play>Pause</button></div>
-  <svg class="waveforms" viewBox="0 0 640 147" role="img" aria-label="Real parts of the two normalized modes on a shared time axis">
-    {[-1,0,1].map(a=><g><path class="rule" d={`M42 ${waveY(a)}H614`}/><text x="32" y={waveY(a)+4} text-anchor="end">{a}</text></g>)}
-    {[0,5,10,15,20,25,30].map(t=><text x={waveX(t)} y="138" text-anchor="middle">{t}</text>)}
-    <line data-cursor class="cursor" x1={waveX(poster)} x2={waveX(poster)} y1="14" y2="119"/>
-    {modes.map(({n})=><g class:list={["series",{quadratic:n===2}]}>
-      <path class="signal" d={path(0,duration,420,t=>[waveX(t),waveY(mode(t,n,omega)[0])])}/>
-      <circle data-wave-dot class="dot" cx={waveX(poster)} cy={waveY(mode(poster,n,omega)[0])} r="3.8"/>
+  <div class="panels">{labels.map((label,i)=><div class:list={["panel",{quadratic:i===1}]}>
+    <div class="panel-title"><i/>{i?"Quadratic":"Linear"} <span set:html={tex(label)}/></div>
+    <div class="surface" role="img" aria-label={`Oscillating scalar spherical harmonic with l and m equal to ${2*(i+1)}, independently scaled`}>
+      <svg viewBox="0 0 200 144" aria-hidden="true">{surface(lobes(2*(i+1)),omega[0]*poster/2).map(({points,positive,shade})=>
+        <polygon points={points.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' ')} style={`--mix:${Math.round(100*shade)}%`} class={positive?'positive':'negative'}/>)}</svg>
+      <canvas width="400" height="288" hidden></canvas>
+    </div>
+  </div>)}</div>
+  <div class="wave-heading" set:html={tex(String.raw`\operatorname{Re} h(t)`)}/>
+  <svg class="waveforms" viewBox="0 0 640 88" role="img" aria-label="Normalized real strain at the equator and zero azimuth, on a shared time scale">
+    <path class="rule" d="M9 44H631"/>
+    <line data-cursor class="cursor" x1={waveX(poster)} x2={waveX(poster)} y1="8" y2="80"/>
+    {[1,2].map(n=><g class:list={["series",{quadratic:n===2}]}>
+      <path class="signal" d={signal(n,omega)}/>
+      <circle data-wave-dot class="dot" cx={waveX(poster)} cy={waveY(strain(poster,n,omega))} r="3.4"/>
     </g>)}
   </svg>
-  <div class="xlabel">Time <span set:html={tex(String.raw`t/M_f`)}/></div>
   <figcaption><slot/></figcaption>
 </figure>
 <script>
-  import {duration, mode, path, spherePoint, waveX, waveY} from "./riemann.js";
+  import {duration,lobes,strain,surface,waveX,waveY} from "./harmonics.js";
   for(const fig of document.querySelectorAll<HTMLElement>('.mode-sphere')) {
     const omega=[Number(fig.dataset.frequency),Number(fig.dataset.damping)];
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
-    const button=fig.querySelector<HTMLButtonElement>('[data-play]')!;
-    const cursor=fig.querySelector('[data-cursor]')!;
-    const tails=fig.querySelectorAll('[data-tail]'), dots=fig.querySelectorAll('[data-sphere-dot]'), waveDots=fig.querySelectorAll('[data-wave-dot]');
-    let running=!motion.matches, visible=false, frame=0, last=0, time=running?0:9;
-    function draw() {
-      const t=Math.min(time,duration), x=String(waveX(t));
-      cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);
-      dots.forEach((dot,i)=>{
-        const n=i+1, [sx,sy]=spherePoint(t,n,omega);
-        dot.setAttribute('cx',String(sx));dot.setAttribute('cy',String(sy));
-        tails[i].setAttribute('d',path(Math.max(0,t-3),t,40,s=>spherePoint(s,n,omega)));
-        waveDots[i].setAttribute('cx',x);waveDots[i].setAttribute('cy',String(waveY(mode(t,n,omega)[0])));
+    const cursor=fig.querySelector('[data-cursor]')!, dots=fig.querySelectorAll('[data-wave-dot]');
+    const canvases=Array.from(fig.querySelectorAll('canvas'));
+    const meshes=[lobes(2),lobes(4)];
+    const contexts=canvases.map(canvas=>canvas.getContext('2d'));
+    if(contexts.some(ctx=>!ctx)) continue;
+    canvases.forEach(canvas=>{canvas.hidden=false;canvas.previousElementSibling!.setAttribute('hidden','');});
+    let visible=false,frame=0,last=0,elapsed=0;
+    function draw(t:number) {
+      const x=String(waveX(t));cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);
+      contexts.forEach((ctx,i)=>{
+        if(!ctx) return;
+        const style=getComputedStyle(canvases[i]),tone=style.color;
+        // CSS resolves both theme colours on the element.
+        const paper=`rgb(${style.getPropertyValue("--bg-color")})`;
+        ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,200,144);
+        for(const face of surface(meshes[i],omega[0]*t/2)) {
+          ctx.beginPath();face.points.forEach(([px,py],k)=>{if(k) ctx.lineTo(px,py);else ctx.moveTo(px,py);});ctx.closePath();
+          ctx.fillStyle=paper;ctx.fill();
+          ctx.fillStyle=tone;ctx.strokeStyle=tone;ctx.lineWidth=.45;
+          ctx.globalAlpha=Math.min(1,Math.max(.12,face.shade*(face.positive?1.2:.55)));
+          ctx.fill();ctx.stroke();ctx.globalAlpha=1;
+        }
+        dots[i].setAttribute('cx',x);dots[i].setAttribute('cy',String(waveY(strain(t,i+1,omega))));
       });
     }
     function tick(now:number) {
-      if(last) time=(time+(now-last)/340)%(duration+3);
-      last=now;draw();frame=requestAnimationFrame(tick);
+      if(!last) last=now;
+      if(now-last>=40){elapsed=(elapsed+Math.min(120,now-last)/310)%(duration+1.5);last=now;draw(Math.min(duration,elapsed));}
+      frame=requestAnimationFrame(tick);
     }
     function sync() {
       cancelAnimationFrame(frame);last=0;
-      button.textContent=running?'Pause':'Play';
-      button.setAttribute('aria-label',button.textContent+' mode comparison');
-      draw();
-      if(visible&&running&&!document.hidden) frame=requestAnimationFrame(tick);
+      draw(motion.matches?3:Math.min(duration,elapsed));
+      if(visible&&!document.hidden&&!motion.matches)frame=requestAnimationFrame(tick);
     }
-    button.hidden=false;
-    button.addEventListener('click',()=>{running=!running;sync();});
-    motion.addEventListener('change',()=>{running=!motion.matches;sync();});
-    document.addEventListener('visibilitychange',sync);
     new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(fig);
+    new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+    motion.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
   }
 </script>
 <style>
-.mode-sphere {--tone:#236c70;--second:var(--accent-color);--ink:rgb(var(--text-color));--muted:rgb(var(--muted-text-color));color:var(--ink);border-block:1px solid var(--rule);padding:.8rem 0}
-:global(html.dark) .mode-sphere {--tone:#89c9c7}
-.spheres {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.quadratic {--tone:var(--second)}
-.panel svg {display:block;width:100%;max-width:15rem;margin:auto}.panel-title {display:flex;align-items:center;justify-content:center;gap:.35em;flex-wrap:wrap;font:1rem var(--body-font)}
-.panel-title i {width:1.1em;border-top:2px solid var(--tone)}.quadratic .panel-title i {border-top-style:dashed}
-.globe {fill:var(--tone);fill-opacity:.035;stroke:var(--muted);stroke-width:.7}.mesh {stroke:var(--muted);stroke-width:.55;opacity:.38;fill:none}
-.track,.tail,.signal {fill:none;stroke:var(--tone);stroke-linecap:round;stroke-linejoin:round}.track {opacity:.62;stroke-width:1.2}.tail {stroke-width:2.1}
-.dot {fill:var(--tone);stroke:rgb(var(--bg-color));stroke-width:1.25}.pole {fill:var(--muted)}
-text {font:14px KaTeX_Main,serif;fill:var(--muted)}.pole-label {font-size:9px}
-.wave-heading {display:flex;align-items:center;justify-content:space-between;padding:0 .3em}.wave-heading button {font:inherit;color:var(--muted);background:transparent;border:1px solid var(--rule);border-radius:.25em;padding:.05em .55em;cursor:pointer}
-.waveforms {width:100%;display:block}.signal {stroke-width:2.1}.quadratic .signal {stroke-dasharray:5 3}.rule,.cursor {stroke:var(--muted);stroke-width:.65;opacity:.32}.cursor {stroke-dasharray:3 3;opacity:.7}
-.xlabel {text-align:center}.mode-sphere figcaption {margin-top:.6em}@media(max-width:500px){.spheres{gap:.3rem}.panel-title{font-size:.9rem}.waveforms text{font-size:18px}}
+.mode-sphere {--tone:#246b72;--second:var(--accent-color);--paper:rgb(var(--bg-color));border-block:1px solid var(--rule);padding:.7rem 0}
+:global(html.dark) .mode-sphere {--tone:#86c7c8;--second:#e4ad81}.quadratic {--tone:var(--second)}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:.5em}.panel-title{display:flex;align-items:center;justify-content:center;gap:.35em;font:1rem var(--body-font)}.panel-title i{width:.9em;border-top:2px solid var(--tone)}.quadratic .panel-title i{border-top-style:dashed}
+.surface{max-width:15rem;margin:0 auto;color:var(--tone)}.surface svg,.surface canvas,.waveforms{display:block;width:100%;height:auto}.surface [hidden]{display:none}
+.positive{fill:color-mix(in srgb,var(--tone) var(--mix),var(--paper))}.negative{fill:color-mix(in srgb,var(--tone) calc(var(--mix)*.55),var(--paper))}
+.wave-heading{font-size:.95rem}.signal{fill:none;stroke:var(--tone);stroke-width:2}.quadratic .signal{stroke-dasharray:5 3}.dot{fill:var(--tone)}.rule,.cursor{stroke:rgb(var(--muted-text-color));stroke-width:.7;opacity:.45}.cursor{stroke-dasharray:3 3}
 </style>

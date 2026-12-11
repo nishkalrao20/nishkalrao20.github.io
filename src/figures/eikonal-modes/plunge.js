@@ -9,7 +9,7 @@ export const isco = 3+z2-Math.sqrt((3-z1)*(3+z1+2*z2));
 const energy = Math.sqrt(1-2/(3*isco));
 const angularMomentum = 2*(1+2*Math.sqrt(3*isco-2))/(3*Math.sqrt(3));
 const l = angularMomentum-spin*energy;
-const startRadius = 0.952*isco;
+const startRadius = 0.83*isco;
 const endRadius = startRadius + 0.58;
 
 // Forward dT and dpsi per unit radial distance traversed.
@@ -54,10 +54,10 @@ export function atTime(points,t) {
 }
 // Launch events lie on the same worldline. Reintegrate the final fractional
 // radial interval so a launch at the photon orbit has precisely its radius.
-const launchRadii=[0.945*isco,3.06,2.88,2.65,2.45,2.22,photonRadius,1.95,1.85];
+const launchRadii=[startRadius,2.70,2.60,2.45,2.22,photonRadius,1.95,1.85];
 export const pulses=launchRadii.map(r=>{
   const index=Math.floor((startRadius-r)/(startRadius-horizonRadius)*(particle.length-1));
   const launch=track(particle[index],r,particleRates,1).at(-1);
   return track(launch,endRadius,outgoingRates,240);
 });
-export const cycleEnd = Math.max(crossing,...pulses.map(p=>p.at(-1).t))+4;
+export const cycleEnd = Math.max(crossing,...pulses.map(p=>p.at(-1).t))+1;

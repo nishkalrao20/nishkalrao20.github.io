@@ -54,7 +54,7 @@ const [sx,sy] = screenPoint(atTime(particle,poster));
     function tick(now:number) {
       if(!previous) previous=now;
       if(now-previous>=1000/30) {
-        time=(time+Math.min(now-previous,100)/320)%cycleEnd;
+        time=(time+Math.min(now-previous,100)/195)%cycleEnd;
         previous=now; draw(time);
       }
       frame=requestAnimationFrame(tick);

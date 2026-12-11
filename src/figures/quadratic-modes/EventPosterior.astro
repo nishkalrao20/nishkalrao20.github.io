@@ -1,0 +1,66 @@
+---
+import katex from 'katex';
+import './mode-choice.css';
+import {times,result,massX,spinY} from './event.js';
+const tex=(s:string)=>katex.renderToString(s);
+const models=['220','220+221',String.raw`220+221+(220\!\times\!220)`];
+const chosen=2, index=times.indexOf(6), row=result(chosen,index);
+---
+<figure class="event-pe" data-event-pe>
+  <fieldset class="models" data-choices hidden><legend>Ringdown model</legend>
+    {models.map((name,i)=><label><input class="mode-choice" type="radio" name="pe-model" value={i} checked={i===chosen} aria-label={['220 only','220 and 221','220, 221 and quadratic self-coupling'][i]}/><span set:html={tex(name)}/></label>)}
+  </fieldset>
+  <noscript>Quadratic model at <span set:html={tex(String.raw`t_0=6\,t_{M_f}`)}/>.</noscript>
+  <div class="layout">
+    <div class="joint"><div class="chart-title">Remnant mass and spin</div>
+      <svg viewBox="0 0 300 183" role="img" aria-label="Smoothed joint 90 percent posterior contour of detector-frame remnant mass and spin, with marginal medians">
+        <defs><clipPath id="event-domain"><rect x="37" y="13" width="237" height="143"/></clipPath></defs>
+        {[0,.25,.5,.75,1].map(a=><g><path class="rule" d={`M37 ${spinY(a)}H274`}/><text x="31" y={spinY(a)+4} text-anchor="end">{a}</text></g>)}
+        {[40,60,80,100].map(m=><text x={massX(m)} y="174" text-anchor="middle">{m}</text>)}
+        <g clip-path="url(#event-domain)"><path data-contour class="contour" d={row.contour}/><circle class="median" data-median cx={row.x} cy={row.y} r="3.3"/></g>
+      </svg>
+      <div class="xlabel" set:html={tex(String.raw`M_f\;(M_\odot)`)}/><span class="ylabel" set:html={tex('a_f')}/>
+    </div>
+    <div class="values" aria-live="polite">
+      <div class="entry"><span set:html={tex(String.raw`M_f/M_\odot`)}/><span><b data-mass>{row.mass[0]}</b> <small data-mass-range>{row.mass[1]}</small></span></div>
+      <div class="entry"><span set:html={tex('a_f')}/><span><b data-spin>{row.spin[0]}</b> <small data-spin-range>{row.spin[1]}</small></span></div>
+      <div class="entry"><span set:html={tex(String.raw`\mathcal R_{440}`)}/><span><b data-ratio>{row.ratio?.[0]}</b> <small data-ratio-range>{row.ratio?.[1]}</small></span></div>
+      <svg class="ratio-hist" data-ratio-plot viewBox="0 0 192 53" role="img" aria-label="Marginal posterior for the quadratic amplitude ratio across its uniform prior from zero to 0.06">
+        <g transform="translate(6 0)"><path class="contour" data-hist d={row.histogram}/><text y="50">0</text><text x="180" y="50" text-anchor="end">0.06</text></g>
+      </svg>
+      <div class="entry evidence"><span set:html={tex(String.raw`\mathcal B`)}/><b data-bf>{row.bf}</b></div>
+      <div class="entry"><span set:html={tex(String.raw`\ln\mathcal B`)}/><span data-logbf>{row.logB}</span></div>
+    </div>
+  </div>
+  <label class="time" data-time-control hidden><span set:html={tex('t_0')}/><input data-time type="range" min="0" max={times.length-1} step="1" value={index} aria-label="GW250114 ringdown start time" aria-valuetext="6 remnant-mass time units"/><span><output data-start-output>{times[index]}</output> <span set:html={tex('t_{M_f}')}/></span></label>
+  <figcaption>Shading marks the smoothed 90% joint contour. Ranges give the central 90% of each marginal posterior. Bayes factors compare the selected model with <span set:html={tex('220+221')}/> at the same start time.</figcaption>
+</figure>
+<script>
+ import {result,times} from './event.js';
+ for(const fig of document.querySelectorAll<HTMLElement>('[data-event-pe]')) {
+   const get=(key:string)=>fig.querySelector<HTMLElement>(`[data-${key}]`)!;
+   const range=fig.querySelector<HTMLInputElement>('[data-time]')!;
+   function render() {
+     const model=Number(fig.querySelector<HTMLInputElement>('input[type=radio]:checked')!.value);
+     const index=range.valueAsNumber, r=result(model,index);
+     get('contour').setAttribute('d',r.contour);get('median').setAttribute('cx',String(r.x));get('median').setAttribute('cy',String(r.y));
+     for(const [name,values] of Object.entries({mass:r.mass,spin:r.spin,ratio:r.ratio||['—','Absent from model']})){
+       get(name).textContent=values[0];get(name+'-range').textContent=values[1];
+     }
+     get('ratio-plot').toggleAttribute('hidden',!r.ratio);get('hist').setAttribute('d',r.histogram);
+     get('bf').textContent=r.bf;get('logbf').textContent=r.logB;get('start-output').textContent=String(times[index]);
+     range.setAttribute('aria-valuetext',times[index]+' remnant-mass time units');
+   }
+   fig.querySelectorAll('input[type=radio]').forEach(el=>el.addEventListener('change',render));range.addEventListener('input',render);
+   get('choices').hidden=false;get('time-control').hidden=false;render();
+ }
+</script>
+<style>
+.event-pe{--tone:var(--accent-color);border-block:1px solid var(--rule);padding:.65rem 0;color:rgb(var(--text-color))}.event-pe [hidden]{display:none}
+.models{display:flex;flex-wrap:wrap;gap:.2rem 1rem;align-items:center;border:none;padding:0;margin:0 0 .6rem}.models legend{font-size:.9em;color:rgb(var(--muted-text-color))}.models label{display:inline-flex;align-items:center;min-height:2rem;gap:.3rem;cursor:pointer}.models input,.time input{accent-color:var(--tone)}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1rem;align-items:center}.chart-title{text-align:center}.joint{position:relative;padding-left:.8rem}.joint svg,.ratio-hist{display:block;width:100%;height:auto}.xlabel{text-align:center}.ylabel{position:absolute;top:43%;left:.1rem}
+.rule{stroke:var(--rule);stroke-width:.8}.contour{stroke:var(--tone);fill:var(--tone);fill-opacity:.16;stroke-width:1.5}.median{fill:var(--tone)}text{font:12px KaTeX_Main,serif;fill:rgb(var(--muted-text-color))}
+.entry{display:flex;align-items:baseline;justify-content:space-between;gap:.35rem;line-height:1.45;font-variant-numeric:tabular-nums}.entry b{font-weight:600}.entry small{color:rgb(var(--muted-text-color));font-size:.85em}.ratio-hist{max-height:3.3rem}.ratio-hist text{font-size:10px}.evidence{border-top:1px solid var(--rule);padding-top:.35rem;margin-top:.35rem}
+.time{display:flex;align-items:center;gap:.65rem;margin:.6rem 0}.time input{flex:1;min-width:0}.time>span:last-child{min-width:3.6rem;text-align:right}
+@media(max-width:560px){.layout{grid-template-columns:1fr;gap:.3rem}.joint{max-width:19rem;width:100%;margin:auto}.values{max-width:24rem;width:100%;margin:auto}.ratio-hist{max-height:3.25rem}.models{gap:.15rem .65rem;font-size:.9rem}}
+</style>
