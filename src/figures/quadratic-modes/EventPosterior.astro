@@ -1,14 +1,14 @@
 ---
 import katex from 'katex';
 import './mode-choice.css';
-import {times, rows, upper, parameters, contour, marginal, massX, spinY, evidenceX, evidenceScale} from './event.js';
+import {times, upper, parameters, contour, marginal, massX, spinY, evidenceX, evidenceTrends} from './event.js';
 
 const tex = (s:string) => katex.renderToString(s);
 const models = ['220','220+221',String.raw`220+221+(220\!\times\!220)`];
 const names = ['220 only','220 and 221','220, 221 and quadratic self-coupling'];
 const labels = ['A_{220}','A_{221}',String.raw`\mathcal R_{440}`];
 const index = times.indexOf(6);
-const scale = evidenceScale(models.map(() => true));
+const trends = evidenceTrends(models.map(() => true));
 ---
 <figure class="event-pe" data-event-pe>
   <fieldset class="models" aria-label="Models to compare">
@@ -19,14 +19,17 @@ const scale = evidenceScale(models.map(() => true));
       </label>
     )}
   </fieldset>
-  <label class="time">
-    <span set:html={tex('t_0')}/>
-    <input data-time type="range" min="0" max={times.length-1} step="1" value={index} disabled
-      aria-label="GW250114 ringdown start time" aria-valuetext="6 remnant-mass time units"/>
-    <span><output>{times[index]}</output> <span set:html={tex('t_{M_f}')}/></span>
-  </label>
   <p data-empty hidden>Select a model to display its posteriors and Bayes factors.</p>
   <div data-plots>
+    <div class="evidence">
+      <div class="evidence-label" set:html={tex(String.raw`\ln\mathcal B`)}/>
+      <svg viewBox="0 0 612 84" role="img" aria-label="Log Bayes-factor trends with increasing fit start time, relative to the 220 plus 221 model">
+        <line class="rule" data-baseline x1={evidenceX(times[0])} x2={evidenceX(times.at(-1))} y1={trends.baseline} y2={trends.baseline}/>
+        <line class="cursor" data-cursor x1={evidenceX(times[index])} x2={evidenceX(times[index])} y1="4" y2="80"/>
+        {trends.curves.map((curve,i) => <path class="trend" data-model-id={i} data-evidence d={curve}/>)}
+      </svg>
+      <div class="xlabel" set:html={tex('t_0/t_{M_f}')}/>
+    </div>
     <div class="layout">
       <div class="joint">
         <svg viewBox="0 0 300 183" role="img" aria-label="90 percent joint posterior contours of detector-frame remnant mass and spin">
@@ -53,35 +56,23 @@ const scale = evidenceScale(models.map(() => true));
         })}
       </div>
     </div>
-    <div class="evidence" aria-label="Log Bayes factors across start times">
-      <div class="evidence-label" set:html={tex(String.raw`\ln\mathcal B`)}/>
-      <svg viewBox="0 0 612 130" role="img" aria-label="Natural log Bayes factors relative to the 220 plus 221 model, with nested-sampling uncertainties">
-        <g data-grid>{scale.ticks.map(v => <g><path class="rule" d={`M42 ${scale.y(v)}H592`}/>
-          <text x="36" y={scale.y(v)+4} text-anchor="end">{v}</text></g>)}</g>
-        <path class="cursor" data-cursor d={`M${evidenceX(times[index])} 7V111`}/>
-        {rows.map((series,i) => <g data-model-id={i} data-evidence>
-          <path class="trend" d={series.map((r,j) => (j?'L':'M')+evidenceX(times[j])+' '+scale.y(r.logB)).join('')}/>
-          {series.map((r,j) => <g data-point>
-            <title>{names[i]}, start time {times[j]}, log Bayes factor {r.logB.toFixed(2)} ± {r.error.toFixed(2)}</title>
-            <path class="error" d={`M${evidenceX(times[j])} ${scale.y(r.logB-r.error)}V${scale.y(r.logB+r.error)}`}/>
-            <circle cx={evidenceX(times[j])} cy={scale.y(r.logB)} r={j===index?4:2.3}/>
-          </g>)}
-        </g>)}
-        {[0,3,6,9,12,15,18].map(t=><text x={evidenceX(t)} y="127" text-anchor="middle">{t}</text>)}
-      </svg>
-      <div class="xlabel" set:html={tex('t_0/t_{M_f}')}/>
-    </div>
   </div>
+  <label class="time">
+    <span set:html={tex('t_0')}/>
+    <input data-time type="range" min="0" max={times.length-1} step="1" value={index} disabled
+      aria-label="GW250114 ringdown start time" aria-valuetext="6 remnant-mass time units"/>
+    <span><output>{times[index]}</output> <span set:html={tex('t_{M_f}')}/></span>
+  </label>
   <figcaption>The contours enclose 90% of the joint posterior, and the Bayes factors compare each model with <span set:html={tex('220+221')}/> at the same start time.</figcaption>
 </figure>
 <script>
-  import {times, rows, contour, marginal, evidenceX, evidenceScale} from './event.js';
+  import {times, contour, marginal, evidenceX, evidenceTrends} from './event.js';
 
   for (const fig of document.querySelectorAll<HTMLElement>('[data-event-pe]')) {
     const switches = [...fig.querySelectorAll<HTMLInputElement>('.mode-choice')];
     const slider = fig.querySelector<HTMLInputElement>('[data-time]')!;
-    const grid = fig.querySelector<SVGGElement>('[data-grid]')!;
-    const tick = grid.firstElementChild!;
+    const baseline = fig.querySelector<SVGLineElement>('[data-baseline]')!;
+    const cursor = fig.querySelector<SVGLineElement>('[data-cursor]')!;
 
     function render() {
       const active = switches.map(s => s.checked);
@@ -106,27 +97,13 @@ const scale = evidenceScale(models.map(() => true));
           curve.setAttribute('d',paths[Number(curve.dataset.modelId)]);
         }
       }
-      const {ticks,y} = evidenceScale(active);
-      grid.replaceChildren(...ticks.map(value => {
-        const node = tick.cloneNode(true) as SVGGElement;
-        node.querySelector('path')!.setAttribute('d',`M42 ${y(value)}H592`);
-        const label = node.querySelector('text')!;
-        label.setAttribute('y',String(y(value)+4));
-        label.textContent = String(value);
-        return node;
-      }));
-      fig.querySelector('[data-cursor]')!.setAttribute('d',`M${evidenceX(time)} 7V111`);
-      for (const group of fig.querySelectorAll<SVGGElement>('[data-evidence]')) {
-        const series = rows[Number(group.dataset.modelId)];
-        group.querySelector('.trend')!.setAttribute('d',series.map((r,j) =>
-          (j?'L':'M')+evidenceX(times[j])+' '+y(r.logB)).join(''));
-        group.querySelectorAll('[data-point]').forEach((point,j) => {
-          const r = series[j];
-          const dot = point.querySelector('circle')!;
-          dot.setAttribute('r',j===index?'4':'2.3');
-          dot.setAttribute('cy',String(y(r.logB)));
-          point.querySelector('path')!.setAttribute('d',`M${evidenceX(times[j])} ${y(r.logB-r.error)}V${y(r.logB+r.error)}`);
-        });
+      const {baseline:y, curves} = evidenceTrends(active);
+      baseline.setAttribute('y1',String(y));
+      baseline.setAttribute('y2',String(y));
+      cursor.setAttribute('x1',String(evidenceX(time)));
+      cursor.setAttribute('x2',String(evidenceX(time)));
+      for (const path of fig.querySelectorAll<SVGPathElement>('[data-evidence]')) {
+        path.setAttribute('d',curves[Number(path.dataset.modelId)]);
       }
     }
     for (const toggle of switches) {
@@ -163,9 +140,7 @@ text { font:12px KaTeX_Main,serif; fill:rgb(var(--muted-text-color)); }
 .area { stroke:var(--tone); fill:var(--tone); fill-opacity:.12; stroke-width:1.5; stroke-dasharray:var(--dash,none); stroke-linejoin:round; }
 .evidence { margin:.45rem 0; }
 .evidence-label { margin-left:.25rem; }
-.trend,.error { fill:none; stroke:var(--tone); stroke-width:1.7; }
-.trend { stroke-dasharray:var(--dash,none); }
-[data-point] circle { fill:var(--tone); }
+.trend { fill:none; stroke:var(--tone); stroke-width:1.7; stroke-dasharray:var(--dash,none); stroke-linejoin:round; }
 @media(max-width:560px) {
   .models { font-size:.87rem; gap:.1rem .6rem; }
   .layout { grid-template-columns:minmax(0,1fr); gap:.4rem; }
@@ -175,6 +150,5 @@ text { font:12px KaTeX_Main,serif; fill:rgb(var(--muted-text-color)); }
   .parameter,.xlabel,.ylabel { font-size:.78rem; }
   .joint text { font-size:13px; }
   .marginal text { font-size:17px; }
-  .evidence text { font-size:17px; }
 }
 </style>

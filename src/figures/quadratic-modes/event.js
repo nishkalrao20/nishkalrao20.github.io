@@ -34,16 +34,17 @@ export function marginal(index, key) {
   return {paths, ceiling:Number(ceiling.toPrecision(3))};
 }
 
-export const evidenceX = t => 42 + 550*t/times.at(-1);
-export function evidenceScale(active) {
-  const selected = rows.filter((_,i) => active[i]).flat();
-  const lo = Math.min(0,...selected.map(r => r.logB-r.error));
-  const hi = Math.max(0,...selected.map(r => r.logB+r.error));
-  const span = Math.max(2, hi-lo);
-  const base = 10 ** Math.floor(Math.log10(span/6));
-  const step = base*[1,2,5,10].find(v => v*base >= span/6);
-  const min = Math.min(-step, Math.floor(lo/step)*step);
-  const max = Math.max(step, Math.ceil(hi/step)*step);
-  const ticks = Array.from({length:1+Math.round((max-min)/step)}, (_,i) => min+i*step);
-  return {ticks, y:value => 110-99*(value-min)/(max-min)};
+export const evidenceX = t => 8 + 596*t/times.at(-1);
+
+export function evidenceTrends(active) {
+  const values = rows.filter((_,i) => active[i]).flat().map(row => row.logB);
+  const low = Math.min(-1, ...values);
+  const high = Math.max(1, ...values);
+  const y = value => 76 - 68*(value-low)/(high-low);
+  return {
+    baseline: y(0),
+    curves: rows.map(series => series.map((row,j) =>
+      (j ? 'L' : 'M') + evidenceX(times[j]).toFixed(2) + ' ' + y(row.logB).toFixed(2)
+    ).join(''))
+  };
 }
