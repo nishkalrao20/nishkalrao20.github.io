@@ -6,7 +6,7 @@ const tex=(s:string)=>katex.renderToString(s);
 const chosen=6;
 const modes=["220","221",String.raw`220\!\times\!220`];
 ---
-<figure class="comparison" data-sxs-comparison aria-label="SXS:BBH:3617 plus polarization and selected ringdown fit">
+<figure id="mode-fit" class="comparison" data-sxs-comparison aria-label="SXS:BBH:3617 plus polarization and selected ringdown fit">
   <div class="keys"><span class="key">SXS strain</span><span class="key fitted">Fit</span>
     <div class="switches" data-switches hidden role="group" aria-label="Modes in the fit">
       {modes.map((mode,i)=><label class="mode"><input class="mode-choice" type="checkbox" role="switch" data-mode value={1<<i} checked aria-label={["220","221","220 times 220"][i]}/><span set:html={tex(mode)}/></label>)}

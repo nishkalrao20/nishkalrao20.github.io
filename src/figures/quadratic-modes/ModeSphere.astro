@@ -7,26 +7,30 @@ const omega=data.omega[0], poster=3;
 const labels=["220",String.raw`220\!\times\!220`];
 ---
 <figure id="mode-sphere" class="mode-sphere" data-frequency={omega[0]} data-damping={omega[1]}>
-  <div class="panels">{labels.map((label,i)=><div class:list={["panel",{quadratic:i===1}]}>
-    <div class="panel-title" set:html={tex(`Y_{${2*(i+1)}${2*(i+1)}}`)}/>
-    <svg class="surface" viewBox="0 0 200 144" role="img" aria-label={`Oscillating scalar spherical harmonic with degree and order ${2*(i+1)}`}>
-      <defs>{['crest','trough'].map(sign=><radialGradient id={`harmonic-${i}-${sign}`} cx="36%" cy="30%" r="77%" class={sign}>
-        <stop offset="0" class="highlight"/><stop offset=".65" class="midtone"/><stop offset="1" class="shadow"/>
-      </radialGradient>)}</defs>
-      <g data-lobes>{lobes(lobeMesh(2*(i+1)),2*(i+1),omega[0]*poster/2).map(({id,path})=>
-        <path data-lobe={id} fill={`url(#harmonic-${i}-${id%2?'trough':'crest'})`} d={path}/>)}</g>
-    </svg>
-  </div>)}</div>
-  <div class="wave-heading" set:html={tex(String.raw`\operatorname{Re} h(t)`)}/>
-  <svg class="waveforms" viewBox="0 0 640 88" role="img" aria-label="Normalized real strain at the equator and zero azimuth, on a shared time scale">
-    <path class="rule" d="M9 44H631"/>
-    <line data-cursor class="cursor" x1={waveX(poster)} x2={waveX(poster)} y1="8" y2="80"/>
-    {[1,2].map(n=><g class:list={["series",{quadratic:n===2}]}>
-      <path class="signal" d={signal(n,omega)}/>
-      <circle data-wave-dot class="dot" cx={waveX(poster)} cy={waveY(strain(poster,n,omega))} r="3.4"/>
-    </g>)}
-  </svg>
-  <div class="legend">{labels.map((label,i)=><span class:list={['key',{quadratic:i===1}]}><i/>{i?'Quadratic':'Linear'} <span set:html={tex(label)}/></span>)}</div>
+  <div class="comparison-layout">
+    <div class="wave-panel">
+      <div class="wave-heading" set:html={tex(String.raw`\operatorname{Re} h(t)`)}/>
+      <svg class="waveforms" viewBox="0 0 640 214" role="img" aria-label="Normalized real strain at the equator and zero azimuth, on a shared time scale">
+        <path class="rule" d="M9 107H631"/>
+        <line data-cursor class="cursor" x1={waveX(poster)} x2={waveX(poster)} y1="12" y2="202"/>
+        {[1,2].map(n=><g class:list={["series",{quadratic:n===2}]}>
+          <path class="signal" d={signal(n,omega)}/>
+          <circle data-wave-dot class="dot" cx={waveX(poster)} cy={waveY(strain(poster,n,omega))} r="3.4"/>
+        </g>)}
+      </svg>
+      <div class="legend">{labels.map((label,i)=><span class:list={['key',{quadratic:i===1}]}><i/>{i?'Quadratic':'Linear'} <span set:html={tex(label)}/></span>)}</div>
+    </div>
+    <div class="panels">{labels.map((label,i)=><div class:list={["panel",{quadratic:i===1}]}>
+      <div class="panel-title" set:html={tex(`Y_{${2*(i+1)}${2*(i+1)}}`)}/>
+      <svg class="surface" viewBox="0 0 200 144" role="img" aria-label={`Oscillating scalar spherical harmonic with degree and order ${2*(i+1)}`}>
+        <defs>{['crest','trough'].map(sign=><radialGradient id={`harmonic-${i}-${sign}`} cx="36%" cy="30%" r="77%" class={sign}>
+          <stop offset="0" class="highlight"/><stop offset=".65" class="midtone"/><stop offset="1" class="shadow"/>
+        </radialGradient>)}</defs>
+        <g data-lobes>{lobes(lobeMesh(2*(i+1)),2*(i+1),omega[0]*poster/2).map(({id,path})=>
+          <path data-lobe={id} fill={`url(#harmonic-${i}-${id%2?'trough':'crest'})`} d={path}/>)}</g>
+      </svg>
+    </div>)}</div>
+  </div>
   <figcaption><slot/></figcaption>
 </figure>
 <script>
@@ -74,8 +78,9 @@ const labels=["220",String.raw`220\!\times\!220`];
 <style>
 .mode-sphere {--tone:#246b72;--second:var(--accent-color);--paper:rgb(var(--bg-color));border-bottom:1px solid var(--rule);padding:.7rem 0}
 :global(html.dark) .mode-sphere {--tone:#86c7c8;--second:#e4ad81}.quadratic {--tone:var(--second)}
-.panels{display:grid;grid-template-columns:1fr 1fr;gap:.5em}.panel-title{text-align:center}
-.surface{display:block;width:100%;max-width:15rem;margin:0 auto;height:auto}.waveforms{display:block;width:100%;height:auto}
+.comparison-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,27%);align-items:center;gap:clamp(.5rem,2vw,1.4rem)}
+.panels{display:grid;gap:.55rem;align-items:center}.panel-title{text-align:center}
+.surface{display:block;width:100%;max-width:9.5rem;margin:0 auto;height:auto}.waveforms{display:block;width:100%;height:auto}
 .crest{--light:52%;--mid:84%;--dark:98%}.trough{--light:12%;--mid:34%;--dark:62%}
 .highlight{stop-color:color-mix(in srgb,var(--tone) var(--light),var(--paper))}.midtone{stop-color:color-mix(in srgb,var(--tone) var(--mid),var(--paper))}.shadow{stop-color:color-mix(in srgb,var(--tone) var(--dark),var(--paper))}
 .legend,.key{display:flex;align-items:center;justify-content:center}.legend{flex-wrap:wrap;gap:.35em 1.4em;margin:.3rem 0}.key{gap:.35em;font-size:.95rem}.key i{width:1.1em;border-top:2px solid var(--tone)}.key.quadratic i{border-top-style:dashed}

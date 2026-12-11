@@ -4,7 +4,7 @@
 // surface has its own fixed display scale; damping is shown in the strain.
 export const duration = 24;
 export const waveX = t => 9+622*t/duration;
-export const waveY = h => 44-36*h;
+export const waveY = h => 107-95*h;
 export const strain = (t,n,[w,g]) => Math.exp(n*g*t)*Math.cos(n*w*t);
 export function signal(n,omega) {
   return Array.from({length:361},(_,i)=>{

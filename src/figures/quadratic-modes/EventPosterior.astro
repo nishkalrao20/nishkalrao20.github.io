@@ -9,7 +9,7 @@ const names = ['220 only','220 and 221','220, 221 and quadratic self-coupling'];
 const labels = ['A_{220}','A_{221}',String.raw`\mathcal R_{440}`];
 const index = times.indexOf(6);
 ---
-<figure class="event-pe" data-event-pe>
+<figure id="event-posteriors" class="event-pe" data-event-pe>
   <fieldset class="models" aria-label="Models to compare">
     {models.map((model,i) =>
       <label data-model-id={i}>
@@ -24,13 +24,13 @@ const index = times.indexOf(6);
       <div class="remnant">
         <div class="evidence">
           <div class="evidence-label" set:html={tex(String.raw`\ln\mathcal B`)}/>
-          <svg viewBox="0 0 300 90" role="img" aria-label="Overtone and quadratic model log Bayes factors relative to the overtone model. Circles mark the selected start time.">
+          <svg viewBox="0 0 300 90" role="img" aria-label="Overtone and quadratic model log Bayes factors relative to the overtone model. The circle marks the quadratic model at the selected start time.">
             <text x="31" y={evidenceZero+4} text-anchor="end">0</text>
             <line class="zero" x1="34" x2="279" y1={evidenceZero} y2={evidenceZero}/>
             <line class="cursor" data-cursor x1={evidenceX(times[index])} x2={evidenceX(times[index])} y1="5" y2="85"/>
             {evidenceTrends.map(({model,path,heights}) => <g data-model-id={model} data-evidence>
               <path class="trend" d={path}/>
-              <circle cx={evidenceX(times[index])} cy={heights[index]} r={model===1?4.5:2.9}/>
+              {model===2 && <circle cx={evidenceX(times[index])} cy={heights[index]} r="3.2"/>}
             </g>)}
           </svg>
           <div class="xlabel" set:html={tex('t_0/t_{M_f}')}/>
@@ -77,9 +77,8 @@ const index = times.indexOf(6);
     const switches = [...fig.querySelectorAll<HTMLInputElement>('.mode-choice')];
     const slider = fig.querySelector<HTMLInputElement>('[data-time]')!;
     const evidence = fig.querySelector<HTMLElement>('.evidence')!;
-    const markers = evidenceTrends.map(({model,heights}) => ({
-      model, heights, dot: evidence.querySelector<SVGCircleElement>(`[data-model-id="${model}"] circle`)!
-    }));
+    const marker = evidence.querySelector<SVGCircleElement>('circle')!;
+    const quadratic = evidenceTrends.find(trend => trend.model === 2)!;
     const cursor = fig.querySelector<SVGLineElement>('[data-cursor]')!;
 
     function render() {
@@ -105,14 +104,12 @@ const index = times.indexOf(6);
           curve.setAttribute('d',paths[Number(curve.dataset.modelId)]);
         }
       }
-      evidence.hidden = !markers.some(({model}) => active[model]);
+      evidence.hidden = !evidenceTrends.some(({model}) => active[model]);
       const x = String(evidenceX(time));
       cursor.setAttribute('x1',x);
       cursor.setAttribute('x2',x);
-      for (const {dot,heights} of markers) {
-        dot.setAttribute('cx',x);
-        dot.setAttribute('cy',String(heights[index]));
-      }
+      marker.setAttribute('cx',x);
+      marker.setAttribute('cy',String(quadratic.heights[index]));
     }
     for (const toggle of switches) {
       toggle.disabled = false;
@@ -124,11 +121,11 @@ const index = times.indexOf(6);
   }
 </script>
 <style>
-.event-pe { --teal:#206d73; --ochre:#8a6a21; --clay:#9a4d36; border-block:1px solid var(--rule); padding:.65rem 0; }
-:global(html.dark) .event-pe { --teal:#8bcacb; --ochre:#dfc47c; --clay:#eea890; }
+.event-pe { --teal:#206d73; --ochre:#8a6a21; --plum:#784c87; border-block:1px solid var(--rule); padding:.65rem 0; }
+:global(html.dark) .event-pe { --teal:#8bcacb; --ochre:#dfc47c; --plum:#d7ace2; }
 [data-model-id="0"] { --tone:var(--teal); }
-[data-model-id="1"] { --tone:var(--ochre); --dash:5 2.5; }
-[data-model-id="2"] { --tone:var(--clay); --dash:2 1.5; }
+[data-model-id="1"] { --tone:var(--ochre); }
+[data-model-id="2"] { --tone:var(--plum); }
 .event-pe [hidden] { display:none; }
 .models { display:flex; flex-wrap:wrap; align-items:center; gap:.15rem 1rem; border:0; padding:0; margin:0; min-width:0; }
 .models label { display:inline-flex; align-items:center; min-height:2rem; gap:.35rem; cursor:pointer; }
@@ -145,13 +142,12 @@ const index = times.indexOf(6);
 text { font:12px KaTeX_Main,serif; fill:rgb(var(--muted-text-color)); }
 .rule,.cursor { stroke:var(--rule); stroke-width:.9; fill:none; }
 .cursor { stroke:rgb(var(--muted-text-color)); stroke-dasharray:2 3; }
-.area { stroke:var(--tone); fill:var(--tone); fill-opacity:.12; stroke-width:1.5; stroke-dasharray:var(--dash,none); stroke-linejoin:round; }
+.area { stroke:var(--tone); fill:var(--tone); fill-opacity:.12; stroke-width:1.5; stroke-linejoin:round; }
 .evidence { margin:.45rem 0; padding-left:.75rem; }
 .zero { stroke:rgb(var(--muted-text-color)); stroke-width:1.2; }
 [data-evidence] circle { fill:var(--tone); stroke:rgb(var(--bg-color)); stroke-width:1; }
-[data-evidence][data-model-id="1"] circle { fill:rgb(var(--bg-color)); stroke:var(--tone); stroke-width:1.6; }
 .evidence-label { margin-left:.25rem; }
-.trend { fill:none; stroke:var(--tone); stroke-width:1.7; stroke-dasharray:var(--dash,none); stroke-linejoin:round; }
+.trend { fill:none; stroke:var(--tone); stroke-width:1.7; stroke-linejoin:round; }
 @media(max-width:560px) {
   .models { font-size:.87rem; gap:.1rem .6rem; }
   .layout { gap:.25rem; }
