@@ -1,37 +1,48 @@
 import {delays, masses, snrs, injection, evidenceValues} from './charts.js';
 
-export const initialView = {yaw:0.58, pitch:0.34};
+export const initialView = {yaw:0.51, pitch:0.48};
 // A common color scale keeps a given log Bayes factor the same color across recoveries.
 // asinh is linear near zero and spreads out small values of either sign.
+export function colorPosition(value) {
+  return 100*(Math.asinh(value)-Math.asinh(-10))/(Math.asinh(100)-Math.asinh(-10));
+}
 export const colorStops = [
   [-10,'#30577e'], [-1,'#6c9da7'], [0,'#e3ddc9'],
   [1,'#d9ae61'], [10,'#ad6350'], [100,'#66334f']
-].map(([value,color]) => ({value,color,position:100*(Math.asinh(value)-Math.asinh(-10))/(Math.asinh(100)-Math.asinh(-10))}));
+].map(([value,color]) => ({value,color,position:colorPosition(value)}));
 
 function evidenceColor(value) {
   const index = colorStops.findIndex(stop => stop.value >= value);
   if (index < 0) return colorStops.at(-1).color;
   if (!index) return colorStops[0].color;
   const lower = colorStops[index-1], upper = colorStops[index];
-  const fraction = (Math.asinh(value)-Math.asinh(lower.value))/(Math.asinh(upper.value)-Math.asinh(lower.value));
+  const fraction = (colorPosition(value)-lower.position)/(upper.position-lower.position);
   return `color-mix(in srgb,${lower.color},${upper.color} ${100*fraction}%)`;
 }
 
 export function evidence(model, selected, {yaw,pitch}=initialView) {
   const cos = Math.cos(yaw), sin = Math.sin(yaw);
+  const side = 158;
+  const minM=masses[0], maxM=masses.at(-1), minR=snrs[0], maxR=snrs.at(-1);
+  const minT=delays[0], maxT=delays.at(-1);
+  const coordinate = (value,min,max) => side*((value-min)/(max-min)-.5);
   function project(mass,snr,delay) {
-    const x = 175*(mass-1.25)/1.5, z = 96*(snr-.75)/.5;
-    const depth = z*cos-x*sin, y = .93*delay;
+    const x = coordinate(mass,minM,maxM), z = coordinate(snr,minR,maxR);
+    const depth = z*cos-x*sin, y = coordinate(delay,minT,maxT);
     return {x:216+x*cos+z*sin, y:142-y*Math.cos(pitch)+depth*Math.sin(pitch),
       depth:depth*Math.cos(pitch)+y*Math.sin(pitch)};
   }
   const line = (a,b) => `<path class="gridline" d="M${a.x} ${a.y}L${b.x} ${b.y}"/>`;
   const tick = (p,dx,dy,text,align='middle') =>
     `<text x="${p.x+dx}" y="${p.y+dy}" text-anchor="${align}">${text}</text>`;
-  const minM=masses[0], maxM=masses.at(-1), minR=snrs[0], maxR=snrs.at(-1);
   const leftM=cos>=0?minM:maxM, rightM=cos>=0?maxM:minM;
   const leftR=sin>=0?minR:maxR, frontR=cos>=0?maxR:minR;
-  let grid='';
+  // Tint the base plane behind the injection grid to make its depth easier to read.
+  const floor=[[minM,minR],[maxM,minR],[maxM,maxR],[minM,maxR]].map(([m,r])=>{
+    const p=project(m,r,minT);
+    return p.x+','+p.y;
+  });
+  let grid=`<polygon class="cube-floor" points="${floor.join(' ')}"/>`;
   for (const m of masses) {
     for (const r of snrs) grid+=line(project(m,r,-100),project(m,r,100));
     for (const t of [-100,100]) grid+=line(project(m,minR,t),project(m,maxR,t));

@@ -63,6 +63,6 @@ export function posteriors(state) {
     morse:state.model===2 ? posteriorChart('Posterior density of the Morse index',[0,1],[run.morse]) : '',
     lensMass:state.model===3 ? posteriorChart('Posterior density of log redshifted lens mass',[-1,5],[run.lensMass]) : '',
     impact:state.model===3 ? posteriorChart('Posterior density of the dimensionless lens impact parameter',[0,5],[run.impact]) : '',
-    logB:run.logB[state.model].toFixed(2)
+    logB:run.logB[state.model]
   };
 }

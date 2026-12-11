@@ -1,7 +1,7 @@
 ---
 import katex from 'katex';
 import {initial, initialPoint, models, posteriors} from './charts.js';
-import {evidence, colorStops} from './evidence.js';
+import {evidence, colorPosition, colorStops} from './evidence.js';
 import {initialWave, waveform, arrivalX} from './waveform.js';
 import bankUrl from './strains.bin?url';
 import grid from './strain-grid.json';
@@ -52,7 +52,6 @@ const controls = [
       </select></label></div>
     <div class="pe-grid">
       <div>
-        <div class="chart-head"><span set:html={tex(String.raw`\log_{10}\mathcal B^{\rm L}_{\rm U}`)}/><output data-bayes>{charts.logB}</output></div>
         <div data-chart="evidence" class="orbit">
           <svg viewBox="42 -12 351 336" role="group" aria-label="Injection evidence. Drag to rotate or use Shift and the arrow keys. Select points with a click or the arrow keys.">
             <g data-scene set:html={map.scene}/>
@@ -62,8 +61,11 @@ const controls = [
           </svg>
         </div>
         <div class="map-key" aria-label="Log Bayes factor color scale, inverse hyperbolic sine spacing" title="Inverse hyperbolic sine spacing expands values near zero">
-          <i style={`background:linear-gradient(90deg in srgb,${gradient})`}/>
-          <div>{colorStops.map(s=><span style={`left:${s.position}%`}>{s.value}</span>)}</div>
+          <div class="ramp" style={`background:linear-gradient(90deg in srgb,${gradient})`}>
+            <i data-color-marker style={`left:${colorPosition(charts.logB)}%`} aria-hidden="true"/>
+          </div>
+          <div class="scale-ticks">{colorStops.map(s=><span style={`left:${s.position}%`}>{s.value}</span>)}</div>
+          <div class="scale-label" set:html={tex(String.raw`\log_{10}\mathcal B^{\rm L}_{\rm U}`)}/>
         </div>
       </div>
       <div class="results">
@@ -79,7 +81,7 @@ const controls = [
 <script>
   import {initial, initialPoint, injection, models, posteriors} from './charts.js';
   import {initialWave, waveform, arrivalX} from './waveform.js';
-  import {evidence, initialView} from './evidence.js';
+  import {evidence, colorPosition, initialView} from './evidence.js';
   import grid from './strain-grid.json';
 
   for (const fig of document.querySelectorAll<HTMLElement>('[data-overlap="wave"]')) {
@@ -128,6 +130,37 @@ const controls = [
         label.setAttribute('y',String(labels[i].y-12));
       }
     }
+    // Preview the rotation once, while the plot is visible and the reader is not interacting.
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let frame=0;
+    const observer=new IntersectionObserver(([entry])=>{
+      if (!entry.isIntersecting || document.hidden) {
+        if (frame) stopPreview();
+        return;
+      }
+      if (frame || reducedMotion.matches) return;
+      const start=performance.now();
+      function preview(now:number) {
+        const t=Math.min(1,(now-start)/2800);
+        view.yaw=initialView.yaw+.22*(1-Math.cos(Math.PI*t))/2;
+        drawMap();
+        if (t<1) frame=requestAnimationFrame(preview);
+        else stopPreview();
+      }
+      frame=requestAnimationFrame(preview);
+    },{threshold:.35});
+    function stopPreview() {
+      cancelAnimationFrame(frame);
+      frame=0;
+      observer.disconnect();
+    }
+    if (!reducedMotion.matches) observer.observe(map);
+    reducedMotion.addEventListener('change',stopPreview);
+    document.addEventListener('visibilitychange',()=>{if (document.hidden && frame) stopPreview();});
+    fig.addEventListener('focusin',stopPreview,{once:true});
+    fig.addEventListener('pointerdown',stopPreview,{once:true});
+    map.addEventListener('pointermove',stopPreview,{once:true});
+
     function rotate(dx:number,dy:number) {
       view.yaw += dx;
       view.pitch = Math.max(.1,Math.min(.72,view.pitch+dy));
@@ -137,9 +170,8 @@ const controls = [
       const state = injection(point,Number(select.value));
       const charts = posteriors(state);
       drawMap();
-      for (const [key,value] of Object.entries({bayes:charts.logB, 'model-name':models[state.model]})) {
-        fig.querySelector('[data-'+key+']')!.textContent = String(value);
-      }
+      fig.querySelector<HTMLElement>('[data-color-marker]')!.style.left = colorPosition(charts.logB)+'%';
+      fig.querySelector('[data-model-name]')!.textContent = models[state.model];
       for (const panel of fig.querySelectorAll<HTMLElement>('[data-marginal]')) {
         const key = panel.dataset.marginal as 'mass'|'morse'|'lensMass'|'impact';
         panel.hidden = !charts[key];
@@ -213,8 +245,7 @@ const controls = [
 select { font:inherit; color:var(--ink); background:rgb(var(--bg-color)); border:1px solid var(--rule); border-radius:.28rem; padding:.18rem .25rem; }
 .chart-head { justify-content:space-between; gap:.5rem; }
 .chart-head,.axis { font-size:.95rem; }
-.chart-head output,.delay output { font-variant-numeric:tabular-nums; }
-.chart-head output { color:var(--lens); }
+.delay output { font-variant-numeric:tabular-nums; }
 .keys { gap:.15rem .8rem; line-height:1.45; }.key { gap:.3rem; font-size:.9rem; }
 .key::before { content:''; width:1rem; border-top:2px solid var(--series); }
 .a,.ref { --series:var(--a); }.b { --series:var(--b); }.sum { --series:var(--ink); }.lens { --series:var(--lens); }
@@ -244,11 +275,14 @@ select { font:inherit; color:var(--ink); background:rgb(var(--bg-color)); border
 .orbit { cursor:grab; touch-action:none; user-select:none; }
 .orbit.rotating,.orbit.rotating :global([data-point]) { cursor:grabbing; }
 .map-key { width:85%; margin:.25rem auto .6rem; color:rgb(var(--muted-text-color)); font: .82rem KaTeX_Main,serif; }
-.map-key i { display:block; height:.55rem; border:1px solid var(--rule); border-radius:2px; }
-.map-key div { height:1.45rem; position:relative; }
-.map-key span { position:absolute; padding-top:.28rem; transform:translateX(-50%); }
-.map-key span::before { content:''; position:absolute; top:0; left:50%; height:.2rem; border-left:1px solid currentColor; }
+.map-key .ramp { position:relative; height:.55rem; border:1px solid var(--rule); border-radius:2px; }
+.map-key .scale-ticks { height:1.45rem; position:relative; }
+.scale-ticks span { position:absolute; padding-top:.28rem; transform:translateX(-50%); }
+.scale-ticks span::before { content:''; position:absolute; top:0; left:50%; height:.2rem; border-left:1px solid currentColor; }
 .overlap :global([data-point]) { cursor:pointer; }
+.map-key [data-color-marker] { position:absolute; top:-.23rem; bottom:-.23rem; transform:translateX(-50%); border-left:2px dotted var(--ink); filter:drop-shadow(1px 0 0 rgb(var(--bg-color))); }
+.scale-label { text-align:center; font-size:.95rem; color:var(--ink); }
+.overlap :global(.cube-floor) { fill:var(--a); fill-opacity:.055; }
 .overlap :global(.dot) { stroke:rgb(var(--muted-text-color)); stroke-width:.55; }
 .overlap :global(.point-ring),.overlap :global([data-point]:focus-visible .dot) { fill:none; stroke:var(--ink); stroke-width:1.6; }
 @media(max-width:540px) {
