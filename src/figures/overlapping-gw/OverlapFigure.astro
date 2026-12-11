@@ -1,8 +1,8 @@
 ---
 import katex from 'katex';
-import {initial, initialPoint, masses, snrs, delayLabel, models, posteriors, evidenceValues} from './charts.js';
-import {evidence} from './evidence.js';
-import {initialWave, waveform} from './waveform.js';
+import {initial, initialPoint, models, posteriors} from './charts.js';
+import {evidence, colorStops} from './evidence.js';
+import {initialWave, waveform, arrivalX} from './waveform.js';
 import bankUrl from './strains.bin?url';
 import grid from './strain-grid.json';
 interface Props { kind: 'wave' | 'pe' }
@@ -13,7 +13,9 @@ const panels = [
   ['lensMass',String.raw`\log_{10}(M_{\rm L}^z/M_\odot)`],['impact','y']
 ] as const;
 const charts = posteriors(initial);
-const values = evidenceValues(initial.model);
+const map = evidence(initial.model,initialPoint);
+const axes = [String.raw`\Delta t_{\rm c}\;(\mathrm{ms})`,String.raw`\mathcal M_{\rm B}/\mathcal M_{\rm A}`,String.raw`\rho_{\rm B}/\rho_{\rm A}`];
+const gradient = colorStops.map(s => s.color+' '+s.position+'%').join(',');
 const controls = [
   {key:'mass',label:String.raw`\mathcal M_{\rm B}/\mathcal M_{\rm A}`,name:'Chirp-mass ratio',min:grid.massMin,max:grid.massMin+grid.massSteps*grid.massStep,step:grid.massStep},
   {key:'snr',label:String.raw`\rho_{\rm B}/\rho_{\rm A}`,name:'Network SNR ratio',min:.5,max:1,step:.001}
@@ -21,16 +23,24 @@ const controls = [
 ---
 <figure class="overlap" data-overlap={kind}>
   {kind==='wave' ? <>
+    <div class="chart-head"><span set:html={tex('h')}/>
+      <div class="keys"><span class="key a">Signal A</span><span class="key b">Signal B</span><span class="key sum">Pairs</span></div>
+    </div>
+    <div class="wave-layer">
+      <div data-chart="wave" data-bank={bankUrl} set:html={waveform(initialWave)}/>
+      <svg class="arrivals" viewBox="0 0 640 212" role="img" aria-label="Dotted lines mark the two geocentric coalescence times">
+        {['A','B'].map((name,i)=><g data-arrival={name} transform={`translate(${arrivalX(i ? initialWave.delay : 0)} 0)`}>
+          <line y1="22" y2="187"/>
+          <foreignObject x={i?2:-38} y="0" width="36" height="27"><div class="marker-label" set:html={tex(String.raw`t_{\rm c}^{\rm ${name}}`)}/></foreignObject>
+        </g>)}
+      </svg>
+    </div>
+    <div class="axis" set:html={tex(String.raw`t-t_{\rm c}^{\rm A}\;(\mathrm{ms})`)}/>
     <div class="ranges">
       {controls.map(c => <label class="delay"><span set:html={tex(c.label)}/>
         <input type="range" data-control={c.key} aria-label={c.name} min={c.min} max={c.max} step={c.step} value="1" disabled/>
         <output>1</output></label>)}
     </div>
-    <div class="chart-head"><span set:html={tex('h')}/>
-      <div class="keys"><span class="key a">Signal A</span><span class="key b">Signal B</span><span class="key sum">Pairs</span></div>
-    </div>
-    <div data-chart="wave" data-bank={bankUrl} set:html={waveform(initialWave)}/>
-    <div class="axis" set:html={tex(String.raw`t-t_{\rm c}^{\rm A}\;(\mathrm{ms})`)}/>
     <label class="delay"><span set:html={tex(String.raw`\Delta t_{\rm c}`)}/>
       <input type="range" data-control="delay" aria-label="Geocentric time offset in milliseconds" min="-100" max="100" step=".25" value={initialWave.delay} disabled/>
       <output>+20 ms</output>
@@ -43,9 +53,18 @@ const controls = [
     <div class="pe-grid">
       <div>
         <div class="chart-head"><span set:html={tex(String.raw`\log_{10}\mathcal B^{\rm L}_{\rm U}`)}/><output data-bayes>{charts.logB}</output></div>
-        <div data-chart="evidence" set:html={evidence(initial.model,initialPoint)}/>
-        <div class="map-key" aria-label="Evidence color scale"><i/><div><span data-lo>{Math.min(...values).toFixed(2)}</span><span>0</span><span data-hi>{Math.max(...values).toFixed(2)}</span></div></div>
-        <div class="selection" aria-live="polite"><span set:html={tex(controls[0].label)}/> = <span data-m>{masses[initial.mass]}</span> · <span set:html={tex(controls[1].label)}/> = <span data-r>{snrs[initial.snr]}</span> · <span data-d>{delayLabel(initial.delay)}</span></div>
+        <div data-chart="evidence" class="orbit">
+          <svg viewBox="42 -12 351 336" role="group" aria-label="Injection evidence. Drag to rotate or use Shift and the arrow keys. Select points with a click or the arrow keys.">
+            <g data-scene set:html={map.scene}/>
+            {axes.map((axis,i)=><foreignObject data-axis={i} x={map.labels[i].x-42} y={map.labels[i].y-12} width="84" height="27" pointer-events="none">
+              <div class="map-math" set:html={tex(axis)}/>
+            </foreignObject>)}
+          </svg>
+        </div>
+        <div class="map-key" aria-label="Log Bayes factor color scale, inverse hyperbolic sine spacing" title="Inverse hyperbolic sine spacing expands values near zero">
+          <i style={`background:linear-gradient(90deg in srgb,${gradient})`}/>
+          <div>{colorStops.map(s=><span style={`left:${s.position}%`}>{s.value}</span>)}</div>
+        </div>
       </div>
       <div class="results">
         <div class="keys"><span class="key ref">Unlensed</span><span class="key lens" data-model-name>{models[initial.model]}</span></div>
@@ -58,9 +77,9 @@ const controls = [
   <figcaption><slot/></figcaption>
 </figure>
 <script>
-  import {initial, initialPoint, injection, models, masses, snrs, delayLabel, posteriors, evidenceValues} from './charts.js';
-  import {initialWave, waveform} from './waveform.js';
-  import {evidence} from './evidence.js';
+  import {initial, initialPoint, injection, models, posteriors} from './charts.js';
+  import {initialWave, waveform, arrivalX} from './waveform.js';
+  import {evidence, initialView} from './evidence.js';
   import grid from './strain-grid.json';
 
   for (const fig of document.querySelectorAll<HTMLElement>('[data-overlap="wave"]')) {
@@ -80,6 +99,13 @@ const controls = [
           control.nextElementSibling!.textContent = key==='delay' ?
             (state.delay>0?'+':'')+control.value+' ms' : control.value;
           chart.innerHTML = waveform(state,bank);
+          if (key==='delay') {
+            fig.querySelector('[data-arrival="B"]')!.setAttribute('transform',`translate(${arrivalX(state.delay)} 0)`);
+            for (const marker of fig.querySelectorAll('[data-arrival]')) {
+              const right = (marker.getAttribute('data-arrival')==='B') === (state.delay>=0);
+              marker.querySelector('foreignObject')!.setAttribute('x',right?'2':'-38');
+            }
+          }
         });
       }
     }
@@ -93,13 +119,25 @@ const controls = [
     const map = fig.querySelector<HTMLElement>('[data-chart="evidence"]')!;
     const select = fig.querySelector<HTMLSelectElement>('select')!;
     let point = initialPoint;
+    const view = {...initialView};
+    function drawMap() {
+      const {scene,labels} = evidence(Number(select.value),point,view);
+      map.querySelector('[data-scene]')!.innerHTML = scene;
+      for (const [i,label] of [...map.querySelectorAll('[data-axis]')].entries()) {
+        label.setAttribute('x',String(labels[i].x-42));
+        label.setAttribute('y',String(labels[i].y-12));
+      }
+    }
+    function rotate(dx:number,dy:number) {
+      view.yaw += dx;
+      view.pitch = Math.max(.1,Math.min(.72,view.pitch+dy));
+      drawMap();
+    }
     function render() {
       const state = injection(point,Number(select.value));
       const charts = posteriors(state);
-      const values = evidenceValues(state.model);
-      map.innerHTML = evidence(state.model,point);
-      for (const [key,value] of Object.entries({bayes:charts.logB, 'model-name':models[state.model],
-        m:masses[state.mass],r:snrs[state.snr],d:delayLabel(state.delay),lo:Math.min(...values).toFixed(2),hi:Math.max(...values).toFixed(2)})) {
+      drawMap();
+      for (const [key,value] of Object.entries({bayes:charts.logB, 'model-name':models[state.model]})) {
         fig.querySelector('[data-'+key+']')!.textContent = String(value);
       }
       for (const panel of fig.querySelectorAll<HTMLElement>('[data-marginal]')) {
@@ -108,17 +146,57 @@ const controls = [
         panel.querySelector('[data-chart]')!.innerHTML = charts[key];
       }
     }
+    let drag:{id:number,x:number,y:number,active:boolean}|null=null;
+    let suppressClick=false;
+    map.addEventListener('pointerdown',e=>{
+      if (!e.isPrimary || e.button!==0) return;
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,active:false};
+      suppressClick=false;
+    });
+    map.addEventListener('pointermove',e=>{
+      if (!drag || drag.id!==e.pointerId) return;
+      const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+      if (!drag.active && Math.hypot(dx,dy)<4) return;
+      if (!drag.active) {
+        map.setPointerCapture(e.pointerId);
+        drag.active=true;
+        map.classList.add('rotating');
+      }
+      rotate(dx*.012,dy*.007);
+      drag.x=e.clientX; drag.y=e.clientY;
+    });
+    function endDrag(e:PointerEvent) {
+      if (drag?.id!==e.pointerId) return;
+      suppressClick=drag.active;
+      drag=null;
+      map.classList.remove('rotating');
+    }
+    map.addEventListener('pointerup',endDrag);
+    map.addEventListener('pointercancel',endDrag);
+    map.addEventListener('lostpointercapture',endDrag);
+    map.addEventListener('pointerleave',e=>{if (!drag?.active) endDrag(e);});
     map.addEventListener('click',e => {
+      if (suppressClick) return;
       const target = (e.target as Element).closest<SVGElement>('[data-point]');
-      if (target) {point=Number(target.dataset.point);render();}
+      if (target) {
+        point=Number(target.dataset.point);
+        render();
+        map.querySelector<SVGElement>('[tabindex="0"]')!.focus({preventScroll:true});
+      }
     });
     map.addEventListener('keydown',e => {
       const forward = e.key==='ArrowRight' || e.key==='ArrowDown';
       if (!forward && e.key!=='ArrowLeft' && e.key!=='ArrowUp') return;
       e.preventDefault();
       const count = map.querySelectorAll('[data-point]').length;
-      point = (point+(forward?1:-1)+count)%count;
-      render();
+      if (e.shiftKey) {
+        const step = forward ? .14 : -.14;
+        const horizontal = e.key==='ArrowLeft' || e.key==='ArrowRight';
+        rotate(horizontal?step:0,horizontal?0:step);
+      } else {
+        point = (point+(forward?1:-1)+count)%count;
+        render();
+      }
       map.querySelector<SVGElement>('[tabindex="0"]')!.focus();
     });
     select.disabled = false;
@@ -151,19 +229,25 @@ select { font:inherit; color:var(--ink); background:rgb(var(--bg-color)); border
 .overlap :global(.density) { stroke-width:1.6; fill-opacity:.14; stroke-linejoin:round; }.overlap :global(.density.fit) { fill:var(--lens); }.overlap :global(.reference) { stroke:var(--a); fill:var(--a); }
 .overlap :global(.truth) { stroke:var(--ink); stroke-width:1; stroke-dasharray:3 3; }
 
-.overlap { --neutral:#d9c9ac; }
-:global(html.dark) .overlap { --neutral:#696763; }
 .ranges { display:grid; grid-template-columns:1fr 1fr; gap:.9rem; margin-bottom:.5rem; }
 .ranges .delay { margin:0; }
 .ranges output { min-width:2.5rem; }
 .pe-grid { grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); align-items:center; }
 .results { min-width:0; }
 .results .axis { margin-bottom:.45rem; }
-.map-key { width:72%; margin:.3rem auto; color:rgb(var(--muted-text-color)); font-variant-numeric:tabular-nums; }
-.map-key i { display:block; height:.35rem; border-radius:1rem; background:linear-gradient(90deg,var(--a),var(--neutral),var(--lens)); }
-.map-key div { display:flex; justify-content:space-between; font-size:.79rem; }
-.map-key span:nth-child(2) { position:absolute; left:50%; transform:translateX(-50%); }.map-key div { position:relative; }
-.selection { text-align:center; color:rgb(var(--muted-text-color)); font-size:.86rem; }
+.wave-layer { position:relative; }
+.arrivals { position:absolute; inset:0; pointer-events:none; }
+.arrivals g { color:var(--a); }.arrivals g[data-arrival="B"] { color:var(--b); }
+.arrivals line { stroke:currentColor; stroke-width:1.2; stroke-linecap:round; stroke-dasharray:1 4; }
+.marker-label,.map-math { text-align:center; font-size:14px; line-height:1.35; }
+.ranges { margin-top:.7rem; }
+.orbit { cursor:grab; touch-action:none; user-select:none; }
+.orbit.rotating,.orbit.rotating :global([data-point]) { cursor:grabbing; }
+.map-key { width:85%; margin:.25rem auto .6rem; color:rgb(var(--muted-text-color)); font: .82rem KaTeX_Main,serif; }
+.map-key i { display:block; height:.55rem; border:1px solid var(--rule); border-radius:2px; }
+.map-key div { height:1.45rem; position:relative; }
+.map-key span { position:absolute; padding-top:.28rem; transform:translateX(-50%); }
+.map-key span::before { content:''; position:absolute; top:0; left:50%; height:.2rem; border-left:1px solid currentColor; }
 .overlap :global([data-point]) { cursor:pointer; }
 .overlap :global(.dot) { stroke:rgb(var(--muted-text-color)); stroke-width:.55; }
 .overlap :global(.point-ring),.overlap :global([data-point]:focus-visible .dot) { fill:none; stroke:var(--ink); stroke-width:1.6; }

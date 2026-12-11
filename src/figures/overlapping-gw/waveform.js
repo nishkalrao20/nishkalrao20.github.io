@@ -7,6 +7,8 @@ const yScale = 88 / (2 * 32767 * grid.scale);
 const xs = Array.from({length:lastSample-firstSample+1}, (_,i) =>
   (10 + 620*i/(lastSample-firstSample)).toFixed(2));
 
+export const arrivalX = ms => Number(xs[Math.round(ms*grid.fs/1000)-firstSample]);
+
 export function waveform({mass,snr,delay}, bank) {
   const row = 1 + Math.round((mass-grid.massMin)/grid.massStep);
   const offset = Math.round(delay*grid.fs/1000);
