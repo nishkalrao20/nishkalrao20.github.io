@@ -16,21 +16,12 @@ import Section from "../components/ResearchSection.astro";
   Since General Relativity is inherently nonlinear, the right question would be "Why stop at linear perturbations!?". We have seen that the post-merger ringdown waveform of a black hole is well described by linear perturbation theory at late times, whose validity has been verified extensively with numerical relativity simulations. However, to probe earlier times, efforts have been undertaken to systematically investigate and incorporate nonlinear effects. Among the nonlinear multitude of effects, there exists evidence of quadratic modes that are excited during mergers.
 
   <ModeSphere>
-    The scalar harmonics $Y_{22}$ and $Y_{44}$ illustrate the angular patterns at fixed display scale, while the traces show their normalized, damped waveforms.
+    The lobes show the scalar harmonic patterns, and the normalized waveforms show how the linear and quadratic modes decay.
   </ModeSphere>
 </Section>
 
 <Section id="gw250114" title="Enter GW250114!">
   GW250114 is the exceptionally loud gravitational wave event to date observed, with a network matched-filter signal-to-noise ratio of $\sim80$. Previous analyses based on quasinormal mode superpositions have suggested evidence for the simultaneous presence of the fundamental and the first overtone of the $\ell = m = 2$ mode in this event. This event provides the most stringent single-event test of GR to date. Recent studies have investigated the evidence for a nonlinear signature in the event. We aim to provide a complementary systematic analysis that we hope will clarify the physical significance of the above findings.
-</Section>
-
-<Section id="event-posteriors" title="What does GW250114 constrain?">
-  <EventPosterior/>
-  <details>
-    <summary>GW250114 inference settings</summary>
-
-    These Hanford–Livingston ringdown runs measure the detector-frame remnant mass $M_f$ and dimensionless spin $a_f$. The slider selects an analyzed start time relative to the run’s reference epoch, in units of $t_{M_f}=G(68.409\,M_\odot)/c^3$. Values are posterior medians with equal-tailed $90\%$ intervals. The quadratic model samples $\mathcal R_{440}=|A_{220\times220}|/|A_{220}|^2$ uniformly on $[0,0.06]$ in the runs’ amplitude convention. At each start time we average the evidences of four seeds per model and combine their posteriors with evidence weights. The uncertainty on $\ln\mathcal B$ is the propagated nested-sampling error.
-  </details>
 </Section>
 
 <Section id="mode-fit" title="How does each mode change the fit?">
@@ -40,5 +31,14 @@ import Section from "../components/ResearchSection.astro";
     <summary>Simulation and fitting method</summary>
 
     The curves use the zero-noise plus polarization from the [SXS:BBH:3617](https://doi.org/10.26138/SXS:BBH:3617) injection. The fit start is measured from the peak of the waveform norm over all multipoles in units of $t_{M_f}=GM_f/c^3$. We fix the Kerr frequencies to the simulation remnant spin $\chi_f \approx 0.686$. The quadratic sum has $\Omega_{220\times220} = 2\Omega_{220}$, including twice the damping rate. At each start time, all selected modes are fitted jointly over the same $40\,t_{M_f}$ window on a uniform grid. We fit both quadratures of each damped sinusoid by trapezoid-weighted least squares.
+  </details>
+</Section>
+
+<Section id="event-posteriors" title="What does GW250114 constrain?">
+  <EventPosterior/>
+  <details>
+    <summary>GW250114 inference settings</summary>
+
+    These Hanford–Livingston ringdown runs measure the detector-frame remnant mass $M_f$ and dimensionless spin $a_f$. The slider selects an analyzed start time relative to the run’s reference epoch, in units of $t_{M_f}=G(68.409\,M_\odot)/c^3$. The contours enclose $90\%$ of the smoothed joint mass–spin posterior. Each amplitude histogram integrates to unity and uses the same bins for every model and start time. The linear amplitudes $A_{220}$ and $A_{221}$ are intrinsic mode magnitudes in the runs’ reference units of $10^{-21}$. The quadratic model samples $\mathcal R_{440}=|A_{220\times220}|/|A_{220}|^2$ uniformly on $[0,0.06]$ in the runs’ amplitude convention. At each start time we average the evidences of four seeds per model and combine their posteriors with evidence weights. The uncertainty on $\ln\mathcal B$ is the propagated nested-sampling error.
   </details>
 </Section>

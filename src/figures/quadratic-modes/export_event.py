@@ -22,8 +22,20 @@ assert term.variant == "free" and term.parents == ("2220", "2220") and term.amp_
 assert [r.model.family for r in data.values()] == ["220", "220+221", "220+221+Q"]
 times = sorted(set.intersection(*(set(r.times) for r in data.values())))
 bf = nl.bayes_factors(data, models, reference).set_index(["model", "time"])
-def interval(samples):
-    return np.quantile(samples, [.05, .5, .95]).round(6).tolist()
+# Use identical bin edges across all models and times for each parameter.
+parameters = ["amp220", "amp221", "ratio_quad"]
+upper = {"ratio_quad": term.amp_bounds[1]}
+for key in parameters[:2]:
+    maximum = max(case.samples[key].max() for case in data.values() if key in case.samples)
+    unit = 10. ** np.floor(np.log10(maximum))
+    upper[key] = float(np.ceil(maximum / unit) * unit)
+
+
+def histogram(samples, key):
+    counts, _ = np.histogram(samples[key], bins=48, range=(0., upper[key]))
+    assert counts.sum() == len(samples)
+    return counts.tolist()
+
 
 rows = []
 for name in models:
@@ -37,20 +49,14 @@ for name in models:
         level = hpd_level(density, .9)
         lines = contourpy.contour_generator(X, Y, density).lines(level)
         assert lines
-        row = dict(mass=interval(samples.final_mass), spin=interval(samples.final_spin),
-                   contour=[line.round(5).tolist() for line in lines],
-                   seeds=int(ev.nseeds), logB=0., error=0.)
+        row = dict(contour=[line.round(5).tolist() for line in lines],
+                   histograms={key: histogram(samples, key) for key in parameters if key in samples},
+                   logB=0., error=0.)
         if name != reference:
             row.update(logB=float(bf.loc[(name,t),"lnB"]), error=float(bf.loc[(name,t),"lnB_err"]))
-        if name == "kerrqqnm":
-            ratio = samples.ratio_quad
-            counts, _ = np.histogram(ratio, bins=30, range=term.amp_bounds)
-            assert counts.sum() == len(ratio)
-            row.update(ratio=interval(ratio), histogram=counts.tolist())
         series.append(row)
     rows.append(series)
-payload = dict(times=times, rows=rows)
+payload = dict(times=times, upper=upper, rows=rows)
 Path(__file__).with_name("event.json").write_text(json.dumps(payload, separators=(",", ":"), allow_nan=False)+"\n")
 print("Start times:", times)
-for name, series in zip(models, rows):
-    print(name, "at 6:", {k:v for k,v in series[times.index(6)].items() if k not in ("contour","histogram")})
+print("Histogram upper limits:", upper)

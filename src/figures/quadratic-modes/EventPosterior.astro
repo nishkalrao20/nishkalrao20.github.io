@@ -1,66 +1,180 @@
 ---
 import katex from 'katex';
 import './mode-choice.css';
-import {times,result,massX,spinY} from './event.js';
-const tex=(s:string)=>katex.renderToString(s);
-const models=['220','220+221',String.raw`220+221+(220\!\times\!220)`];
-const chosen=2, index=times.indexOf(6), row=result(chosen,index);
+import {times, rows, upper, parameters, contour, marginal, massX, spinY, evidenceX, evidenceScale} from './event.js';
+
+const tex = (s:string) => katex.renderToString(s);
+const models = ['220','220+221',String.raw`220+221+(220\!\times\!220)`];
+const names = ['220 only','220 and 221','220, 221 and quadratic self-coupling'];
+const labels = ['A_{220}','A_{221}',String.raw`\mathcal R_{440}`];
+const index = times.indexOf(6);
+const scale = evidenceScale(models.map(() => true));
 ---
 <figure class="event-pe" data-event-pe>
-  <fieldset class="models" data-choices hidden><legend>Ringdown model</legend>
-    {models.map((name,i)=><label><input class="mode-choice" type="radio" name="pe-model" value={i} checked={i===chosen} aria-label={['220 only','220 and 221','220, 221 and quadratic self-coupling'][i]}/><span set:html={tex(name)}/></label>)}
+  <fieldset class="models" aria-label="Models to compare">
+    {models.map((model,i) =>
+      <label data-model-id={i}>
+        <input class="mode-choice" type="checkbox" role="switch" value={i} checked disabled aria-label={names[i]}/>
+        <span set:html={tex(model)}/>
+      </label>
+    )}
   </fieldset>
-  <noscript>Quadratic model at <span set:html={tex(String.raw`t_0=6\,t_{M_f}`)}/>.</noscript>
-  <div class="layout">
-    <div class="joint"><div class="chart-title">Remnant mass and spin</div>
-      <svg viewBox="0 0 300 183" role="img" aria-label="Smoothed joint 90 percent posterior contour of detector-frame remnant mass and spin, with marginal medians">
-        <defs><clipPath id="event-domain"><rect x="37" y="13" width="237" height="143"/></clipPath></defs>
-        {[0,.25,.5,.75,1].map(a=><g><path class="rule" d={`M37 ${spinY(a)}H274`}/><text x="31" y={spinY(a)+4} text-anchor="end">{a}</text></g>)}
-        {[40,60,80,100].map(m=><text x={massX(m)} y="174" text-anchor="middle">{m}</text>)}
-        <g clip-path="url(#event-domain)"><path data-contour class="contour" d={row.contour}/><circle class="median" data-median cx={row.x} cy={row.y} r="3.3"/></g>
-      </svg>
-      <div class="xlabel" set:html={tex(String.raw`M_f\;(M_\odot)`)}/><span class="ylabel" set:html={tex('a_f')}/>
+  <label class="time">
+    <span set:html={tex('t_0')}/>
+    <input data-time type="range" min="0" max={times.length-1} step="1" value={index} disabled
+      aria-label="GW250114 ringdown start time" aria-valuetext="6 remnant-mass time units"/>
+    <span><output>{times[index]}</output> <span set:html={tex('t_{M_f}')}/></span>
+  </label>
+  <p data-empty hidden>Select a model to display its posteriors and Bayes factors.</p>
+  <div data-plots>
+    <div class="layout">
+      <div class="joint">
+        <svg viewBox="0 0 300 183" role="img" aria-label="90 percent joint posterior contours of detector-frame remnant mass and spin">
+          <defs><clipPath id="event-domain"><rect x="37" y="13" width="237" height="143"/></clipPath></defs>
+          {[0,.25,.5,.75,1].map(a => <g><path class="rule" d={`M37 ${spinY(a)}H274`}/><text x="32" y={spinY(a)+4} text-anchor="end">{a}</text></g>)}
+          {[40,60,80,100].map(m => <text x={massX(m)} y="174" text-anchor="middle">{m}</text>)}
+          <g clip-path="url(#event-domain)">{models.map((_,i) =>
+            <path data-model-id={i} class="area" data-contour d={contour(i,index)}/>)}</g>
+        </svg>
+        <div class="xlabel" set:html={tex(String.raw`M_f\;(M_\odot)`)}/><span class="ylabel" set:html={tex('a_f')}/>
+      </div>
+      <div class="marginals">
+        {parameters.map((key,k) => {
+          const {paths,ceiling} = marginal(index,key);
+          return <div class="marginal" data-parameter={key}>
+            <div class="parameter" set:html={tex(labels[k])}/>
+            <svg viewBox="0 0 270 62" role="img" aria-label={`Marginal posterior density of ${['fundamental amplitude','first overtone amplitude','quadratic amplitude ratio'][k]}`}>
+              <path class="rule" d="M33 7H255 M33 45H255"/>
+              <text data-ceiling x="29" y="11" text-anchor="end">{ceiling}</text>
+              {[0,.5,1].map(v => <text x={33+222*v} y="59" text-anchor="middle">{upper[key]*v}</text>)}
+              {paths.map((path,i) => path && <path data-model-id={i} class="area" data-density d={path}/>)}
+            </svg>
+          </div>;
+        })}
+      </div>
     </div>
-    <div class="values" aria-live="polite">
-      <div class="entry"><span set:html={tex(String.raw`M_f/M_\odot`)}/><span><b data-mass>{row.mass[0]}</b> <small data-mass-range>{row.mass[1]}</small></span></div>
-      <div class="entry"><span set:html={tex('a_f')}/><span><b data-spin>{row.spin[0]}</b> <small data-spin-range>{row.spin[1]}</small></span></div>
-      <div class="entry"><span set:html={tex(String.raw`\mathcal R_{440}`)}/><span><b data-ratio>{row.ratio?.[0]}</b> <small data-ratio-range>{row.ratio?.[1]}</small></span></div>
-      <svg class="ratio-hist" data-ratio-plot viewBox="0 0 192 53" role="img" aria-label="Marginal posterior for the quadratic amplitude ratio across its uniform prior from zero to 0.06">
-        <g transform="translate(6 0)"><path class="contour" data-hist d={row.histogram}/><text y="50">0</text><text x="180" y="50" text-anchor="end">0.06</text></g>
+    <div class="evidence" aria-label="Log Bayes factors across start times">
+      <div class="evidence-label" set:html={tex(String.raw`\ln\mathcal B`)}/>
+      <svg viewBox="0 0 612 130" role="img" aria-label="Natural log Bayes factors relative to the 220 plus 221 model, with nested-sampling uncertainties">
+        <g data-grid>{scale.ticks.map(v => <g><path class="rule" d={`M42 ${scale.y(v)}H592`}/>
+          <text x="36" y={scale.y(v)+4} text-anchor="end">{v}</text></g>)}</g>
+        <path class="cursor" data-cursor d={`M${evidenceX(times[index])} 7V111`}/>
+        {rows.map((series,i) => <g data-model-id={i} data-evidence>
+          <path class="trend" d={series.map((r,j) => (j?'L':'M')+evidenceX(times[j])+' '+scale.y(r.logB)).join('')}/>
+          {series.map((r,j) => <g data-point>
+            <title>{names[i]}, start time {times[j]}, log Bayes factor {r.logB.toFixed(2)} ± {r.error.toFixed(2)}</title>
+            <path class="error" d={`M${evidenceX(times[j])} ${scale.y(r.logB-r.error)}V${scale.y(r.logB+r.error)}`}/>
+            <circle cx={evidenceX(times[j])} cy={scale.y(r.logB)} r={j===index?4:2.3}/>
+          </g>)}
+        </g>)}
+        {[0,3,6,9,12,15,18].map(t=><text x={evidenceX(t)} y="127" text-anchor="middle">{t}</text>)}
       </svg>
-      <div class="entry evidence"><span set:html={tex(String.raw`\mathcal B`)}/><b data-bf>{row.bf}</b></div>
-      <div class="entry"><span set:html={tex(String.raw`\ln\mathcal B`)}/><span data-logbf>{row.logB}</span></div>
+      <div class="xlabel" set:html={tex('t_0/t_{M_f}')}/>
     </div>
   </div>
-  <label class="time" data-time-control hidden><span set:html={tex('t_0')}/><input data-time type="range" min="0" max={times.length-1} step="1" value={index} aria-label="GW250114 ringdown start time" aria-valuetext="6 remnant-mass time units"/><span><output data-start-output>{times[index]}</output> <span set:html={tex('t_{M_f}')}/></span></label>
-  <figcaption>Shading marks the smoothed 90% joint contour. Ranges give the central 90% of each marginal posterior. Bayes factors compare the selected model with <span set:html={tex('220+221')}/> at the same start time.</figcaption>
+  <figcaption>The contours enclose 90% of the joint posterior, and the Bayes factors compare each model with <span set:html={tex('220+221')}/> at the same start time.</figcaption>
 </figure>
 <script>
- import {result,times} from './event.js';
- for(const fig of document.querySelectorAll<HTMLElement>('[data-event-pe]')) {
-   const get=(key:string)=>fig.querySelector<HTMLElement>(`[data-${key}]`)!;
-   const range=fig.querySelector<HTMLInputElement>('[data-time]')!;
-   function render() {
-     const model=Number(fig.querySelector<HTMLInputElement>('input[type=radio]:checked')!.value);
-     const index=range.valueAsNumber, r=result(model,index);
-     get('contour').setAttribute('d',r.contour);get('median').setAttribute('cx',String(r.x));get('median').setAttribute('cy',String(r.y));
-     for(const [name,values] of Object.entries({mass:r.mass,spin:r.spin,ratio:r.ratio||['—','Absent from model']})){
-       get(name).textContent=values[0];get(name+'-range').textContent=values[1];
-     }
-     get('ratio-plot').toggleAttribute('hidden',!r.ratio);get('hist').setAttribute('d',r.histogram);
-     get('bf').textContent=r.bf;get('logbf').textContent=r.logB;get('start-output').textContent=String(times[index]);
-     range.setAttribute('aria-valuetext',times[index]+' remnant-mass time units');
-   }
-   fig.querySelectorAll('input[type=radio]').forEach(el=>el.addEventListener('change',render));range.addEventListener('input',render);
-   get('choices').hidden=false;get('time-control').hidden=false;render();
- }
+  import {times, rows, contour, marginal, evidenceX, evidenceScale} from './event.js';
+
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-event-pe]')) {
+    const switches = [...fig.querySelectorAll<HTMLInputElement>('.mode-choice')];
+    const slider = fig.querySelector<HTMLInputElement>('[data-time]')!;
+    const grid = fig.querySelector<SVGGElement>('[data-grid]')!;
+    const tick = grid.firstElementChild!;
+
+    function render() {
+      const active = switches.map(s => s.checked);
+      const index = slider.valueAsNumber;
+      const time = times[index];
+      fig.querySelector('output')!.value = String(time);
+      slider.setAttribute('aria-valuetext',time+' remnant-mass time units');
+      fig.querySelector<HTMLElement>('[data-empty]')!.hidden = active.some(Boolean);
+      fig.querySelector<HTMLElement>('[data-plots]')!.hidden = !active.some(Boolean);
+
+      for (const layer of fig.querySelectorAll<SVGElement>('svg [data-model-id]')) {
+        layer.toggleAttribute('hidden',!active[Number(layer.dataset.modelId)]);
+      }
+      for (const path of fig.querySelectorAll<SVGPathElement>('[data-contour]')) {
+        path.setAttribute('d',contour(Number(path.dataset.modelId),index));
+      }
+      for (const panel of fig.querySelectorAll<HTMLElement>('[data-parameter]')) {
+        const {paths,ceiling} = marginal(index,panel.dataset.parameter!);
+        panel.hidden = !paths.some((path:string,i:number) => path && active[i]);
+        panel.querySelector('[data-ceiling]')!.textContent = String(ceiling);
+        for (const curve of panel.querySelectorAll<SVGPathElement>('[data-density]')) {
+          curve.setAttribute('d',paths[Number(curve.dataset.modelId)]);
+        }
+      }
+      const {ticks,y} = evidenceScale(active);
+      grid.replaceChildren(...ticks.map(value => {
+        const node = tick.cloneNode(true) as SVGGElement;
+        node.querySelector('path')!.setAttribute('d',`M42 ${y(value)}H592`);
+        const label = node.querySelector('text')!;
+        label.setAttribute('y',String(y(value)+4));
+        label.textContent = String(value);
+        return node;
+      }));
+      fig.querySelector('[data-cursor]')!.setAttribute('d',`M${evidenceX(time)} 7V111`);
+      for (const group of fig.querySelectorAll<SVGGElement>('[data-evidence]')) {
+        const series = rows[Number(group.dataset.modelId)];
+        group.querySelector('.trend')!.setAttribute('d',series.map((r,j) =>
+          (j?'L':'M')+evidenceX(times[j])+' '+y(r.logB)).join(''));
+        group.querySelectorAll('[data-point]').forEach((point,j) => {
+          const r = series[j];
+          const dot = point.querySelector('circle')!;
+          dot.setAttribute('r',j===index?'4':'2.3');
+          dot.setAttribute('cy',String(y(r.logB)));
+          point.querySelector('path')!.setAttribute('d',`M${evidenceX(times[j])} ${y(r.logB-r.error)}V${y(r.logB+r.error)}`);
+        });
+      }
+    }
+    for (const toggle of switches) {
+      toggle.disabled = false;
+      toggle.addEventListener('change',render);
+    }
+    slider.disabled = false;
+    slider.addEventListener('input',render);
+    render();
+  }
 </script>
 <style>
-.event-pe{--tone:var(--accent-color);border-block:1px solid var(--rule);padding:.65rem 0;color:rgb(var(--text-color))}.event-pe [hidden]{display:none}
-.models{display:flex;flex-wrap:wrap;gap:.2rem 1rem;align-items:center;border:none;padding:0;margin:0 0 .6rem}.models legend{font-size:.9em;color:rgb(var(--muted-text-color))}.models label{display:inline-flex;align-items:center;min-height:2rem;gap:.3rem;cursor:pointer}.models input,.time input{accent-color:var(--tone)}
-.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1rem;align-items:center}.chart-title{text-align:center}.joint{position:relative;padding-left:.8rem}.joint svg,.ratio-hist{display:block;width:100%;height:auto}.xlabel{text-align:center}.ylabel{position:absolute;top:43%;left:.1rem}
-.rule{stroke:var(--rule);stroke-width:.8}.contour{stroke:var(--tone);fill:var(--tone);fill-opacity:.16;stroke-width:1.5}.median{fill:var(--tone)}text{font:12px KaTeX_Main,serif;fill:rgb(var(--muted-text-color))}
-.entry{display:flex;align-items:baseline;justify-content:space-between;gap:.35rem;line-height:1.45;font-variant-numeric:tabular-nums}.entry b{font-weight:600}.entry small{color:rgb(var(--muted-text-color));font-size:.85em}.ratio-hist{max-height:3.3rem}.ratio-hist text{font-size:10px}.evidence{border-top:1px solid var(--rule);padding-top:.35rem;margin-top:.35rem}
-.time{display:flex;align-items:center;gap:.65rem;margin:.6rem 0}.time input{flex:1;min-width:0}.time>span:last-child{min-width:3.6rem;text-align:right}
-@media(max-width:560px){.layout{grid-template-columns:1fr;gap:.3rem}.joint{max-width:19rem;width:100%;margin:auto}.values{max-width:24rem;width:100%;margin:auto}.ratio-hist{max-height:3.25rem}.models{gap:.15rem .65rem;font-size:.9rem}}
+.event-pe { --teal:#206d73; --ochre:#8a6a21; --clay:#9a4d36; border-block:1px solid var(--rule); padding:.65rem 0; }
+:global(html.dark) .event-pe { --teal:#8bcacb; --ochre:#dfc47c; --clay:#eea890; }
+[data-model-id="0"] { --tone:var(--teal); }
+[data-model-id="1"] { --tone:var(--ochre); --dash:5 2.5; }
+[data-model-id="2"] { --tone:var(--clay); --dash:2 1.5; }
+.event-pe [hidden] { display:none; }
+.models { display:flex; flex-wrap:wrap; align-items:center; gap:.15rem 1rem; border:0; padding:0; margin:0; min-width:0; }
+.models label { display:inline-flex; align-items:center; min-height:2rem; gap:.35rem; cursor:pointer; }
+.models .mode-choice { --accent-color:var(--tone); }
+.time { display:flex; align-items:center; gap:.65rem; margin:.25rem 0 .5rem; }
+.time input { flex:1; min-width:0; accent-color:var(--accent-color); }
+.time>span:last-child { min-width:3.6rem; text-align:right; }
+.layout { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:.65rem; align-items:center; }
+.joint { position:relative; padding-left:.75rem; }
+.joint svg,.marginal svg,.evidence svg { display:block; width:100%; height:auto; }
+.xlabel,.parameter { text-align:center; }
+.ylabel { position:absolute; top:40%; left:0; }
+.parameter,.evidence-label,.xlabel { font-size:.94rem; }
+text { font:12px KaTeX_Main,serif; fill:rgb(var(--muted-text-color)); }
+.rule,.cursor { stroke:var(--rule); stroke-width:.9; fill:none; }
+.cursor { stroke:rgb(var(--muted-text-color)); stroke-dasharray:2 3; }
+.area { stroke:var(--tone); fill:var(--tone); fill-opacity:.12; stroke-width:1.5; stroke-dasharray:var(--dash,none); stroke-linejoin:round; }
+.evidence { margin:.45rem 0; }
+.evidence-label { margin-left:.25rem; }
+.trend,.error { fill:none; stroke:var(--tone); stroke-width:1.7; }
+.trend { stroke-dasharray:var(--dash,none); }
+[data-point] circle { fill:var(--tone); }
+@media(max-width:560px) {
+  .models { font-size:.87rem; gap:.1rem .6rem; }
+  .layout { grid-template-columns:minmax(0,1fr); gap:.4rem; }
+  .joint { width:100%; max-width:17rem; margin:auto; padding-left:1rem; }
+  .marginals { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.3rem .6rem; }
+  .marginal[data-parameter="ratio_quad"] { grid-column:2; }
+  .parameter,.xlabel,.ylabel { font-size:.78rem; }
+  .joint text { font-size:13px; }
+  .marginal text { font-size:17px; }
+  .evidence text { font-size:17px; }
+}
 </style>
