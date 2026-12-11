@@ -1,124 +1,29 @@
 ---
-import { curve, marker, peakTime, plotX, plotY, startTime, endTime, directEnd } from "./amplitude.js";
-import katex from "katex";
-import { band, barrier, ergoEdge, horizon, lightRing, outer, path, onFunnel, rim, screenPoint, spokes, trail, wavePath } from "./geometry.js";
-import { atTime, particle, pulses, photonRadius } from "./plunge.js";
-const rings = [1.12, 1.42, 1.82, 2.13, 2.78, 3.26, 3.78, 4.45, outer];
-const bands = [[horizon,ergoEdge,"ergo"],[barrier[0],barrier[1],"belt"],[2.12,2.79,"crest"]] as const;
-const poster = pulses.find(p => p[0].r === photonRadius)![0].t+1;
-const [sx,sy] = screenPoint(atTime(particle,poster));
+import { horizon, lightRing, orbitArrow, rim, rings, spokes } from "./geometry.js";
 ---
-<figure class="light-ring" data-kerr-plunge data-poster={poster}>
-  <svg class="scene" viewBox="0 0 660 337" role="img" aria-labelledby="funnel-title funnel-desc">
-    <title id="funnel-title">A particle plunges through the prograde light ring</title>
-    <desc id="funnel-desc">In a fixed equatorial view, a test particle follows a timelike Kerr geodesic with the energy and angular momentum of the innermost stable circular orbit. The dimensionless spin is 0.7. The particle crosses the highlighted light ring and disappears at the horizon. Arrows launched from its path travel outward along selected null geodesics, including from both flanks of the scattering barrier and the light ring. Wave shapes and funnel height are schematic.</desc>
-    <defs>{["direct","scattered"].map(kind => <marker id={`plunge-${kind}`} viewBox="0 0 10 8" refX="10" refY="4" markerWidth="4" markerHeight="3.2" orient="auto">
-      <path class={`tip ${kind}`} d="M0 0L10 4L0 8L2 4Z"/>
-    </marker>)}</defs>
-    {[1,0].map(side => bands.map(([a,b,kind]) => <path class={kind} d={band(a,b,side)}/>))}
-    {rings.map(r => <path class="mesh" d={rim(r)}/>)}{spokes.map(d => <path class="mesh" d={d}/>)}
-    <path class="photon-ring" d={rim(lightRing)}/>
-    <path class="orbit" d={path(particle.filter((_,i)=>i%4===0).map(onFunnel))}/>
-    <path class="trail" data-trail d={trail(particle,poster-5,poster,60)}/>
-    {pulses.map(ray => {
-      const kind=ray[0].r>2.72?"direct":"scattered";
-      const d=wavePath(ray,poster);
-      return <path data-wave class={kind} d={d} visibility={d?"visible":"hidden"} marker-end={`url(#plunge-${kind})`}/>;
-    })}
-    <path class="horizon" d={rim(horizon)}/>
-    <circle class="source" data-particle cx={sx} cy={sy} r="5.2"/>
-  </svg>
-  <div class="amplitude-head"><span set:html={katex.renderToString(String.raw`|\widehat{\Psi}_{22}|`)}/>
-  </div>
-  <svg class="amplitude-chart" viewBox="0 0 660 211" role="img" aria-labelledby="amplitude-title amplitude-desc">
-    <title id="amplitude-title">Filtered curvature waveform from a Kerr plunge</title>
-    <desc id="amplitude-desc">The full-trajectory curve shows the modulus of the filtered curvature at infinity, with the direct-wave interval in teal. The orange curve uses the source window inside the light ring and the data release’s treatment of the burst from the edge of that window. Faint oscillations show the absolute real parts. The dashed line marks light-ring crossing at zero. The dot follows the outgoing-ray time of the particle.</desc>
+<figure class="light-ring">
+  <svg viewBox="60 48 540 281" role="img" aria-labelledby="light-ring-title light-ring-desc">
+    <title id="light-ring-title">The prograde equatorial light ring of a Kerr black hole</title>
+    <desc id="light-ring-desc">The dark inner rim marks the event horizon. The highlighted circle is the unstable circular photon orbit for dimensionless spin 0.7. Its arrow points along the orbit. The mesh height and radial spacing are schematic.</desc>
     <defs>
-      <clipPath id="plunge-plot-clip"><rect x={plotX(startTime)} y="14" width={plotX(endTime)-plotX(startTime)} height="166"/></clipPath>
-      <linearGradient id="plunge-wave-colors" gradientUnits="userSpaceOnUse" x1={plotX(startTime)} x2={plotX(endTime)}>
-        {[[startTime,"full"],[peakTime,"full"],[peakTime+4,"direct"],[directEnd-4,"direct"],[directEnd,"full"],[endTime,"full"]].map(([t,c])=><stop offset={(Number(t)-startTime)/(endTime-startTime)} class={`stop-${c}`}/>)}
-      </linearGradient>
+      <marker id="orbit-direction" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.8" markerHeight="4.8" orient="auto">
+        <path class="tip" d="M0 0L10 5L0 10L2.5 5Z"/>
+      </marker>
     </defs>
-    {[-4,-3,-2,-1,0,1].map(e=><g><path class="guide" d={`M49 ${plotY(10**e)}H644`}/><text class="ticks" x="41" y={plotY(10**e)+4} text-anchor="end">10<tspan baseline-shift="super" font-size=".73em">{String(e).replace("-","−")}</tspan></text></g>)}
-    {[-60,-40,-20,0,10].map(t=><text class="ticks" x={plotX(t)} y="201" text-anchor="middle">{String(t).replace("-","−")}</text>)}
-    <path class="ring-guide" d={`M${plotX(0)} 14V180`}/>
-    <g clip-path="url(#plunge-plot-clip)">
-      <path class="oscillation" d={curve(true)} stroke="url(#plunge-wave-colors)"/>
-      <path class="modulus" d={curve(false)} stroke="url(#plunge-wave-colors)"/>
-      <path class="oscillation interior" d={curve(true,"inside")}/>
-      <path class="modulus interior" d={curve(false,"inside")}/>
-      <circle class="wave-marker" data-wave-marker cx={marker(poster)?.x} cy={marker(poster)?.y} r="3.6"/>
+    <g class="mesh">
+      {rings.map(r=><path d={rim(r)}/>)}
+      {spokes.map(d=><path d={d}/>)}
     </g>
+    <path class="horizon" d={rim(horizon)}/>
+    <path class="orbit" d={rim(lightRing)}/>
+    <path class="orbit" d={orbitArrow} marker-end="url(#orbit-direction)"/>
   </svg>
-  <div class="time-axis">Retarded time</div>
-  <figcaption>Kerr plunge waveform at infinity. <a href="https://doi.org/10.5281/zenodo.22071387">Waveform data</a></figcaption>
+  <figcaption>The highlighted circle traces the prograde light ring. The dark inner rim marks the event horizon.</figcaption>
 </figure>
-<script>
-  import { marker, plungeStart } from "./amplitude.js";
-  import { atTime, crossing, cycleEnd, particle, pulses } from "./plunge.js";
-  import { screenPoint, trail, wavePath } from "./geometry.js";
-  for (const figure of document.querySelectorAll<HTMLElement>('[data-kerr-plunge]')) {
-    const emitter=figure.querySelector<SVGCircleElement>('[data-particle]')!;
-    const waveMarker=figure.querySelector<SVGCircleElement>('[data-wave-marker]')!;
-    const wake=figure.querySelector<SVGPathElement>('[data-trail]')!;
-    const waves=figure.querySelectorAll<SVGPathElement>('[data-wave]');
-    const motion=matchMedia('(prefers-reduced-motion: reduce)');
-    let visible=false, frame=0, previous=0, time=plungeStart;
-    function draw(t:number) {
-      const amplitude=marker(t);
-      waveMarker.setAttribute('visibility',amplitude?'visible':'hidden');
-      if(amplitude) {
-        waveMarker.setAttribute('cx',String(amplitude.x));waveMarker.setAttribute('cy',String(amplitude.y));
-      }
-      const [x,y]=screenPoint(atTime(particle,t));
-      emitter.setAttribute('cx',String(x)); emitter.setAttribute('cy',String(y));
-      emitter.setAttribute('visibility', t<crossing?'visible':'hidden');
-      wake.setAttribute('d',t<crossing+5?trail(particle,Math.max(plungeStart,t-5),Math.min(t,crossing),60):'');
-      waves.forEach((el,i)=>{
-        const ray=pulses[i], d=wavePath(ray,t);
-        el.setAttribute('visibility',d?'visible':'hidden');
-        if(d) {
-          el.setAttribute('d',d);
-          el.style.opacity=String(Math.min(1,(ray.at(-1)!.t-t)/0.8,(t-ray[0].t)/0.2));
-        }
-      });
-    }
-    function tick(now:number) {
-      if(!previous) previous=now;
-      if(now-previous>=1000/30) {
-        time=plungeStart+(time-plungeStart+Math.min(now-previous,100)/320)%(cycleEnd-plungeStart);
-        previous=now; draw(time);
-      }
-      frame=requestAnimationFrame(tick);
-    }
-    function sync() {
-      cancelAnimationFrame(frame); previous=0;
-      if(motion.matches) draw(Number(figure.dataset.poster));
-      else if(visible && !document.hidden) { draw(time); frame=requestAnimationFrame(tick); }
-    }
-    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(figure);
-    motion.addEventListener('change',sync); document.addEventListener('visibilitychange',sync);
-  }
-</script>
 <style>
-.light-ring {--mesh:rgb(var(--muted-text-color));--ring:var(--accent-color);--water:#246c71;--gold:#9b6724;--ink:rgb(var(--text-color))}
-:global(html.dark) .light-ring {--water:#81c8ca;--gold:#e6b979}
-.scene {display:block;width:100%;height:auto}.scene path {stroke-linejoin:round;stroke-linecap:round}
-.mesh,.photon-ring,.orbit,.trail,.scattered,.direct {fill:none}
-.mesh {stroke:var(--mesh);opacity:.43;stroke-width:.72}
-.ergo {fill:var(--water);opacity:.22}.belt {fill:var(--gold);opacity:.17}.crest {fill:var(--gold);opacity:.15}
-.photon-ring {stroke:var(--ring);stroke-width:2.5}
-.orbit,.trail {stroke:var(--ink)}.orbit {opacity:.30;stroke-width:1;stroke-dasharray:3 4}.trail {stroke-width:1.8}
-.scattered {stroke:var(--water);stroke-width:2.1}.direct {stroke:var(--gold);stroke-width:2}
-.tip.scattered {fill:var(--water)}.tip.direct {fill:var(--gold)}.scene .tip {stroke:none}
-.horizon {fill:#181a19;stroke:var(--mesh);stroke-width:.8}.source {fill:var(--ink);stroke:rgb(var(--bg-color));stroke-width:1.5}
-@media(max-width:600px){.source {r:6px}}
-.amplitude-head,.time-axis {color:var(--ink);font:.95rem/1.3 var(--body-font)}
-.amplitude-head {display:flex;align-items:baseline;justify-content:space-between}.time-axis {text-align:center;margin:0 0 .4rem}
-.amplitude-chart {width:100%;display:block}.guide {fill:none;stroke:var(--mesh);stroke-width:.65;opacity:.26}
-.stop-full {stop-color:var(--ink)}.stop-direct {stop-color:var(--water)}
-.oscillation,.modulus {fill:none;stroke-linejoin:round}.modulus {stroke-width:2.6}.oscillation {stroke-width:1.35;opacity:.42}
-.ring-guide {stroke:var(--gold);stroke-width:1.4;stroke-dasharray:4 4}.interior {stroke:#b25c18}:global(html.dark) .interior {stroke:#f4a955}
-.wave-marker {fill:var(--ink);stroke:rgb(var(--bg-color));stroke-width:1.2}.ticks {font:14px KaTeX_Main,serif;fill:var(--mesh)}
-@media(max-width:550px){.ticks{font-size:18px}}
+  svg {display:block;width:100%;height:auto}
+  .mesh {fill:none;stroke:rgb(var(--muted-text-color));stroke-width:.85;opacity:.45}
+  .horizon {fill:#1c201f;stroke:rgb(var(--muted-text-color));stroke-width:1}
+  .orbit {fill:none;stroke:var(--accent-color);stroke-width:2.6}
+  .tip {fill:var(--accent-color)}
 </style>

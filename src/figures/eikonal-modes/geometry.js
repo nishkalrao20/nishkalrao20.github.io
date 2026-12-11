@@ -1,52 +1,26 @@
-import { atTime, horizonRadius, photonRadius } from "./plunge.js";
-// The logarithmic display scale separates the near-horizon landmarks.
-// Only the radial coordinate and azimuth encode physical positions.
+// Boyer–Lindquist radii in units of the black-hole mass.
+const spin = 0.7;
+const horizonRadius = 1 + Math.sqrt(1-spin**2);
+const photonRadius = 2*(1+Math.cos(2*Math.acos(-spin)/3));
 const scale = 1.6 / Math.log1p((photonRadius-horizonRadius)/0.42);
-export const drawingRadius = r => 0.85 + scale*Math.log1p((r-horizonRadius)/0.42);
-const tau = 2 * Math.PI;
-export const horizon = 0.85;
-export const lightRing = 2.45;
-export const outer = 5.25;
-export const ergoEdge = drawingRadius(2);
-export const barrier = [1.82, 3.26];
-export const height = r => 2.5 - 4 / r ** 0.8;
-const surface = (r, a) => [r * Math.cos(a), r * Math.sin(a), height(r)];
-const samples = (n, f) => Array.from({length: n + 1}, (_, i) => f(i / n));
+const drawingRadius = r => 0.85 + scale*Math.log1p((r-horizonRadius)/0.42);
+export const horizon = drawingRadius(horizonRadius);
+export const lightRing = drawingRadius(photonRadius);
+const outer = 5.25;
+const turn = 2*Math.PI;
 
-export function project([x, y, z]) {
-  return [330 + 47 * x, 203 + 47 * (0.36*y - Math.sqrt(1 - 0.36**2)*z)];
+// Both height and radial spacing are for illustration.
+function point(radius, angle) {
+  const z = 2.5 - 4/radius**0.8;
+  const x = 330 + 47*radius*Math.cos(angle);
+  const y = 203 - 47*(0.36*radius*Math.sin(angle) + Math.sqrt(1-0.36**2)*z);
+  return [x.toFixed(2), y.toFixed(2)].join(' ');
 }
-export function path(points) {
-  return points.map((p, i) => {
-    const [x, y] = project(p);
-    return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
-  }).join(' ');
+function path(count, sample) {
+  return 'M'+Array.from({length:count+1}, (_,i)=>sample(i/count)).join('L');
 }
-export const rim = r => path(samples(120, u => surface(r, tau*u))) + 'Z';
-export function band(inner, outerEdge, side) {
-  const edge = (r, reverse) => samples(60, u => surface(r, Math.PI*(side + (reverse ? 1-u : u))));
-  return path([...edge(inner, false), ...edge(outerEdge, true)]) + 'Z';
-}
-export const spokes=Array.from({length:24}, (_, i) => path(samples(48,u =>
-  surface(horizon+(outer-horizon)*u,tau*i/24))));
-export const onFunnel = ({r,phi}) => surface(drawingRadius(r),phi);
-export const screenPoint = point => project(onFunnel(point));
-export function trail(points,start,end,count) {
-  return path(samples(count,u=>onFunnel(atTime(points,start+(end-start)*u))));
-}
-// Decorate the interior of each ray in the image plane as in the TikZ figure.
-// Both ends lie on the null geodesic; the tip advances in Kerr-Schild time.
-export function wavePath(points,t) {
-  const launch=points[0].t, exit=points.at(-1).t;
-  if(t<=launch || t>=exit) return '';
-  const start=Math.max(launch,t-4.5);
-  const axis=samples(48,u=>screenPoint(atTime(points,start+(t-start)*u)));
-  const length=axis.reduce((s,p,i)=>s+(i?Math.hypot(p[0]-axis[i-1][0],p[1]-axis[i-1][1]):0),0);
-  return axis.map(([x,y],i)=>{
-    const a=axis[Math.max(0,i-1)], b=axis[Math.min(i+1,48)];
-    const dx=b[0]-a[0],dy=b[1]-a[1],norm=Math.hypot(dx,dy)||1;
-    const u=i/48;
-    const offset=Math.min(2.8,length/18)*Math.sin(6*Math.PI*u)*Math.sin(Math.PI*u);
-    return (i?'L':'M')+(x-dy*offset/norm).toFixed(2)+' '+(y+dx*offset/norm).toFixed(2);
-  }).join(' ');
-}
+export const rim = radius => path(120, u=>point(radius, turn*u))+'Z';
+export const rings = [1.12,1.42,1.82,2.13,2.78,3.26,3.78,4.45,outer];
+export const spokes = Array.from({length:24}, (_,i)=>
+  path(48, u=>point(horizon+(outer-horizon)*u, turn*i/24)));
+export const orbitArrow = path(18, u=>point(lightRing, turn*(0.69+0.09*u)));
