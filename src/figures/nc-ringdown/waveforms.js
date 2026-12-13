@@ -36,5 +36,5 @@ export function chart(id, row, residual) {
   const merger=`<path class="merger" d="M${x(0)} 8V${bottom}"/>`;
   const labels=residual ? [-15,0,15,30,45,60].map(t=>`<text x="${x(t)}" y="${bottom+17}" text-anchor="middle">${t}</text>`).join('') : '';
   const title=residual?'Real strain residual, model minus numerical relativity':'Real quadrupolar strain and two post-merger models';
-  return `<svg viewBox="0 0 604 ${bottom+(residual?23:4)}" role="img" aria-label="${title} for RIT:${id}, local fits">${guides}${merger}${residual?'':curve('nr',nr,0)}${curve('hyp',row.HypTan,start)}${curve('rat',row.RatExp,start)}${labels}</svg>`;
+  return `<svg viewBox="0 0 604 ${bottom+(residual?23:4)}" role="img" aria-label="${title} for RIT:${id}, local fits">${guides}${merger}<g data-traces>${residual?'':curve('nr',nr,0)}${curve('hyp',row.HypTan,start)}${curve('rat',row.RatExp,start)}</g>${labels}</svg>`;
 }

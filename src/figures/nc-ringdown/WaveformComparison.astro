@@ -80,6 +80,21 @@ const models = [
     e.addEventListener('input', render);
     e.disabled = false;
     render();
+
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        for (const traces of figure.querySelectorAll('[data-traces]')) {
+          traces.animate([
+            {clipPath: 'inset(0 92% 0 0) view-box'},
+            {clipPath: 'inset(0 0 0 0) view-box'},
+          ], {duration: 2100, easing: 'linear'});
+        }
+      }, {threshold: 0.35});
+      observer.observe(figure.querySelector('[data-strain]')!);
+      e.addEventListener('input', () => observer.disconnect(), {once: true});
+    }
   }
   for (const figure of document.querySelectorAll<HTMLElement>('[data-eccentric]')) {
     activate(figure).catch(()=>{figure.querySelector('[data-run]')!.textContent='RIT:1479 · catalog unavailable';});
