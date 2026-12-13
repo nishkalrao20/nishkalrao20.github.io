@@ -1,14 +1,9 @@
 export const initial = '1479';
 
-export function catalogGroups(data) {
-  const groups = new Map();
-  for (const [id, row] of Object.entries(data)) {
-    if (!groups.has(row.q)) groups.set(row.q, []);
-    groups.get(row.q).push(id);
-  }
-  return [...groups.entries()].sort(([a],[b])=>a-b).map(([q,ids])=>({
-    q, ids: ids.sort((a,b)=>data[a].e0-data[b].e0 || Number(a)-Number(b))
-  }));
+export function orderedRunIds(data) {
+  return Object.keys(data).sort((a, b) =>
+    data[a].e0 - data[b].e0 || data[a].q - data[b].q || Number(a) - Number(b)
+  );
 }
 
 const x = t => 48 + 540*(t+15)/75;

@@ -31,7 +31,7 @@ import Section from "../components/ResearchSection.astro";
 </Section>
 
 <Section id="waveforms" title="What changes just after merger?">
-  Use the mass ratio $q$ and initial eccentricity $e_0$ to explore 223 RIT waveforms. At each slider position, the two curves show how well the eccentric and quasicircular templates fit that numerical simulation near merger.
+  Explore 223 RIT waveforms in order of initial eccentricity $e_0$. At each slider position, the two curves show how well the eccentric and quasicircular templates fit that numerical simulation near merger.
 
   <WaveformComparison>
     The dotted line marks merger. The lower panel shows the fitted strain minus the numerical strain on its own vertical scale.
@@ -40,9 +40,9 @@ import Section from "../components/ResearchSection.astro";
   <details>
     <summary>Waveforms and fit conventions</summary>
 
-    The sliders step through the available catalog runs. Changing the larger-to-smaller mass ratio selects the closest available initial eccentricity at the new mass ratio. The RIT identifier gives the simulation shown.
+    Each slider position selects one simulation. Runs with the same initial eccentricity are ordered by their larger-to-smaller mass ratio $q$, shown below the RIT identifier.
 
-    For this figure we refit RatExp (ecc) and HypTan (quasicircular) to the complex strain of each binary by unweighted least squares over the first $60M$ after the archived merger time, where $M$ is the total initial mass. Both fits use the numerical remnant mass and spin and a free merger phase. RatExp uses the measured merger amplitude, frequency, and amplitude curvature. HypTan uses the quasicircular calibration for the merger amplitude and frequency. The plotted strain is the real part of the dominant quadrupole. Data adapted from the [project repository](https://github.com/nishkalrao20/nc_ringdown) under [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/).
+    For this figure we refit RatExp (Eccentric) and HypTan (Quasicircular) to the complex strain of each binary by unweighted least squares over the first $60M$ after the archived merger time, where $M$ is the total initial mass. Both fits use the numerical remnant mass and spin and a free merger phase. RatExp uses the measured merger amplitude, frequency, and amplitude curvature. HypTan uses the quasicircular calibration for the merger amplitude and frequency. The plotted strain is the real part of the dominant quadrupole. Data adapted from the [project repository](https://github.com/nishkalrao20/nc_ringdown) under [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/).
   </details>
 </Section>
 
