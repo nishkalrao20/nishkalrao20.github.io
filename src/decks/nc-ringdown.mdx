@@ -3,11 +3,20 @@ title: "Ringdown of highly eccentric mergers"
 repo: "https://github.com/nishkalrao20/nc_ringdown"
 area: "Black-hole response and ringdown"
 order: 4
-summary: "Studying how orbital eccentricity shapes the post-merger amplitude and capturing its features with a phenomenological model."
-progress: null
+summary: "Studying how orbital eccentricity influences the post-merger amplitude and capturing its features with a phenomenological model."
+progress: 100
 publications: ["2604.15431"]
 collaborators: ["Gregorio Carullo"]
 ---
+import Section from "../components/ResearchSection.astro";
 import WaveformComparison from "../figures/nc-ringdown/WaveformComparison.astro";
+
+<Section id="question" title="Dynamics of merger and its interplay on ringdown">
+  The coalescences of black hole binaries are characterized by a long inspiral, during which the orbit gradually shrinks, losing energy through gravitational wave emission, followed by a rapid plunge, resulting in the merger-ringdown phase forming a common horizon. The remnant black hole settles down dynamically approaching equilibrium by emitting a spectrum of quasinormal modes. Current analyses carried out by the collaboration mostly use waveform models that describe binary coalescences on quasi-circular orbits, motivated by the fact that the radiation is very efficient in circularizing binaries. However, dynamical formation and interactions in dense stellar environments can imprint residual eccentricity even close to merger. This motivates the exploration of the ringdown including non-negligible eccentricity at merger.
+</Section>
+
+<Section id="approach" title="Merger-Ringdown Fits">
+  We present numerically-informed closed-form expressions for the dominant waveform harmonic of the post-merger emission from mergers of non-spinning binary black holes with comparable masses on highly eccentric orbits. We construct time-dependent complex quasinormal mode amplitudes via a Bayesian procedure, and express them as functions of the symmetric mass ratio and two dynamics parameters evaluated at merger. The model can be directly combined with effective-one-body and phenomenological inspiral waveforms to produce accurate inspiral-merger-ringdown waveforms, essential for parameter estimation of both astrophysical and fundamental physics properties of the signals' sources.
+</Section>
 
 <WaveformComparison/>
