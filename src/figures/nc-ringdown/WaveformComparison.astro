@@ -24,7 +24,7 @@ const ids = orderedRunIds(data);
     <div data-strain set:html={chart(initial,selected,false)}/>
   </div>
   <div class="panel">
-    <span class="ylabel" set:html={tex(String.raw`\Delta\mathrm{Re}\,h_{22}`)}/>
+    <span class="ylabel" set:html={tex(String.raw`\lvert\Delta\mathrm{Re}\,h_{22}\rvert`)}/>
     <div data-residual set:html={chart(initial,selected,true)}/>
   </div>
   <div class="xlabel" set:html={tex(String.raw`(t-t_{\rm mrg})/M`)}/>

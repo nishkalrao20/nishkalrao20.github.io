@@ -8,7 +8,6 @@ progress: null
 publications: ["2604.15431"]
 collaborators: ["Gregorio Carullo"]
 ---
-import EffectiveMetric from "../figures/nc-ringdown/EffectiveMetric.astro";
 import WaveformComparison from "../figures/nc-ringdown/WaveformComparison.astro";
 import Section from "../components/ResearchSection.astro";
 
@@ -18,23 +17,13 @@ import Section from "../components/ResearchSection.astro";
 
 <Section id="approach" title="From orbital dynamics to a waveform">
   We used 233 eccentric simulations from the Rochester Institute of Technology (RIT) catalog to model the amplitude and phase after merger. In a local fit, each simulation supplies its own coefficients. A global fit predicts coefficients across binaries from their mass ratio and orbital dynamics at merger.
-
-  <EffectiveMetric>
-    In the test-mass limit of the effective-one-body description, the particle follows a precessing eccentric orbit. The mesh shows a constant-time equatorial slice of Schwarzschild spacetime.
-  </EffectiveMetric>
-
-  <details>
-    <summary>Geometry of the illustration</summary>
-
-    In geometric units, the surface height $z=2\sqrt{2M(r-2M)}$ reproduces the spatial line element $\mathrm{d}\ell^2=(1-2M/r)^{-1}\mathrm{d}r^2+r^2\mathrm{d}\phi^2$. The marker follows the spatial projection of a bound timelike geodesic, with dimensionless semilatus rectum $p=8$ and orbital eccentricity $e=0.36$. Equal playback intervals represent equal intervals of Schwarzschild coordinate time. The illustration neglects radiation reaction. [Orbital equations, arXiv:1307.3476](https://arxiv.org/pdf/1307.3476).
-  </details>
 </Section>
 
 <Section id="waveforms" title="What changes just after merger?">
   Explore 223 RIT waveforms in order of initial eccentricity $e_0$. At each slider position, the two curves show how well the eccentric and quasicircular templates fit that numerical simulation near merger.
 
   <WaveformComparison>
-    The dotted line marks merger. The lower panel shows the fitted strain minus the numerical strain on its own vertical scale.
+    The dotted line marks merger. The lower panel shows the absolute difference between the fitted and numerical real strain on a logarithmic scale.
   </WaveformComparison>
 
   <details>
