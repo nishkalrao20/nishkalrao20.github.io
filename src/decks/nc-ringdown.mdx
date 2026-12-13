@@ -8,15 +8,35 @@ progress: null
 publications: ["2604.15431"]
 collaborators: ["Gregorio Carullo"]
 ---
+import WaveformComparison from "../figures/nc-ringdown/WaveformComparison.astro";
 import Section from "../components/ResearchSection.astro";
 
 <Section id="question" title="How much of a non-circular encounter survives in the ringdown?">
-  Two remnants with similar masses and spins can have approached merger on very different orbits. My work with Gregorio Carullo models how those differences enter the dominant post-merger waveform.
+  Two remnants with similar masses and spins can have approached merger on very different orbits. The remnant mass and spin set its quasinormal frequencies. A close passage can produce a burst before the final plunge, and the early ringdown retains information about how the modes were excited. Gregorio Carullo and I studied this dependence in the dominant strain harmonic $h_{22}$ of non-spinning binaries.
 </Section>
 
 <Section id="approach" title="From orbital dynamics to a waveform">
-  We calibrated closed-form expressions against eccentric, non-spinning numerical-relativity simulations and tested them on an independent catalogue. The comparison is sensitive to how the model describes the signal just after merger.
+  We used 233 eccentric simulations from the Rochester Institute of Technology (RIT) catalog to model the amplitude and phase after merger. In a local fit, each simulation supplies its own coefficients. A global fit predicts coefficients across binaries from their mass ratio and orbital dynamics at merger.
 
-  [Read more](https://arxiv.org/abs/2604.15431)
   <figure><img class="diagram-light" src="/images/projects/nc-ringdown/effective_one_body-light.png" alt="Effective-one-body description of binary dynamics." /><img class="diagram-dark" src="/images/projects/nc-ringdown/effective_one_body-dark.png" alt="Effective-one-body description of binary dynamics." /></figure>
+</Section>
+
+<Section id="waveforms" title="What changes just after merger?">
+  Compare the eccentric RatExp template with the quasi-circular HypTan template for two binaries from the paper. Start with RIT:1479, where the strain curves nearly coincide during the late ringdown. The residual reveals where they differ near merger.
+
+  <WaveformComparison>
+    The dotted vertical line marks the merger reference time. Each residual is the fitted real strain minus the numerical real strain.
+  </WaveformComparison>
+
+  <details>
+    <summary>Waveforms and fit conventions</summary>
+
+    These curves come from the saved bayRing reconstructions used in the [waveform notebook](https://github.com/nishkalrao20/nc_ringdown/blob/main/notebooks/rit_waveform.ipynb). Time is measured in units of the total initial mass $M$. The binary labels give the larger-to-smaller mass ratio $q$ and the catalog initial eccentricity $e_0$. Both templates begin at the archived fit origin.
+
+    The RatExp global fit shown here uses the symmetric mass ratio, the effective energy at merger, and the effective impact parameter at merger. HypTan uses the quasi-circular calibration. The plot retains the simulation amplitude and phase conventions. Data adapted from the [project repository](https://github.com/nishkalrao20/nc_ringdown) under [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/).
+  </details>
+</Section>
+
+<Section id="validation" title="Does the fit carry over to other simulations?">
+  We also tested the post-merger model on waveforms from the independent Simulating eXtreme Spacetimes (SXS) catalog. The [paper](https://arxiv.org/abs/2604.15431) reports mismatches of order $10^{-3}$ for the eccentric model and examines how the result depends on the choice of merger parameters.
 </Section>
