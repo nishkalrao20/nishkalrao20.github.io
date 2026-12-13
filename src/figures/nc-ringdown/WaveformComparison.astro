@@ -1,49 +1,76 @@
 ---
 import katex from 'katex';
-import {chart, examples, initial} from './waveforms.js';
-
+import data from './waveforms.json';
+import catalogUrl from './waveforms.json?url';
+import {catalogGroups, chart, initial} from './waveforms.js';
 const tex = (s:string) => katex.renderToString(s);
-const selected = examples[initial];
+const selected = data[initial];
+const groups = catalogGroups(data);
+const qIndex = groups.findIndex(group => group.q === selected.q);
+const ids = groups[qIndex].ids;
 ---
-<figure class="eccentric" data-eccentric>
+<figure class="eccentric" data-eccentric data-url={catalogUrl}>
   <div class="controls">
-    <label>Simulation
-      <select data-case disabled>{[initial,'1334'].map(id=><option value={id}>RIT:{id}</option>)}</select>
+    <label><span set:html={tex('q')}/>
+      <input aria-label="Mass ratio" data-q type="range" min="0" max={groups.length-1} value={qIndex} disabled/>
+      <output data-q-value>{selected.q}</output>
     </label>
-    <label>Coefficients
-      <select data-fit disabled><option value="global">Global fit</option><option value="local">Local fit</option></select>
+    <label><span set:html={tex('e_0')}/>
+      <input aria-label="Initial eccentricity" data-e type="range" min="0" max={ids.length-1} value={ids.indexOf(initial)} disabled/>
+      <output data-e-value>{selected.e0}</output>
     </label>
-    <span class="binary" aria-live="polite"><span set:html={tex('q=')}/> <span data-q>{selected.q}</span> · <span set:html={tex('e_0=')}/> <span data-e>{selected.e0}</span></span>
+    <span class="binary" data-run aria-live="polite">RIT:{initial}</span>
   </div>
-  <div class="legend"><span class="nr">Numerical relativity</span><span class="rat">RatExp</span><span class="hyp">HypTan</span></div>
+  <div class="legend"><span class="nr">Numerical relativity</span><span class="rat">ecc</span><span class="hyp">quasicircular</span></div>
   <div class="panel">
     <span class="ylabel" set:html={tex(String.raw`\mathrm{Re}\,h_{22}`)}/>
-    <div data-strain set:html={chart(initial,'global',false)}/>
+    <div data-strain set:html={chart(initial,selected,false)}/>
   </div>
   <div class="panel">
     <span class="ylabel" set:html={tex(String.raw`\Delta\mathrm{Re}\,h_{22}`)}/>
-    <div data-residual set:html={chart(initial,'global',true)}/>
+    <div data-residual set:html={chart(initial,selected,true)}/>
   </div>
   <div class="xlabel" set:html={tex(String.raw`(t-t_{\rm mrg})/M`)}/>
   <figcaption><slot/></figcaption>
 </figure>
 
 <script>
-  import {examples, chart} from './waveforms.js';
+  import {catalogGroups, chart, initial} from './waveforms.js';
+  async function activate(figure:HTMLElement) {
+    const q = figure.querySelector<HTMLInputElement>('[data-q]')!;
+    const e = figure.querySelector<HTMLInputElement>('[data-e]')!;
+    const run = figure.querySelector<HTMLElement>('[data-run]')!;
+    const response = await fetch(figure.dataset.url!);
+    if (!response.ok) throw new Error('Catalog unavailable');
+    const data = await response.json();
+    const groups = catalogGroups(data);
+    let id = initial;
+    function render(changeMass:boolean) {
+      const ids = groups[q.valueAsNumber].ids;
+      if (changeMass) {
+        const oldE = data[id].e0;
+        const closest = ids.reduce((a,b)=>Math.abs(data[b].e0-oldE)<Math.abs(data[a].e0-oldE)?b:a);
+        e.max = String(ids.length-1);
+        e.value = String(ids.indexOf(closest));
+      }
+      id = ids[e.valueAsNumber];
+      const row = data[id];
+      const ratio = String(+row.q.toFixed(3));
+      q.setAttribute('aria-valuetext', ratio);
+      e.setAttribute('aria-valuetext', String(row.e0));
+      figure.querySelector('[data-q-value]')!.textContent = ratio;
+      figure.querySelector('[data-e-value]')!.textContent = String(row.e0);
+      run.textContent = 'RIT:' + id;
+      figure.querySelector('[data-strain]')!.innerHTML = chart(id,row,false);
+      figure.querySelector('[data-residual]')!.innerHTML = chart(id,row,true);
+    }
+    q.addEventListener('input',()=>render(true));
+    e.addEventListener('input',()=>render(false));
+    q.disabled = e.disabled = false;
+    render(false);
+  }
   for (const figure of document.querySelectorAll<HTMLElement>('[data-eccentric]')) {
-    const simulation = figure.querySelector<HTMLSelectElement>('[data-case]')!;
-    const fit = figure.querySelector<HTMLSelectElement>('[data-fit]')!;
-    function render() {
-      const id = simulation.value;
-      figure.querySelector('[data-strain]')!.innerHTML = chart(id,fit.value,false);
-      figure.querySelector('[data-residual]')!.innerHTML = chart(id,fit.value,true);
-      figure.querySelector('[data-q]')!.textContent = String(examples[id].q);
-      figure.querySelector('[data-e]')!.textContent = String(examples[id].e0);
-    }
-    for (const control of [simulation,fit]) {
-      control.disabled=false;
-      control.addEventListener('change',render);
-    }
+    activate(figure).catch(()=>{figure.querySelector('[data-run]')!.textContent='RIT:1479 · catalog unavailable';});
   }
 </script>
 <style>
@@ -52,13 +79,16 @@ const selected = examples[initial];
 .controls,.legend { display:flex; align-items:center; flex-wrap:wrap; gap:.35rem 1rem; }
 .controls label { display:flex; align-items:center; gap:.45rem; }
 .controls,.legend,.binary { font-size:.93rem; }
-select { font:inherit; background:rgb(var(--bg-color)); color:var(--nr); border:1px solid var(--rule); border-radius:.3rem; padding:.2rem .3rem; }
+input { min-width:0; width:clamp(4rem,12vw,9rem); accent-color:var(--accent-color); }
+output { min-width:3.4em; font-variant-numeric:tabular-nums; }
+.controls { justify-content:space-between; }
+@media(max-width:500px) { .controls { justify-content:flex-start; }.binary { flex-basis:100%; } }
 .binary { color:rgb(var(--muted-text-color)); }
 .legend { margin:.75rem 0 .3rem; }
 .legend span::before { content:''; display:inline-block; vertical-align:middle; width:1.2rem; margin-right:.3rem; border-top:2px solid var(--nr); }
 .legend .rat::before { border-top:2px dashed var(--rat); }.legend .hyp::before { border-top:2px dotted var(--hyp); }
 .panel { display:grid; grid-template-columns:1.2rem minmax(0,1fr); align-items:center; }
-.ylabel { writing-mode:vertical-rl; transform:rotate(180deg); justify-self:center; }
+.ylabel { writing-mode:horizontal-tb; transform:rotate(-90deg); width:max-content; justify-self:center; }
 .panel :global(svg) { display:block; width:100%; height:auto; }
 .panel :global(text) { fill:rgb(var(--muted-text-color)); font:13px KaTeX_Main,serif; }
 .panel :global(.guide),.panel :global(.merger) { stroke:var(--rule); fill:none; }.panel :global(.merger) { stroke:rgb(var(--muted-text-color)); stroke-dasharray:2 4; }

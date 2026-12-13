@@ -8,6 +8,7 @@ progress: null
 publications: ["2604.15431"]
 collaborators: ["Gregorio Carullo"]
 ---
+import EffectiveMetric from "../figures/nc-ringdown/EffectiveMetric.astro";
 import WaveformComparison from "../figures/nc-ringdown/WaveformComparison.astro";
 import Section from "../components/ResearchSection.astro";
 
@@ -18,22 +19,30 @@ import Section from "../components/ResearchSection.astro";
 <Section id="approach" title="From orbital dynamics to a waveform">
   We used 233 eccentric simulations from the Rochester Institute of Technology (RIT) catalog to model the amplitude and phase after merger. In a local fit, each simulation supplies its own coefficients. A global fit predicts coefficients across binaries from their mass ratio and orbital dynamics at merger.
 
-  <figure><img class="diagram-light" src="/images/projects/nc-ringdown/effective_one_body-light.png" alt="Effective-one-body description of binary dynamics." /><img class="diagram-dark" src="/images/projects/nc-ringdown/effective_one_body-dark.png" alt="Effective-one-body description of binary dynamics." /></figure>
+  <EffectiveMetric>
+    In the test-mass limit of the effective-one-body description, the particle follows a precessing eccentric orbit. The mesh shows a constant-time equatorial slice of Schwarzschild spacetime.
+  </EffectiveMetric>
+
+  <details>
+    <summary>Geometry of the illustration</summary>
+
+    In geometric units, the surface height $z=2\sqrt{2M(r-2M)}$ reproduces the spatial line element $\mathrm{d}\ell^2=(1-2M/r)^{-1}\mathrm{d}r^2+r^2\mathrm{d}\phi^2$. The marker follows the spatial projection of a bound timelike geodesic, with dimensionless semilatus rectum $p=8$ and orbital eccentricity $e=0.36$. Equal playback intervals represent equal intervals of Schwarzschild coordinate time. The illustration neglects radiation reaction. [Orbital equations, arXiv:1307.3476](https://arxiv.org/pdf/1307.3476).
+  </details>
 </Section>
 
 <Section id="waveforms" title="What changes just after merger?">
-  Compare the eccentric RatExp template with the quasi-circular HypTan template for two binaries from the paper. Start with RIT:1479, where the strain curves nearly coincide during the late ringdown. The residual reveals where they differ near merger.
+  Use the mass ratio $q$ and initial eccentricity $e_0$ to explore 223 RIT waveforms. At each slider position, the two curves show how well the eccentric and quasicircular templates fit that numerical simulation near merger.
 
   <WaveformComparison>
-    The dotted vertical line marks the merger reference time. Each residual is the fitted real strain minus the numerical real strain.
+    The dotted line marks merger. The lower panel shows the fitted strain minus the numerical strain on its own vertical scale.
   </WaveformComparison>
 
   <details>
     <summary>Waveforms and fit conventions</summary>
 
-    These curves come from the saved bayRing reconstructions used in the [waveform notebook](https://github.com/nishkalrao20/nc_ringdown/blob/main/notebooks/rit_waveform.ipynb). Time is measured in units of the total initial mass $M$. The binary labels give the larger-to-smaller mass ratio $q$ and the catalog initial eccentricity $e_0$. Both templates begin at the archived fit origin.
+    The sliders step through the available catalog runs. Changing the larger-to-smaller mass ratio selects the closest available initial eccentricity at the new mass ratio. The RIT identifier gives the simulation shown.
 
-    The RatExp global fit shown here uses the symmetric mass ratio, the effective energy at merger, and the effective impact parameter at merger. HypTan uses the quasi-circular calibration. The plot retains the simulation amplitude and phase conventions. Data adapted from the [project repository](https://github.com/nishkalrao20/nc_ringdown) under [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/).
+    For this figure we refit RatExp (ecc) and HypTan (quasicircular) to the complex strain of each binary by unweighted least squares over the first $60M$ after the archived merger time, where $M$ is the total initial mass. Both fits use the numerical remnant mass and spin and a free merger phase. RatExp uses the measured merger amplitude, frequency, and amplitude curvature. HypTan uses the quasicircular calibration for the merger amplitude and frequency. The plotted strain is the real part of the dominant quadrupole. Data adapted from the [project repository](https://github.com/nishkalrao20/nc_ringdown) under [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/).
   </details>
 </Section>
 
