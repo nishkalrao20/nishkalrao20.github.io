@@ -6,39 +6,34 @@ export function orderedRunIds(data) {
   );
 }
 
+export function mismatchPercent(value) {
+  return (100 * value).toPrecision(3) + '%';
+}
+
 const x = t => 48 + 540*(t+15)/75;
 
 // Keep the strain scale fixed across all catalog selections.
 export function chart(id, row, residual) {
   const {time, nr, start} = row;
-  // Strains are stored to seven decimal places. Use a common residual axis
-  // from the smallest nonzero difference in the catalog to unit strain.
-  const bottom = residual ? 66 : 194;
-  const y = residual
-    ? value => 8 - Math.log10(value) * (bottom - 8) / 7
-    : value => 102 - 90 * value / .48;
-  const ticks = residual ? [1e-1, 1e-4, 1e-7] : [-.4,-.2,0,.2,.4];
-
-  function curve(css, values, offset) {
-    let path = '', move = true;
-    for (const [j, value] of values.entries()) {
-      const i = j + offset;
-      const amplitude = residual ? Math.abs(value - nr[i]) : value;
-      if (residual && amplitude === 0) {
-        move = true;
-        continue;
-      }
-      path += (move ? 'M' : 'L') + x(time[i]).toFixed(2) + ' ' + y(amplitude).toFixed(2);
-      move = false;
-    }
+  const largestError = Math.max(...row.RatExp.map((h,i) => Math.max(
+    Math.abs(h - nr[start+i]), Math.abs(row.HypTan[i] - nr[start+i]))));
+  const unit = 10 ** Math.floor(Math.log10(largestError || .001));
+  const errorLimit = Number((unit * [1,2,5,10].find(n => n*unit >= largestError)).toPrecision(2));
+  const center = residual ? 31 : 102;
+  const limit = residual ? errorLimit : .48;
+  const y = h => center-(center-12)*h/limit;
+  const bottom = 2*center-10;
+  const ticks = residual ? [-errorLimit,0,errorLimit] : [-.4,-.2,0,.2,.4];
+  function curve(css,values,offset) {
+    const path = values.map((v,j) => {
+      const i=j+offset;
+      return (j?'L':'M')+x(time[i]).toFixed(2)+' '+y(residual?v-nr[i]:v).toFixed(2);
+    }).join('');
     return `<path class="curve ${css}" d="${path}"/>`;
   }
-  const guides = ticks.map(value => {
-    const label = residual ? `10<tspan dy="-0.4em" font-size="0.78em">−${-Math.log10(value)}</tspan>` : value;
-    return `<path class="guide" d="M48 ${y(value)}H588"/><text x="41" y="${y(value)+4}" text-anchor="end">${label}</text>`;
-  }).join('');
+  const guides=ticks.map(v=>`<path class="guide" d="M48 ${y(v)}H588"/><text x="41" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('');
   const merger=`<path class="merger" d="M${x(0)} 8V${bottom}"/>`;
   const labels=residual ? [-15,0,15,30,45,60].map(t=>`<text x="${x(t)}" y="${bottom+17}" text-anchor="middle">${t}</text>`).join('') : '';
-  const title=residual?'Absolute real-strain residual on a logarithmic scale':'Real quadrupolar strain and two post-merger models';
+  const title=residual?'Real strain residual, model minus numerical relativity':'Real quadrupolar strain and two post-merger models';
   return `<svg viewBox="0 0 604 ${bottom+(residual?23:4)}" role="img" aria-label="${title} for RIT:${id}, local fits">${guides}${merger}${residual?'':curve('nr',nr,0)}${curve('hyp',row.HypTan,start)}${curve('rat',row.RatExp,start)}${labels}</svg>`;
 }

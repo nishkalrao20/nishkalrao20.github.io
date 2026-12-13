@@ -2,12 +2,12 @@
 import katex from 'katex';
 import data from './waveforms.json';
 import catalogUrl from './waveforms.json?url';
-import {orderedRunIds, chart, initial} from './waveforms.js';
+import {mismatchPercent, orderedRunIds, chart, initial} from './waveforms.js';
 const tex = (s:string) => katex.renderToString(s);
 const selected = data[initial];
 const ids = orderedRunIds(data);
 ---
-<figure class="eccentric" data-eccentric data-url={catalogUrl}>
+<figure id="waveforms" class="eccentric" data-eccentric data-url={catalogUrl}>
   <div class="controls">
     <label><span set:html={tex('e_0')}/>
       <input aria-label="Initial eccentricity" data-e type="range" min="0" max={ids.length-1} value={ids.indexOf(initial)} disabled/>
@@ -24,15 +24,22 @@ const ids = orderedRunIds(data);
     <div data-strain set:html={chart(initial,selected,false)}/>
   </div>
   <div class="panel">
-    <span class="ylabel" set:html={tex(String.raw`\lvert\Delta\mathrm{Re}\,h_{22}\rvert`)}/>
+    <span class="ylabel" set:html={tex(String.raw`\Delta\mathrm{Re}\,h_{22}`)}/>
     <div data-residual set:html={chart(initial,selected,true)}/>
   </div>
   <div class="xlabel" set:html={tex(String.raw`(t-t_{\rm mrg})/M`)}/>
-  <figcaption><slot/></figcaption>
+  <figcaption>
+    <div class="metrics" title="Advanced LIGO design noise weighting, 60 solar masses. Real strain from merger to 60 M at the displayed fits’ time and phase alignment.">
+      <span>Mismatch</span>
+      <span>Eccentric <output data-mismatch="RatExp">{mismatchPercent(selected.mismatch.RatExp)}</output></span>
+      <span>Quasicircular <output data-mismatch="HypTan">{mismatchPercent(selected.mismatch.HypTan)}</output></span>
+    </div>
+    <small><a href="https://github.com/nishkalrao20/nc_ringdown">Rao &amp; Carullo · waveform data</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/us/">CC BY-SA 3.0 US</a></small>
+  </figcaption>
 </figure>
 
 <script>
-  import {orderedRunIds, chart} from './waveforms.js';
+  import {mismatchPercent, orderedRunIds, chart} from './waveforms.js';
   async function activate(figure:HTMLElement) {
     const e = figure.querySelector<HTMLInputElement>('[data-e]')!;
     const run = figure.querySelector<HTMLElement>('[data-run]')!;
@@ -48,6 +55,9 @@ const ids = orderedRunIds(data);
       figure.querySelector('[data-q-value]')!.textContent = ratio;
       figure.querySelector('[data-e-value]')!.textContent = String(row.e0);
       run.textContent = 'RIT:' + id;
+      for (const value of figure.querySelectorAll<HTMLOutputElement>('[data-mismatch]')) {
+        value.value = mismatchPercent(row.mismatch[value.dataset.mismatch!]);
+      }
       figure.querySelector('[data-strain]')!.innerHTML = chart(id,row,false);
       figure.querySelector('[data-residual]')!.innerHTML = chart(id,row,true);
     }
@@ -69,6 +79,9 @@ input { min-width:0; width:clamp(6rem,32vw,18rem); accent-color:var(--accent-col
 output { min-width:3.4em; font-variant-numeric:tabular-nums; }
 .controls { justify-content:space-between; }
 .binary { display:grid; text-align:right; line-height:1.25; color:rgb(var(--muted-text-color)); }
+.metrics { display:flex; flex-wrap:wrap; gap:.25rem 1rem; margin:.6rem 0 .2rem; }
+.metrics output { color:rgb(var(--text-color)); }
+figcaption small { font-size:.83em; }
 .legend { margin:.75rem 0 .3rem; }
 .legend span::before { content:''; display:inline-block; vertical-align:middle; width:1.2rem; margin-right:.3rem; border-top:2px solid var(--nr); }
 .legend .rat::before { border-top:2px dashed var(--rat); }.legend .hyp::before { border-top:2px dotted var(--hyp); }

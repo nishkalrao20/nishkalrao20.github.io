@@ -9,32 +9,5 @@ publications: ["2604.15431"]
 collaborators: ["Gregorio Carullo"]
 ---
 import WaveformComparison from "../figures/nc-ringdown/WaveformComparison.astro";
-import Section from "../components/ResearchSection.astro";
 
-<Section id="question" title="How much of a non-circular encounter survives in the ringdown?">
-  Two remnants with similar masses and spins can have approached merger on very different orbits. The remnant mass and spin set its quasinormal frequencies. A close passage can produce a burst before the final plunge, and the early ringdown retains information about how the modes were excited. Gregorio Carullo and I studied this dependence in the dominant strain harmonic $h_{22}$ of non-spinning binaries.
-</Section>
-
-<Section id="approach" title="From orbital dynamics to a waveform">
-  We used 233 eccentric simulations from the Rochester Institute of Technology (RIT) catalog to model the amplitude and phase after merger. In a local fit, each simulation supplies its own coefficients. A global fit predicts coefficients across binaries from their mass ratio and orbital dynamics at merger.
-</Section>
-
-<Section id="waveforms" title="What changes just after merger?">
-  Explore 223 RIT waveforms in order of initial eccentricity $e_0$. At each slider position, the two curves show how well the eccentric and quasicircular templates fit that numerical simulation near merger.
-
-  <WaveformComparison>
-    The dotted line marks merger. The lower panel shows the absolute difference between the fitted and numerical real strain on a logarithmic scale.
-  </WaveformComparison>
-
-  <details>
-    <summary>Waveforms and fit conventions</summary>
-
-    Each slider position selects one simulation. Runs with the same initial eccentricity are ordered by their larger-to-smaller mass ratio $q$, shown below the RIT identifier.
-
-    For this figure we refit RatExp (Eccentric) and HypTan (Quasicircular) to the complex strain of each binary by unweighted least squares over the first $60M$ after the archived merger time, where $M$ is the total initial mass. Both fits use the numerical remnant mass and spin and a free merger phase. RatExp uses the measured merger amplitude, frequency, and amplitude curvature. HypTan uses the quasicircular calibration for the merger amplitude and frequency. The plotted strain is the real part of the dominant quadrupole. Data adapted from the [project repository](https://github.com/nishkalrao20/nc_ringdown) under [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/).
-  </details>
-</Section>
-
-<Section id="validation" title="Does the fit carry over to other simulations?">
-  We also tested the post-merger model on waveforms from the independent Simulating eXtreme Spacetimes (SXS) catalog. The [paper](https://arxiv.org/abs/2604.15431) reports mismatches of order $10^{-3}$ for the eccentric model and examines how the result depends on the choice of merger parameters.
-</Section>
+<WaveformComparison/>

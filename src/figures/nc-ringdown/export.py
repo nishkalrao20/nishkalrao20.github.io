@@ -7,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
+from scipy.linalg import cholesky, solve_triangular, toeplitz
 from scipy.optimize import least_squares
 from pyRing.waveform import TEOBPM
 
@@ -66,6 +67,40 @@ def fit_local(nr, family, time, target):
     return strain(best.x).real
 
 
+def add_mismatches(examples, asd_path):
+    """Finite-window mismatch of the displayed real strains at their fitted alignment."""
+    frequency, asd = np.loadtxt(asd_path, unpack=True)
+    # Catalog grid: one third of the total mass in geometric units per sample.
+    step = 1 / 3
+    dt = step * 60 * 4.9254909476412675e-6  # 60 solar masses in seconds, times step
+    nyquist = 0.5 / dt
+    # Piecewise-linear PSD with constant endpoint extensions. Its cosine
+    # integral gives the covariance between samples at each time lag.
+    knots = np.r_[0., frequency[frequency < nyquist], nyquist]
+    psd = np.interp(knots, frequency, (asd / asd.min()) ** 2)
+    length = max(len(row["RatExp"]) for row in examples.values())
+    acf = np.empty(length)
+    acf[0] = np.sum(np.diff(knots) * (psd[1:] + psd[:-1]) / 2)
+    k = 2 * np.pi * dt * np.arange(1, length)[:, None]
+    # After integration by parts the sine endpoint terms vanish at Nyquist.
+    # cos(k*b) - cos(k*a) in product form avoids cancellation at small lags.
+    cosine_diff = -2 * np.sin(k * (knots[1:] + knots[:-1]) / 2) * np.sin(k * np.diff(knots) / 2)
+    acf[1:] = (cosine_diff @ (np.diff(psd) / np.diff(knots))) / k[:, 0] ** 2
+    chol = cholesky(toeplitz(acf[:length]), lower=True)
+    for row in examples.values():
+        start = row["start"]
+        times = row["time"][start:]
+        assert np.allclose(np.diff(times), step, atol=1e-5, rtol=0)
+        names = ("RatExp", "HypTan")
+        samples = np.column_stack([row["nr"][start:], *(row[name] for name in names)])
+        n = len(samples)
+        white = solve_triangular(chol[:n, :n], samples, lower=True)
+        unit = white / np.linalg.norm(white, axis=0)
+        # Half the squared separation equals one minus the normalized overlap.
+        mismatch = 0.5 * np.sum((unit[:, 1:] - unit[:, :1]) ** 2, axis=0)
+        row["mismatch"] = dict(zip(names, mismatch.tolist()))
+
+
 def export(checkout):
     examples = {}
     with (checkout / "src/data/RIT_Parameters_non-spinning.csv").open() as table:
@@ -90,6 +125,7 @@ def export(checkout):
         examples[identifier] = dict(q=round(max(nr.q, 1 / nr.q), 6), e0=nr.ecc,
                                     time=time.round(6).tolist(), start=start,
                                     nr=nr.NR_r[shown].round(7).tolist(), **curves)
+    add_mismatches(examples, checkout.parent / "bayRing/PSDs/asd_aLIGODesignSensitivityT1800044.txt")
     out = Path(__file__).with_name("waveforms.json")
     out.write_text(json.dumps(examples, separators=(",", ":"), allow_nan=False) + "\n")
     print(f"Exported {len(examples)} local comparisons")

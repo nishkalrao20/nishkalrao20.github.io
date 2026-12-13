@@ -27,6 +27,8 @@ Put your paper’s arXiv ID in `publications`. The page looks up its title and j
 
 ## Reading sections
 
+For upcoming projects, keep the deck body empty or include just the figures until the author supplies the write-up.
+
 Store each project's images in `public/images/projects/<slug>/`, using the deck filename without `.mdx` as the slug. Name the index thumbnail `cover.jpg`, `cover.jpeg`, `cover.png`, or `cover.webp` (one per project). Put other figures beside it with descriptive names, pairing `-light` and `-dark` when needed. Reference them in the deck as `/images/projects/<slug>/<filename>`. The same cover can also appear as a figure.
 
 ```mdx
