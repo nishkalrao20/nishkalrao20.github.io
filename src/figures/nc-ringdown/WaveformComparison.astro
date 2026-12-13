@@ -2,13 +2,13 @@
 import katex from 'katex';
 import data from './waveforms.json';
 import catalogUrl from './waveforms.json?url';
-import {mismatchPercent, orderedRunIds, chart, initial} from './waveforms.js';
+import {mismatchParts, orderedRunIds, chart, initial} from './waveforms.js';
 const tex = (s:string) => katex.renderToString(s);
 const selected = data[initial];
 const ids = orderedRunIds(data);
 const models = [
-  {name: 'Eccentric', key: 'RatExp', style: 'rat'},
-  {name: 'Quasicircular', key: 'HypTan', style: 'hyp'},
+  {name: 'Eccentric Fit', key: 'RatExp', style: 'rat'},
+  {name: 'Quasicircular Fit', key: 'HypTan', style: 'hyp'},
 ] as const;
 ---
 <figure id="waveforms" class="eccentric" data-eccentric data-url={catalogUrl}>
@@ -24,14 +24,22 @@ const models = [
   </div>
   <div class="legend">
     <span class="nr">Numerical relativity</span>
-    {models.map(({name, key, style}) => (
-      <div class="model">
-        <span class={style}>{name}</span>
-        <small title="Advanced LIGO design noise weighting, 60 solar masses. Real strain from merger to 60 M at the displayed fits’ time and phase alignment.">
-          <output data-mismatch={key} aria-label={name + ' mismatch'}>{mismatchPercent(selected.mismatch[key])}</output> mismatch
-        </small>
-      </div>
-    ))}
+    {models.map(({name, key, style}) => {
+      const {coefficient, exponent} = mismatchParts(selected.mismatch[key]);
+      return (
+        <div class="model">
+          <span class={style}>{name}</span>
+          <small title="Advanced LIGO design noise weighting, 60 solar masses. Real strain from merger to 60 M at the displayed fits’ time and phase alignment.">
+            <output data-mismatch={key} aria-label={name + ' mismatch'}>
+              <math>
+                <mi>ℳ</mi><mo>=</mo><mn data-coefficient>{coefficient}</mn><mo>×</mo>
+                <msup><mn>10</mn><mn data-exponent>{exponent}</mn></msup>
+              </math>
+            </output>
+          </small>
+        </div>
+      );
+    })}
   </div>
   <div class="panel">
     <span class="ylabel" set:html={tex(String.raw`\mathrm{Re}\,h_{22}`)}/>
@@ -45,7 +53,7 @@ const models = [
 </figure>
 
 <script>
-  import {mismatchPercent, orderedRunIds, chart} from './waveforms.js';
+  import {mismatchParts, orderedRunIds, chart} from './waveforms.js';
   async function activate(figure:HTMLElement) {
     const e = figure.querySelector<HTMLInputElement>('[data-e]')!;
     const run = figure.querySelector<HTMLElement>('[data-run]')!;
@@ -62,7 +70,9 @@ const models = [
       figure.querySelector('[data-e-value]')!.textContent = String(row.e0);
       run.textContent = 'RIT:' + id;
       for (const value of figure.querySelectorAll<HTMLOutputElement>('[data-mismatch]')) {
-        value.value = mismatchPercent(row.mismatch[value.dataset.mismatch!]);
+        const {coefficient, exponent} = mismatchParts(row.mismatch[value.dataset.mismatch!]);
+        value.querySelector('[data-coefficient]')!.textContent = coefficient;
+        value.querySelector('[data-exponent]')!.textContent = exponent;
       }
       figure.querySelector('[data-strain]')!.innerHTML = chart(id,row,false);
       figure.querySelector('[data-residual]')!.innerHTML = chart(id,row,true);

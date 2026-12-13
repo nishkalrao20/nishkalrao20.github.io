@@ -6,8 +6,9 @@ export function orderedRunIds(data) {
   );
 }
 
-export function mismatchPercent(value) {
-  return (100 * value).toPrecision(3) + '%';
+export function mismatchParts(value) {
+  const [coefficient, exponent] = value.toExponential(2).split('e');
+  return {coefficient, exponent: String(Number(exponent))};
 }
 
 const x = t => 48 + 540*(t+15)/75;
